@@ -2,7 +2,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { Code2, FileText, FolderOpen, GitBranch, LockKeyhole, Mail, Monitor, Plug } from "lucide-react";
 import { SiGithub, SiGmail, SiGoogledrive, SiGooglesheets, SiVercel } from "react-icons/si";
-import PluginCatalog from "../PluginCatalog";
+import { PluginMarquee } from "../PluginCatalog";
 import StarMark from "../experience/StarMark";
 import styles from "../../styles/product-showcase.module.css";
 
@@ -14,7 +14,7 @@ const connections = [
   { id: "vercel", name: "Vercel", icon: SiVercel, example: "Review the build logs for a deployment." },
 ];
 
-export default function ProductShowcase() {
+export default function ProductShowcase({ paused }: { paused: boolean }) {
   const [selectedConnection, setSelectedConnection] = useState(connections[0]);
 
   return (
@@ -22,7 +22,7 @@ export default function ProductShowcase() {
       <h2 id="product-showcase-title">Aetheria <em>at work.</em></h2>
 
       <div className={styles.tiles}>
-        <PluginCatalog className={styles.plugins} />
+        <PluginMarquee paused={paused} />
 
         <article className={`${styles.tile} ${styles.conversation}`}>
           <div className={styles.copy}>
@@ -62,7 +62,7 @@ export default function ProductShowcase() {
             <h3>Connect your apps</h3>
             <p>Bring in Gmail threads, Google Sheets data, and GitHub repositories from your connected accounts.</p>
             <Link className={styles.integrationLink} href="/for-you" data-glass-control>
-              <Plug size={17} aria-hidden="true" /> Explore plugins
+              <Plug size={17} aria-hidden="true" /> Explore integrations
             </Link>
           </div>
           <div className={styles.phone}>
@@ -70,7 +70,7 @@ export default function ProductShowcase() {
               <StarMark />
               <span>Connections</span>
             </div>
-            <div className={styles.connectionList} role="group" aria-label="Explore plugin examples">
+            <div className={styles.connectionList} role="group" aria-label="Explore integration examples">
               {connections.map((connection) => (
                 <button
                   key={connection.id}
