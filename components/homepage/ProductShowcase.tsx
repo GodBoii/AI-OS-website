@@ -19,15 +19,14 @@ export default function ProductShowcase({ paused }: { paused: boolean }) {
 
   return (
     <section className={styles.showcase} aria-labelledby="product-showcase-title">
-      <h2 id="product-showcase-title">Aetheria <em>at work.</em></h2>
+      <h2 id="product-showcase-title">What you <em>can do</em></h2>
 
       <div className={styles.tiles}>
         <PluginMarquee paused={paused} />
 
         <article className={`${styles.tile} ${styles.conversation}`}>
           <div className={styles.copy}>
-            <h3>From context to a reply</h3>
-            <p>Bring a thread and its supporting files into one conversation, then review the draft.</p>
+            <h3>Draft replies from email and files</h3>
           </div>
 
           <figure className={styles.window}>
@@ -60,7 +59,6 @@ export default function ProductShowcase({ paused }: { paused: boolean }) {
         <article className={`${styles.tile} ${styles.integrations}`}>
           <div className={styles.copy}>
             <h3>Connect your apps</h3>
-            <p>Bring in Gmail threads, Google Sheets data, and GitHub repositories from your connected accounts.</p>
             <Link className={styles.integrationLink} href="/for-you" data-glass-control>
               <Plug size={17} aria-hidden="true" /> Explore integrations
             </Link>
@@ -94,8 +92,7 @@ export default function ProductShowcase({ paused }: { paused: boolean }) {
         <article className={`${styles.tile} ${styles.code}`}>
           <div className={styles.copy}>
             <Code2 size={22} aria-hidden="true" />
-            <h3>Work in your repo</h3>
-            <p>Clone a GitHub repository into the coding workspace.</p>
+            <h3>Work in your GitHub repo</h3>
           </div>
           <figure className={styles.miniScreen}>
             <figcaption><GitBranch size={15} aria-hidden="true" /> GitHub repository</figcaption>
@@ -109,8 +106,7 @@ export default function ProductShowcase({ paused }: { paused: boolean }) {
         <article className={`${styles.tile} ${styles.computer}`}>
           <div className={styles.copy}>
             <Monitor size={22} aria-hidden="true" />
-            <h3>Direct desktop tasks</h3>
-            <p>Choose the scope and grant access from the computer workspace.</p>
+            <h3>Approve desktop tasks</h3>
           </div>
           <figure className={styles.miniScreen}>
             <figcaption><LockKeyhole size={15} aria-hidden="true" /> Permission required</figcaption>
