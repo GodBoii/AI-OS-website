@@ -248,7 +248,7 @@ export default function ForYouSection() {
         </h1>
         <p>Use built-in plugins and connected apps in the same conversation.</p>
       </div>
-      <PluginCatalog heading="h2" />
+      <PluginCatalog />
       <IntegrationGroup
         title={
           <>
