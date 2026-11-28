@@ -6,8 +6,8 @@ export default function ForYouPage() {
   return (
     <Layout>
       <SEO 
-        title="For You | Aetheria AI Integrations"
-        description="Custom integrations tailored to your workflows. Connect Aetheria AI with GitHub, Google Workspace, Slack, and your local filesystem."
+        title="Plugins | Aetheria AI"
+        description="Explore Aetheria’s built-in plugins and third-party connections, including PowerPoint, Browser, DuckDuckGo, GitHub, and Slack."
       />
       <div className="min-h-screen">
         {/* We reuse the ForYouSection component here */}
