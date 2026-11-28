@@ -22,8 +22,7 @@ export default function Home() {
   return (
     <div className={`aetheria-home experience-home ${styles.home}`} ref={page}>
       <SEO
-        title="Aetheria AI | Less talk. More doing."
-        description="Your computer has a new operator. Aetheria uses built-in and third-party plugins to run workflows and turn ideas into finished work."
+        description="Use Aetheria to write code, work with files, and run desktop tasks you approve."
         schemaType="Organization"
       />
       <LandingIntro content={content} artReady={artReady} />
@@ -34,8 +33,7 @@ export default function Home() {
           <ProductShowcase paused={motionPaused} />
           <section id="get-started" className={surface.finale} aria-labelledby="download-finale" data-paused={motionPaused}>
             <StarMark />
-            <h2 id="download-finale">Make it <em>yours.</em></h2>
-            <p>Aetheria is available for Windows, Linux, and Android.</p>
+            <h2 id="download-finale">Download <em>Aetheria</em></h2>
             <div className={surface.finaleActions}>
               <Link href="/download" className={surface.action} data-glass-control>Choose your platform <Package size={16} aria-hidden="true" /></Link>
               <Link href="/pricing" className={surface.textLink} data-glass-control>See plans</Link>
