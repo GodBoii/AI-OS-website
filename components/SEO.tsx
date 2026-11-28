@@ -24,7 +24,7 @@ const SEO: React.FC<SEOProps> = ({
   const router = useRouter();
   const siteUrl = "https://aetheria.ai";
 
-  const defaultTitle = "Aetheria AI | Less talk. More doing.";
+  const defaultTitle = "Aetheria | Your AI workspace";
   const defaultDescription =
     "A workspace for conversation, code, and computer tasks. Bring project context and connected tools into one place.";
   const defaultOgImage = `${siteUrl}/og-experience.png`;
