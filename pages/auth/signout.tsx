@@ -1,6 +1,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { ArrowRight, LogOut } from "lucide-react";
+import { isAuthSessionMissingError } from "@supabase/supabase-js";
 import AuthFrame from "../../components/AuthFrame";
 import SEO from "../../components/SEO";
 import { supabase } from "../../lib/supabaseClient";
@@ -14,8 +15,17 @@ export default function SignOut() {
   async function signOut() {
     setState("pending");
     try {
-      const { error } = await supabase.auth.signOut();
-      if (error) throw error;
+      const { error } = await supabase.auth.signOut({ scope: "local" });
+      if (error) {
+        if (!isAuthSessionMissingError(error)) throw error;
+
+        // getUser clears the stored session and notifies listeners when it
+        // confirms that Supabase no longer has this session.
+        const { error: userError } = await supabase.auth.getUser();
+        if (userError && !isAuthSessionMissingError(userError)) throw userError;
+        const { data, error: sessionError } = await supabase.auth.getSession();
+        if (sessionError || data.session) throw sessionError ?? error;
+      }
       setState("complete");
     } catch {
       setState("error");
