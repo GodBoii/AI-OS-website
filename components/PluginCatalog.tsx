@@ -1,4 +1,5 @@
-import { useId } from "react";
+import { useId, useRef } from "react";
+import { useInView } from "framer-motion";
 import { AppWindow, Code2, FolderLock, Image, Monitor, Presentation, Video } from "lucide-react";
 import { FaLinkedinIn } from "react-icons/fa";
 import {
@@ -57,18 +58,52 @@ const pluginGroups = [
   },
 ];
 
-export default function PluginCatalog({
-  className = "",
-  heading: Heading = "h3",
-}: {
-  className?: string;
-  heading?: "h2" | "h3";
-}) {
+const plugins = pluginGroups.flatMap((group) => group.plugins);
+const marqueeRows = [0, 1, 2, 3].map((offset) => ({
+  offset,
+  items: plugins.filter((_, index) => index % 4 === offset),
+}));
+
+export function PluginMarquee({ paused }: { paused: boolean }) {
+  const marquee = useRef<HTMLDivElement>(null);
+  const inView = useInView(marquee, { amount: 0.2 });
+
+  return (
+    <div className={styles.plugins}>
+      <ul className={`${styles.pluginList} ${styles.marqueeList}`} role="list" aria-label="Aetheria apps and integrations">
+        {plugins.map(({ name, icon: Icon, color }) => (
+          <li key={name}>
+            <Icon size={18} color={color} aria-hidden="true" />
+            {name}
+          </li>
+        ))}
+      </ul>
+      <div className={styles.marquee} ref={marquee} data-running={inView && !paused} aria-hidden="true">
+        {marqueeRows.map(({ offset, items }) => (
+          <div className={styles.marqueeTrack} key={offset}>
+            {[0, 1].map((copy) => (
+              <div className={styles.marqueeGroup} key={copy}>
+                {items.map(({ name, icon: Icon, color }) => (
+                  <span key={name}>
+                    <Icon size={24} color={color} />
+                    {name}
+                  </span>
+                ))}
+              </div>
+            ))}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export default function PluginCatalog() {
   const titleId = useId();
 
   return (
-    <section className={`${styles.pluginCatalog} ${className}`} aria-labelledby={titleId}>
-      <Heading id={titleId}>Plugins</Heading>
+    <section className={styles.pluginCatalog} aria-labelledby={titleId}>
+      <h2 id={titleId}>Plugins</h2>
       {pluginGroups.map(({ title, plugins }) => (
         <div className={styles.pluginGroup} key={title}>
           <p>{title}</p>
