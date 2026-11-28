@@ -42,8 +42,7 @@
   letter-spacing: -.045em;
 }
 
-.intro p,
-.finale p {
+.intro p {
   max-width: 48ch;
   margin-top: 1.3rem;
   color: var(--muted);
@@ -146,7 +145,6 @@
   padding-block: 4.5rem;
   overflow: hidden;
 }
-.finale p { margin-bottom: 1.35rem; }
 .finale > svg {
   position: absolute;
   z-index: -1;
@@ -159,7 +157,7 @@
   opacity: .18;
   filter: drop-shadow(0 0 30px #a568ff70);
 }
-.finaleActions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.5rem; }
+.finaleActions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.5rem; margin-top: 1.35rem; }
 
 .dashboard { padding-top: clamp(6.8rem, 10vw, 9rem); }
 .dashboard .intro p { overflow-wrap: anywhere; }
