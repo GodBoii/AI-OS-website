@@ -1,13 +1,13 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/router";
-import { LogOut, Package, RefreshCw, UserRound } from "lucide-react";
+import { LogOut, Package, RefreshCw } from "lucide-react";
 import SEO from "../components/SEO";
 import Layout from "../components/Layout";
 import StarMark from "../components/experience/StarMark";
 import UsageCard, { type ConvexUsageData, type TimePeriod } from "../components/UsageCard";
 import { downloads } from "../lib/downloads";
-import { getCurrentSession, type Session } from "../lib/supabaseClient";
+import { supabase, type Session } from "../lib/supabaseClient";
 import styles from "../styles/surface.module.css";
 
 const periods: { id: TimePeriod; label: string }[] = [
@@ -24,26 +24,30 @@ const allowances = {
 };
 type Plan = keyof typeof allowances;
 type Resource<T> = { kind: "loading" } | { kind: "ready"; data: T } | { kind: "error" };
+type Usage = Resource<ConvexUsageData> | { kind: "signInRequired" };
 
 export default function Dashboard() {
   const router = useRouter();
-  const [session, setSession] = useState<Resource<Session>>({ kind: "loading" });
+  const [session, setSession] = useState<Session | null>(null);
   const [plan, setPlan] = useState<Resource<Plan>>({ kind: "loading" });
-  const [usage, setUsage] = useState<Resource<ConvexUsageData>>({ kind: "loading" });
+  const [usage, setUsage] = useState<Usage>({ kind: "loading" });
   const [period, setPeriod] = useState<TimePeriod>("30days");
   const [request, setRequest] = useState(0);
-  const token = session.kind === "ready" ? session.data.access_token : undefined;
+  const token = session?.access_token;
 
   useEffect(() => {
-    let active = true;
-    void getCurrentSession().then((current) => {
-      if (!active) return;
-      if (current) setSession({ kind: "ready", data: current });
-      else void router.replace("/auth/login");
-    }).catch(() => {
-      if (active) setSession({ kind: "error" });
+    let previousToken: string | undefined;
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_, current) => {
+      const nextToken = current?.access_token;
+      if (previousToken !== nextToken) {
+        previousToken = nextToken;
+        setPlan({ kind: "loading" });
+        setUsage({ kind: "loading" });
+      }
+      setSession(current);
+      if (!current) void router.replace("/auth/login");
     });
-    return () => { active = false; };
+    return () => subscription.unsubscribe();
   }, [router]);
 
   useEffect(() => {
@@ -72,6 +76,10 @@ export default function Dashboard() {
       signal: controller.signal,
       headers: { Authorization: `Bearer ${token}` },
     }).then(async (response) => {
+      if (response.status === 401) {
+        if (!controller.signal.aborted) setUsage({ kind: "signInRequired" });
+        return;
+      }
       if (!response.ok) throw new Error("Usage unavailable");
       const data: ConvexUsageData = await response.json();
       if (!controller.signal.aborted) setUsage({ kind: "ready", data });
@@ -86,7 +94,7 @@ export default function Dashboard() {
     setRequest((value) => value + 1);
   }
 
-  const user = session.kind === "ready" ? session.data.user : null;
+  const user = session?.user;
   const name = user?.user_metadata?.name || user?.email?.split("@")[0];
 
   return (
@@ -101,11 +109,9 @@ export default function Dashboard() {
           </div>
           {user && <Link href="/auth/signout" className={styles.textLink} data-glass-control>Sign out <LogOut size={17} aria-hidden="true" /></Link>}
         </header>
-        {session.kind !== "ready" ? (
+        {!session ? (
           <div className={styles.panel}>
-            {session.kind === "error" ? (
-              <><p role="alert">We couldn’t load your session.</p><Link href="/auth/login" className={styles.textLink} data-glass-control>Open sign-in <UserRound size={15} aria-hidden="true" /></Link></>
-            ) : <p role="status">Checking your session…</p>}
+            <p role="status">Checking your session…</p>
           </div>
         ) : (
           <div className={styles.accountGrid}>
@@ -116,15 +122,18 @@ export default function Dashboard() {
                   {periods.map(({ id, label }) => (
                     <button type="button" key={id} aria-pressed={period === id} onClick={() => setPeriod(id)}>{label}</button>
                   ))}
-                  <button type="button" onClick={refreshUsage} disabled={usage.kind === "loading"} aria-label="Refresh token usage">
+                  <button type="button" onClick={refreshUsage} disabled={usage.kind === "loading" || usage.kind === "signInRequired"} aria-label="Refresh token usage">
                     <RefreshCw size={15} aria-hidden="true" />
                   </button>
                 </div>
               </div>
-              {usage.kind === "ready" ? <UsageCard usageData={usage.data} timePeriod={period} /> : (
-                usage.kind === "loading" ? <p role="status" className={styles.empty}>Loading token usage…</p> : (
-                  <div><p role="alert" className={styles.error}>Token usage is temporarily unavailable.</p><button className={styles.textLink} onClick={refreshUsage}>Try again</button></div>
-                )
+              {usage.kind === "ready" && <UsageCard usageData={usage.data} timePeriod={period} />}
+              {usage.kind === "loading" && <p role="status" className={styles.empty}>Loading token usage…</p>}
+              {usage.kind === "signInRequired" && (
+                <div><p role="alert" className={styles.error}>Log in again to view your token usage.</p><Link href="/auth/login" className={styles.textLink} data-glass-control>Log in</Link></div>
+              )}
+              {usage.kind === "error" && (
+                <div><p role="alert" className={styles.error}>Token usage is temporarily unavailable.</p><button type="button" className={styles.textLink} onClick={refreshUsage}>Try again</button></div>
               )}
             </section>
             <div className={styles.accountRail}>
