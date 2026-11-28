@@ -213,14 +213,6 @@
   font-style: italic;
 }
 .chapter h1 em { white-space: nowrap; }
-.copy p {
-  max-width: 40ch;
-  margin-top: 1.5rem;
-  color: var(--muted);
-  font-size: clamp(.94rem, 1.4vw, 1.08rem);
-  line-height: 1.7;
-  text-wrap: pretty;
-}
 
 .actions { display: flex; align-items: center; flex-wrap: wrap; gap: 0 1.6rem; margin-top: 1.15rem; }
 .follow,
@@ -274,7 +266,6 @@
   .hero .copy,
   .chapter .copy { grid-area: 2 / 1; justify-self: start; width: 100%; }
   .chapter h1 { font-size: clamp(3.15rem, 12.4vw, 4.65rem); }
-  .copy p { margin-top: .9rem; }
   .actions { gap: .625rem .75rem; margin-top: .8rem; }
   .chapter .fallback { grid-area: 1 / 1; width: min(100%, 265px); }
 }
