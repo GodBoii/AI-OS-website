@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import Link from "next/link";
-import { CodeXml, FileCheck, PanelsTopLeft, Workflow } from "lucide-react";
+import { CodeXml, FileCheck, Workflow } from "lucide-react";
 import StarMark from "../experience/StarMark";
 import styles from "../../styles/constellation.module.css";
 
@@ -162,10 +162,6 @@ export default function ConstellationStory({
         <div className={styles.copy}>
           <h1 id="hero-title">Your AI<br /><em>workspace</em></h1>
           <div className={styles.actions}>
-            <a className={styles.follow} data-glass-control href="#workspace-story">
-              <span className={styles.followIcon}><PanelsTopLeft size={15} aria-hidden="true" /></span>
-              Explore the workspace
-            </a>
             <Link className={styles.secondary} data-glass-control href="/download">Get Aetheria</Link>
           </div>
         </div>
