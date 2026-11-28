@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Package, Plus } from "lucide-react";
+import { ChevronDown, Package } from "lucide-react";
 import { FaAndroid, FaGithub, FaLinux, FaWindows } from "react-icons/fa6";
 import SEO from "../components/SEO";
 import Layout from "../components/Layout";
@@ -12,7 +12,7 @@ export default function DownloadPage() {
   return (
     <Layout surface>
       <SEO title="Download Aetheria AI" description="Download the native client for Windows, Linux, or Android." />
-      <div className={styles.page}>
+      <div className={`${styles.page} ${styles.downloadPage}`}>
         <header className={styles.intro}>
           <h1>Aetheria, <em>on your device.</em></h1>
           <p>Choose the installer for your platform, then sign in to bring your workspace with you.</p>
@@ -31,8 +31,8 @@ export default function DownloadPage() {
           })}
         </ul>
         <section className={styles.support} aria-label="Installation help">
-          <details>
-            <summary>Install on Android <Plus size={16} aria-hidden="true" /></summary>
+          <details className={styles.installGuide}>
+            <summary>Install on Android <ChevronDown size={20} aria-hidden="true" /></summary>
             <div>
               <p>Download and open the APK. If Android asks, enable “Allow from this source” for your browser or file manager, then return to the installer. Turn the permission off afterward and keep Google Play Protect enabled.</p>
               <p>The universal APK supports all listed architectures. Smaller builds, checksums, and signing fingerprints are available in the <a href={androidDownload.releaseHref}>Android release files</a>.</p>
