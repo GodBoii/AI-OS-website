@@ -1,5 +1,5 @@
 import { NextApiRequest, NextApiResponse } from 'next';
-import { createClient } from '@supabase/supabase-js';
+import { createClient, isAuthRetryableFetchError } from '@supabase/supabase-js';
 
 /**
  * Convex Usage API Proxy — /api/convex-usage
@@ -33,30 +33,22 @@ async function queryConvex<T>(functionPath: string, args: Record<string, unknown
 
   const body = JSON.stringify({ path: functionPath, args });
 
-  console.log(`[convex-usage] Querying ${functionPath}`, JSON.stringify(args));
-
   const response = await fetch(`${CONVEX_URL}/api/query`, {
     method: 'POST',
     headers,
     body,
   });
 
-  const text = await response.text();
-  console.log(`[convex-usage] ${functionPath} → HTTP ${response.status}:`, text.slice(0, 200));
-
   if (!response.ok) {
-    throw new Error(`Convex HTTP ${response.status}: ${text}`);
+    throw new Error(`${functionPath} returned HTTP ${response.status}`);
   }
 
-  let json: any;
-  try {
-    json = JSON.parse(text);
-  } catch {
-    throw new Error(`Convex returned non-JSON: ${text.slice(0, 100)}`);
+  const json: unknown = await response.json();
+  if (typeof json !== 'object' || json === null || !('status' in json)) {
+    throw new Error(`${functionPath} returned an invalid response`);
   }
-
-  if (json.status === 'error') {
-    throw new Error(`Convex function error: ${json.errorMessage}`);
+  if (json.status !== 'success' || !('value' in json)) {
+    throw new Error(`${functionPath} did not return usage data`);
   }
 
   return json.value as T;
@@ -90,6 +82,7 @@ export interface ConvexLifetime {
 // ─── Handler ──────────────────────────────────────────────────────────────────
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
+  res.setHeader('Cache-Control', 'private, no-store');
   if (req.method !== 'GET') {
     return res.status(405).json({ error: 'Method not allowed' });
   }
@@ -108,15 +101,16 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
   const { data: { user }, error: userError } = await supabase.auth.getUser(token);
   if (userError || !user) {
-    console.error('[convex-usage] Auth error:', userError?.message);
+    if (userError && (isAuthRetryableFetchError(userError) || userError.status === undefined || userError.status >= 500)) {
+      console.error('[convex-usage] Supabase auth unavailable:', userError.name, userError.status);
+      return res.status(503).json({ error: 'Could not verify session' });
+    }
     return res.status(401).json({ error: 'Unauthorized: Invalid token' });
   }
 
   const userId = user.id;
   // getDailyUsageForUser: limit is optional, default 30, max 365
   const limit = Math.min(Math.max(Number(req.query.limit) || 90, 1), 365);
-
-  console.log(`[convex-usage] Fetching for user=${userId} limit=${limit}`);
 
   // Step 2: Query Convex — both calls in parallel
   try {
@@ -135,8 +129,6 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     // Sort newest-first for the table (chart will re-sort ascending client-side)
     rows.sort((a, b) => b.day_key.localeCompare(a.day_key));
 
-    console.log(`[convex-usage] Got ${rows.length} daily rows, lifetime total=${lifetime?.total_tokens}`);
-
     return res.status(200).json({
       daily: rows,
       lifetime: lifetime ?? {
@@ -150,22 +142,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       },
     });
 
-  } catch (err: any) {
-    console.error('[convex-usage] Convex query failed:', err.message);
-
-    // Return graceful empty response — never crash the dashboard with a 500
-    return res.status(200).json({
-      daily: [],
-      lifetime: {
-        user_id: userId,
-        input_tokens: 0,
-        output_tokens: 0,
-        total_tokens: 0,
-        updated_at_ms: null,
-        window_count: 0,
-        usage_source: 'convex_lifetime',
-      },
-      _error: err.message,
-    });
+  } catch (error) {
+    console.error('[convex-usage] Convex query failed:', error instanceof Error ? error.message : 'Unknown error');
+    return res.status(502).json({ error: 'Token usage is unavailable' });
   }
 }
