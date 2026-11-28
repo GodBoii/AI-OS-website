@@ -23,7 +23,7 @@ export default function Home() {
     <div className={`aetheria-home experience-home ${styles.home}`} ref={page}>
       <SEO
         title="Aetheria AI | Less talk. More doing."
-        description="Your computer has a new operator. Aetheria connects your tools, runs agent workflows, and turns ideas into finished work."
+        description="Your computer has a new operator. Aetheria uses built-in and third-party plugins to run workflows and turn ideas into finished work."
         schemaType="Organization"
       />
       <LandingIntro content={content} artReady={artReady} />
@@ -31,7 +31,7 @@ export default function Home() {
         <Header streamlined motionControl={{ paused: motionPaused, toggle: () => setMotionPaused((paused) => !paused) }} />
         <main id="main-content">
           <ConstellationStory paused={motionPaused} onReady={onArtReady} />
-          <ProductShowcase paused={motionPaused} />
+          <ProductShowcase />
           <section id="get-started" className={surface.finale} aria-labelledby="download-finale" data-paused={motionPaused}>
             <StarMark />
             <h2 id="download-finale">Make it <em>yours.</em></h2>
