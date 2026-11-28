@@ -160,8 +160,7 @@ export default function ConstellationStory({
       <section className={`${styles.chapter} ${styles.hero}`} aria-labelledby="hero-title">
         <div className={styles.fallback} aria-hidden="true"><StarMark /></div>
         <div className={styles.copy}>
-          <h1 id="hero-title">Less talk.<br /><em>More doing.</em></h1>
-          <p>A native AI workspace for writing code, working with files, and running desktop tasks you approve.</p>
+          <h1 id="hero-title">Your AI<br /><em>workspace</em></h1>
           <div className={styles.actions}>
             <a className={styles.follow} data-glass-control href="#workspace-story">
               <span className={styles.followIcon}><PanelsTopLeft size={15} aria-hidden="true" /></span>
@@ -176,8 +175,7 @@ export default function ConstellationStory({
         <span id="workspace-story" className={styles.anchorAlias} aria-hidden="true" />
         <div className={styles.fallback} aria-hidden="true"><CodeXml /></div>
         <div className={styles.copy}>
-          <h2 id="workspace-story-title">All your work.<br /><em>In view.</em></h2>
-          <p>Keep the conversation, files, and tools together as the work moves from an idea to a result.</p>
+          <h2 id="workspace-story-title">Chat, files,<br /><em>and tools</em></h2>
           <Link className={styles.follow} data-glass-control href="/for-you">
             <span className={styles.followIcon}><Workflow size={15} aria-hidden="true" /></span>
             Explore connected tools
@@ -188,8 +186,7 @@ export default function ConstellationStory({
       <section className={styles.chapter} aria-labelledby="result-story-title">
         <div className={styles.fallback} aria-hidden="true"><FileCheck /></div>
         <div className={styles.copy}>
-          <h2 id="result-story-title">Take the result<br /><em>with you.</em></h2>
-          <p>Review what Aetheria made and carry it into the rest of your work.</p>
+          <h2 id="result-story-title">Review your<br /><em>results</em></h2>
         </div>
       </section>
     </div>
