@@ -47,14 +47,6 @@
   letter-spacing: -.045em;
   text-wrap: balance;
 }
-.copy p {
-  max-width: 38ch;
-  margin: .6rem 0 0;
-  color: var(--tile-muted, var(--showcase-muted));
-  font-size: .94rem;
-  line-height: 1.5;
-  text-wrap: pretty;
-}
 .copy > svg { margin-bottom: .7rem; }
 
 .plugins,
@@ -153,7 +145,6 @@
 .conversation {
   grid-area: conversation;
   container-type: inline-size;
-  --tile-muted: #4d1637;
   background: linear-gradient(148deg, #ffc9eb, #fa85c8 70%, #f579bd);
   color: #321027;
 }
@@ -221,7 +212,6 @@
 
 .integrations {
   grid-area: integrations;
-  --tile-muted: #27451c;
   background: linear-gradient(150deg, #d7fcab, #9dec68);
   color: #18280f;
 }
@@ -301,12 +291,10 @@
 
 .code {
   grid-area: code;
-  --tile-muted: #ffe5cc;
   background: linear-gradient(152deg, #91401c, #633017);
 }
 .computer {
   grid-area: computer;
-  --tile-muted: #deebff;
   background: linear-gradient(146deg, #214eb4, #133282 75%);
 }
 .code h3, .computer h3 { font-size: clamp(1.42rem, 2.35vw, 2rem); }
