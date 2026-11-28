@@ -14,6 +14,7 @@ import {
   Workflow,
 } from "lucide-react";
 import { BrandMark } from "./homepage/Header";
+import PluginCatalog from "./PluginCatalog";
 
 type Integration = {
   id: string;
@@ -240,14 +241,14 @@ export default function ForYouSection() {
   return (
     <div className="integrations-page section-pad">
       <div className="integrations-intro">
-        <span className="eyebrow">DIFFERENT TOOLS. SHARED CONTEXT.</span>
         <h1>
           Less juggling.
           <br />
           More <span className="serif-word">doing.</span>
         </h1>
-        <p>Your tools already do a lot. Put them in the same conversation.</p>
+        <p>Use built-in plugins and connected apps in the same conversation.</p>
       </div>
+      <PluginCatalog heading="h2" />
       <IntegrationGroup
         title={
           <>
