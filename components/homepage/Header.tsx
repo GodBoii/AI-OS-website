@@ -25,6 +25,10 @@ const links = [
   { href: "/download", label: "Downloads" },
   { href: "/pricing", label: "Pricing" },
 ];
+const dropdownLinks = [
+  ...links.filter((link) => link.href !== "/download"),
+  { href: "/for-you", label: "Plugins" },
+];
 
 type HeaderProps = {
   motionControl?: { paused: boolean; toggle: () => void };
@@ -34,7 +38,6 @@ type HeaderProps = {
 export default function Header({ motionControl, streamlined = false }: HeaderProps) {
   const router = useRouter();
   const inlineGuide = streamlined;
-  const navigation = links.filter((link) => link.href !== "/download");
   const [user, setUser] = useState<User | null>(null);
   const [menu, setMenu] = useState<"closed" | "hover" | "pinned">("closed");
   const open = menu !== "closed";
@@ -157,7 +160,7 @@ export default function Header({ motionControl, streamlined = false }: HeaderPro
           ref={(element) => { if (element) element.inert = !open; }}
         >
           <div className="liquid-glass-items">
-            {navigation.map((link) => (
+            {dropdownLinks.map((link) => (
               <Link
                 href={link.href}
                 key={link.href}
