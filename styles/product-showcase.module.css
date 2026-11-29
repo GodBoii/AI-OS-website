@@ -141,14 +141,16 @@
 }
 
 .conversation {
+  --conversation-inset: clamp(.85rem, 1.7vw, 1.5rem);
   grid-area: conversation;
+  padding-bottom: var(--conversation-inset);
   background: linear-gradient(148deg, #ffc9eb, #fa85c8 70%, #f579bd);
   color: #321027;
 }
 
 .conversationPreview {
   overflow: hidden;
-  margin: auto clamp(.85rem, 2.3vw, 2rem) clamp(.85rem, 2.3vw, 2rem);
+  margin: auto var(--conversation-inset);
   border: 1px solid #38112e80;
   border-radius: .95rem;
   background: #100c12;
@@ -238,6 +240,8 @@
 }
 
 @media (min-width: 901px) {
+  .conversationPreview img { aspect-ratio: 1; }
+
   .computer {
     display: grid;
     grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
