@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import { Code2, FileText, FolderOpen, LockKeyhole, Mail, Monitor, Plug } from "lucide-react";
 import { PluginMarquee } from "../PluginCatalog";
@@ -53,12 +52,13 @@ export default function ProductShowcase({ paused }: { paused: boolean }) {
             </Link>
           </div>
           <figure className={styles.appPreview}>
-            <Image
+            <img
               src="/plugins.jpg"
               alt="Aetheria’s Plugins screen showing account connections for GitHub, Google, WhatsApp, Facebook, Instagram, YouTube, Vercel, and Supabase."
               width={722}
               height={1600}
-              unoptimized
+              loading="lazy"
+              decoding="async"
             />
           </figure>
         </article>
@@ -69,12 +69,13 @@ export default function ProductShowcase({ paused }: { paused: boolean }) {
             <h3>Work in your GitHub repo</h3>
           </div>
           <figure className={styles.appPreview}>
-            <Image
+            <img
               src="/github.png"
               alt="Aetheria’s GitHub workspace showing the current branch, changed files, and controls to commit and push."
               width={382}
               height={435}
-              unoptimized
+              loading="lazy"
+              decoding="async"
             />
           </figure>
         </article>
