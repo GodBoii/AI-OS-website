@@ -1,7 +1,6 @@
 import Link from "next/link";
-import { Code2, FileText, FolderOpen, LockKeyhole, Mail, Monitor, Plug } from "lucide-react";
+import { Code2, FolderOpen, LockKeyhole, Monitor, Plug } from "lucide-react";
 import { PluginMarquee } from "../PluginCatalog";
-import StarMark from "../experience/StarMark";
 import styles from "../../styles/product-showcase.module.css";
 
 export default function ProductShowcase({ paused }: { paused: boolean }) {
@@ -14,33 +13,18 @@ export default function ProductShowcase({ paused }: { paused: boolean }) {
 
         <article className={`${styles.tile} ${styles.conversation}`}>
           <div className={styles.copy}>
-            <h3>Draft replies from email and files</h3>
+            <h3>Find emails and files in one conversation</h3>
           </div>
 
-          <figure className={styles.window}>
-            <figcaption className={styles.windowBar}>
-              <StarMark />
-              <span>Example conversation</span>
-            </figcaption>
-            <div className={styles.windowBody}>
-              <div className={styles.sources}>
-                <span>Connected context</span>
-                <ul>
-                  <li><Mail size={15} aria-hidden="true" /> Gmail</li>
-                  <li><FolderOpen size={15} aria-hidden="true" /> Google Drive</li>
-                </ul>
-              </div>
-              <div className={styles.messages}>
-                <p className={styles.prompt}>Draft a follow-up from the email thread and the launch checklist.</p>
-                <div className={styles.reply}>
-                  <StarMark />
-                  <div>
-                    <p>I’ve drafted the update. The release is ready for internal review, with final screenshots still pending.</p>
-                    <span className={styles.file}><FileText size={15} aria-hidden="true" /> Launch follow-up draft</span>
-                  </div>
-                </div>
-              </div>
-            </div>
+          <figure className={styles.conversationPreview}>
+            <img
+              src="/drive-mail.png"
+              alt="Aetheria answering one request with recent Gmail messages and Google Drive files."
+              width={1920}
+              height={1080}
+              loading="lazy"
+              decoding="async"
+            />
           </figure>
         </article>
 
