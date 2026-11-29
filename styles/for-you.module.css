@@ -10,7 +10,12 @@
   --learn-in: 350ms;
   --learn-out: 350ms;
   --learn-ease: cubic-bezier(0.22, 1, 0.36, 1);
-  background: linear-gradient(#171117, var(--base) 36%, #100e12);
+  background: linear-gradient(
+    var(--paper),
+    var(--base) 16rem,
+    var(--base) calc(100% - 24rem),
+    var(--paper)
+  );
   color: var(--ink);
   font-family: var(--font-body), sans-serif;
 }
