@@ -11,11 +11,9 @@ import {
 } from "lucide-react";
 import { GUIDE_EVENT, isGuideEvent } from "../../lib/experience";
 import StarMark from "./StarMark";
-import PetCompanion from "./PetCompanion";
 
 const welcome =
   "I’m your little wayfinder. Want to explore the workspace or find your download?";
-const inlineGuidePages = new Set(["/", "/download", "/pricing", "/dashboard", "/contact", "/changelog", "/privacy-policy", "/terms"]);
 const pageGuidance: Readonly<Record<string, string>> = {
   "/download":
     "Choose the client for your platform. The download rows show versions, package formats, and requirements. macOS is listed as coming soon.",
@@ -23,8 +21,6 @@ const pageGuidance: Readonly<Record<string, string>> = {
     "Core has a daily token allowance. Pro and Elite list monthly allowances. Paid-plan buttons put you in touch with the team about availability.",
   "/dashboard":
     "Your dashboard shows token usage and your current plan. Use the date filters to inspect activity over time.",
-  "/for-you":
-    "Select a tool to explore its workflow example. These illustrations explain how connected context can fit into your work.",
   "/auth/login":
     "Sign in with Google or your email. If you need to reset your password, use the link below the password field.",
   "/auth/signup":
@@ -57,14 +53,12 @@ const tour = [
 export default function Companion() {
   const router = useRouter();
   const isHome = router.pathname === "/";
-  const inlineGuide = inlineGuidePages.has(router.pathname) || router.pathname.startsWith("/auth/");
   const [open, setOpen] = useState(false);
   const [message, setMessage] = useState(welcome);
   const [tourStep, setTourStep] = useState<number | null>(null);
   const [voice, setVoice] = useState(false);
   const [speechAvailable, setSpeechAvailable] = useState(false);
   const [speechError, setSpeechError] = useState(false);
-  const trigger = useRef<HTMLButtonElement>(null);
   const guideOrigin = useRef<HTMLElement | null>(null);
   const root = useRef<HTMLDivElement>(null);
   const panel = useRef<HTMLElement>(null);
@@ -107,7 +101,7 @@ export default function Companion() {
     function key(event: KeyboardEvent) {
       if (event.key === "Escape") {
         setOpen(false);
-        (trigger.current ?? guideOrigin.current)?.focus();
+        guideOrigin.current?.focus();
       }
     }
     function outside(event: PointerEvent) {
@@ -148,8 +142,8 @@ export default function Companion() {
   }, [message, voice, open, speechAvailable]);
 
   useEffect(() => {
-    if (open && inlineGuide) panel.current?.focus();
-  }, [inlineGuide, open]);
+    if (open) panel.current?.focus();
+  }, [open]);
 
   useEffect(() => {
     if (!open)
@@ -161,7 +155,7 @@ export default function Companion() {
   function dismiss() {
     setOpen(false);
     setTourStep(null);
-    (trigger.current ?? guideOrigin.current)?.focus();
+    guideOrigin.current?.focus();
   }
   function visit(index: number) {
     const step = tour[index];
@@ -184,7 +178,7 @@ export default function Companion() {
   }
 
   return (
-    <div className={`companion${inlineGuide ? " companion-inline-guide" : ""}`} ref={root}>
+    <div className="companion companion-inline-guide" ref={root}>
       {open && (
         <aside
           ref={panel}
@@ -277,17 +271,6 @@ export default function Companion() {
               : "Quiet by default. Voice is optional."}
           </span>
         </aside>
-      )}
-      {!inlineGuide && (
-        <PetCompanion
-          pathname={router.pathname}
-          guideOpen={open}
-          guideTrigger={trigger}
-          onGuide={() => {
-            if (open) dismiss();
-            else setOpen(true);
-          }}
-        />
       )}
     </div>
   );
