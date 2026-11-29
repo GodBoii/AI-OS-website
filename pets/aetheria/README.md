@@ -14,7 +14,7 @@ A 3D metallic star with a face and an orbit ring, based on the Aetheria logo. Th
 | `animations.css` | Character container, optional accents, and complete SVG fallback animation. |
 | `index.ts` | Public component and data exports. |
 
-The website adapter is `components/experience/PetCompanion.tsx`, with layout in `styles/pet-companion.css`. Those files own section storytelling, scroll tracking, nap controls, and guide integration. They are separate from this module because other apps should supply their own behavior.
+This directory is a standalone component for reuse in other apps. The Aetheria website no longer mounts it. Each host controls scroll tracking, nap behavior, and when to show the character.
 
 ## React and desktop webviews
 
@@ -60,9 +60,7 @@ Non-React webviews can lazy-import `createPetRenderer` from `renderer.ts`, pass 
 | `love` | Heart eyes and floating heart |
 | `proud` | Happy eyes and celebration sparkles |
 
-`boopReaction(count)` escalates to dizziness at three rapid taps. The host decides when a streak resets; the website uses a 1.6-second gap. `scrollEmotion(speed)` accepts signed pixels per millisecond and reacts equally to both directions. `stepPetSpring(state, target, deltaSeconds)` follows the exported stiffness, damping, and mass with bounded substeps. `getPetScrollPath(progress, horizontalRange, verticalRange)` describes four S turns through a supplied travel area. Progress runs from 0 to 1, X moves left from the right dock, and Y advances down with a small undulation. Reverse scrolling retraces the same path.
-
-Website travel springs both axes along this route, with broad side-to-side movement on desktop and a shorter route on phones. The character leans into its turns; speech bubbles stay within the phone viewport. Opening the guide or napping springs it back to its dock. Travel uses a demand-driven animation frame loop that settles after scrolling, rather than React updates every frame.
+`boopReaction(count)` escalates to dizziness at three rapid taps. The host decides when a streak resets. `scrollEmotion(speed)` accepts signed pixels per millisecond and reacts equally to both directions. `stepPetSpring(state, target, deltaSeconds)` follows the exported stiffness, damping, and mass with bounded substeps. `getPetScrollPath(progress, horizontalRange, verticalRange)` describes four S turns through a supplied travel area. Progress runs from 0 to 1, X moves left from the right dock, and Y advances down with a small undulation. Reverse scrolling retraces the same path.
 
 ## Native mobile and desktop renderers
 
@@ -75,13 +73,13 @@ The React component, CSS, and default renderer require a browser or webview. Ele
 - The pet is a native button with a changing accessible name, Enter / Space activation, and a visible focus ring.
 - `prefers-reduced-motion` stops float, orbit, blinking, squash, and particles. Expression changes remain visible.
 - Use the React `paused` prop to freeze both the 3D renderer and CSS accents. Non-React hosts call `setPaused(true)` and set `data-pet-paused="true"` on the container for CSS accents. The renderer also pauses in background tabs and when offscreen.
-- The website keeps reduced-motion users stationary and uses a shorter travel distance on narrow screens. Speech bubbles do not announce every scroll section to screen readers. The renderer caps pixel density at 1.75 and cleans up geometries, materials, textures, observers, event listeners, and its WebGL context.
+- Keep host-controlled travel stationary for reduced-motion users. The renderer caps pixel density at 1.75 and cleans up geometries, materials, textures, observers, event listeners, and its WebGL context.
 - Size the button with `.aetheria-pet { width: ...; height: ...; }` or its `style` prop. Preserve a touch target of at least 44 pixels.
-- Keep the character away from important controls, text fields, and app navigation. The site's Guide and Nap controls are application behavior, not part of the reusable character.
+- Keep the character away from important controls, text fields, and app navigation.
 
-## Website verification
+## Verification
 
-Run the website, scroll through the homepage, and tap the pet three times quickly. Try Guide, Escape, the Moon nap control, and the Sun wake control. On phones, the pet stays near the lower corner and travels a short distance. On interior pages it docks, while the existing page-specific guide remains available. The button exposes `data-renderer="webgl"` once the 3D renderer is ready, or `"svg"` while using the fallback.
+Run a host app that mounts the component and tap the pet three times quickly to check the reaction. The button exposes `data-renderer="webgl"` once the 3D renderer is ready, or `"svg"` while using the fallback.
 
 The core tests use Node's built-in test runner. From the repository root in PowerShell:
 
