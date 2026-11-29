@@ -1,22 +1,11 @@
+import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
 import { Code2, FileText, FolderOpen, GitBranch, LockKeyhole, Mail, Monitor, Plug } from "lucide-react";
-import { SiGithub, SiGmail, SiGoogledrive, SiGooglesheets, SiVercel } from "react-icons/si";
 import { PluginMarquee } from "../PluginCatalog";
 import StarMark from "../experience/StarMark";
 import styles from "../../styles/product-showcase.module.css";
 
-const connections = [
-  { id: "github", name: "GitHub", icon: SiGithub, example: "Review a pull request and explain the changes." },
-  { id: "gmail", name: "Gmail", icon: SiGmail, example: "Summarize a thread and draft a follow-up." },
-  { id: "sheets", name: "Google Sheets", icon: SiGooglesheets, example: "Compare sheet data and call out what changed." },
-  { id: "drive", name: "Google Drive", icon: SiGoogledrive, example: "Find the launch checklist and the latest project notes." },
-  { id: "vercel", name: "Vercel", icon: SiVercel, example: "Review the build logs for a deployment." },
-];
-
 export default function ProductShowcase({ paused }: { paused: boolean }) {
-  const [selectedConnection, setSelectedConnection] = useState(connections[0]);
-
   return (
     <section className={styles.showcase} aria-labelledby="product-showcase-title">
       <h2 id="product-showcase-title">What you <em>can do</em></h2>
@@ -63,30 +52,15 @@ export default function ProductShowcase({ paused }: { paused: boolean }) {
               <Plug size={17} aria-hidden="true" /> Explore integrations
             </Link>
           </div>
-          <div className={styles.phone}>
-            <div className={styles.phoneBar}>
-              <StarMark />
-              <span>Connections</span>
-            </div>
-            <div className={styles.connectionList} role="group" aria-label="Explore integration examples">
-              {connections.map((connection) => (
-                <button
-                  key={connection.id}
-                  type="button"
-                  aria-pressed={selectedConnection.id === connection.id}
-                  aria-controls="showcase-integration-example"
-                  onClick={() => setSelectedConnection(connection)}
-                >
-                  <connection.icon size={17} aria-hidden="true" />
-                  {connection.name}
-                </button>
-              ))}
-            </div>
-            <div className={styles.connectionExample} id="showcase-integration-example" role="status">
-              <span>Example with {selectedConnection.name}</span>
-              <p>{selectedConnection.example}</p>
-            </div>
-          </div>
+          <figure className={styles.pluginsPreview}>
+            <Image
+              src="/plugins.jpg"
+              alt="Aetheria’s Plugins screen showing account connections for GitHub, Google, WhatsApp, Facebook, Instagram, YouTube, Vercel, and Supabase."
+              width={722}
+              height={1600}
+              unoptimized
+            />
+          </figure>
         </article>
 
         <article className={`${styles.tile} ${styles.code}`}>
