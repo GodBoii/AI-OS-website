@@ -5,6 +5,7 @@ import type { User } from "@supabase/supabase-js";
 import { Menu, X } from "lucide-react";
 import { supabase } from "../../lib/supabaseClient";
 import { notifyGuide } from "../../lib/experience";
+import SignOutDialog from "../SignOutDialog";
 import StarMark from "../experience/StarMark";
 import styles from "../../styles/navigation.module.css";
 
@@ -43,6 +44,7 @@ export default function Header({ motionControl, streamlined = false }: HeaderPro
   const open = menu !== "closed";
   const headerRef = useRef<HTMLElement>(null);
   const menuRef = useRef<HTMLButtonElement>(null);
+  const signOutDialog = useRef<HTMLDialogElement>(null);
   const hoverTimer = useRef<number>();
   const hoverArea = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -113,9 +115,12 @@ export default function Header({ motionControl, streamlined = false }: HeaderPro
           {user ? "Dashboard" : "Log in"}
         </Link>
         {user ? (
-          <Link className="small-cta" href="/auth/signout">
+          <button type="button" className="small-cta" aria-haspopup="dialog" onClick={(event) => {
+            event.currentTarget.focus();
+            signOutDialog.current?.showModal();
+          }}>
             Sign out
-          </Link>
+          </button>
         ) : (
           <Link className="small-cta" href="/download">
             Get Aetheria
@@ -188,10 +193,15 @@ export default function Header({ motionControl, streamlined = false }: HeaderPro
             <Link href="/download" className={streamlined ? undefined : "mobile-download"} aria-current={router.pathname === "/download" ? "page" : undefined} onClick={() => setMenu("closed")}>
               {streamlined ? "Downloads" : "Get Aetheria"}
             </Link>
-            {user && <Link href="/auth/signout" onClick={() => setMenu("closed")}>Sign out</Link>}
+            {user && <button type="button" aria-haspopup="dialog" onClick={() => {
+              menuRef.current?.focus();
+              setMenu("closed");
+              signOutDialog.current?.showModal();
+            }}>Sign out</button>}
           </div>
         </nav>
       </div>
+      <SignOutDialog dialogRef={signOutDialog} />
     </header>
   );
 }
