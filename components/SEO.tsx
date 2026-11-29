@@ -57,6 +57,8 @@ const SEO: React.FC<SEOProps> = ({
           sameAs: [
             "https://twitter.com/AetheriaAI",
             "https://github.com/AetheriaAI",
+            "https://www.instagram.com/aetheria._.ai/",
+            "https://www.threads.com/@aetheria._.ai",
           ],
         };
       case "SoftwareApplication":
