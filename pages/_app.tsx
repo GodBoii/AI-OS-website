@@ -22,8 +22,63 @@ const serif = Instrument_Serif({
   adjustFontFallback: false,
 });
 
-function MyApp({ Component, pageProps }: AppProps) {
+function MyApp({ Component, pageProps, router }: AppProps) {
   const root = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const motion = window.matchMedia("(prefers-reduced-motion: no-preference)");
+    let path = window.location.pathname;
+    let pendingUrl: string | undefined;
+    let fade: Animation | undefined;
+
+    function cancelFade() {
+      fade?.cancel();
+      fade = undefined;
+    }
+
+    function fadeContent(from: number, to: number, duration: number, fill: FillMode) {
+      cancelFade();
+      if (!motion.matches) return;
+      const main = document.getElementById("main-content");
+      fade = main?.animate?.([{ opacity: from }, { opacity: to }], {
+        duration,
+        easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+        fill,
+      });
+    }
+
+    function start(url: string) {
+      if (new URL(url, window.location.href).pathname === path) return;
+      pendingUrl = url;
+      fadeContent(1, 0.68, 220, "forwards");
+    }
+
+    function complete(url: string) {
+      const nextPath = new URL(url, window.location.href).pathname;
+      if (nextPath === path) return;
+      path = nextPath;
+      pendingUrl = undefined;
+      fadeContent(0.48, 1, 720, "none");
+    }
+
+    function fail(_error: unknown, url: string) {
+      if (pendingUrl !== url) return;
+      pendingUrl = undefined;
+      cancelFade();
+    }
+
+    router.events.on("routeChangeStart", start);
+    router.events.on("routeChangeComplete", complete);
+    router.events.on("routeChangeError", fail);
+    motion.addEventListener("change", cancelFade);
+    return () => {
+      cancelFade();
+      router.events.off("routeChangeStart", start);
+      router.events.off("routeChangeComplete", complete);
+      router.events.off("routeChangeError", fail);
+      motion.removeEventListener("change", cancelFade);
+    };
+  }, [router.events]);
 
   useEffect(() => {
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
