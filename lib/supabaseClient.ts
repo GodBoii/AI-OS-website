@@ -1,4 +1,4 @@
-import { createClient } from '@supabase/supabase-js';
+import { createClient, isAuthSessionMissingError } from '@supabase/supabase-js';
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
@@ -8,6 +8,18 @@ if (!supabaseUrl || !supabaseAnonKey) {
 }
 
 export const supabase = createClient(supabaseUrl, supabaseAnonKey);
+
+export async function signOutCurrentSession() {
+  const { error } = await supabase.auth.signOut({ scope: 'local' });
+  if (!error) return;
+  if (!isAuthSessionMissingError(error)) throw error;
+
+  // getUser clears the stored session when Supabase confirms it is missing.
+  const { error: userError } = await supabase.auth.getUser();
+  if (userError && !isAuthSessionMissingError(userError)) throw userError;
+  const { data, error: sessionError } = await supabase.auth.getSession();
+  if (sessionError || data.session) throw sessionError ?? error;
+}
 
 export type User = {
   id: string;
