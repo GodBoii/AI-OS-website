@@ -1,9 +1,10 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/router";
 import { LogOut, Package, RefreshCw } from "lucide-react";
 import SEO from "../components/SEO";
 import Layout from "../components/Layout";
+import SignOutDialog from "../components/SignOutDialog";
 import StarMark from "../components/experience/StarMark";
 import UsageCard, { type ConvexUsageData, type TimePeriod } from "../components/UsageCard";
 import { downloads } from "../lib/downloads";
@@ -28,6 +29,7 @@ type Usage = Resource<ConvexUsageData> | { kind: "signInRequired" };
 
 export default function Dashboard() {
   const router = useRouter();
+  const signOutDialog = useRef<HTMLDialogElement>(null);
   const [session, setSession] = useState<Session | null>(null);
   const [plan, setPlan] = useState<Resource<Plan>>({ kind: "loading" });
   const [usage, setUsage] = useState<Usage>({ kind: "loading" });
@@ -107,8 +109,12 @@ export default function Dashboard() {
             <h1>Dashboard</h1>
             {name && <p>Welcome back, {name}.</p>}
           </div>
-          {user && <Link href="/auth/signout" className={styles.textLink} data-glass-control>Sign out <LogOut size={17} aria-hidden="true" /></Link>}
+          {user && <button type="button" className={styles.textLink} aria-haspopup="dialog" onClick={(event) => {
+            event.currentTarget.focus();
+            signOutDialog.current?.showModal();
+          }}>Sign out <LogOut size={17} aria-hidden="true" /></button>}
         </header>
+        <SignOutDialog dialogRef={signOutDialog} />
         {!session ? (
           <div className={styles.panel}>
             <p role="status">Checking your session…</p>
