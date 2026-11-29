@@ -230,63 +230,19 @@
   font-weight: 650;
 }
 .integrationLink:hover { text-decoration: underline; text-underline-offset: 4px; }
-.phone {
-  width: min(86%, 310px);
-  margin: auto auto clamp(1.25rem, 3vw, 2.5rem);
-  padding: 1rem;
-  border: 1px solid #284e32;
-  border-radius: 1.65rem;
-  background: #152820;
-  box-shadow: inset 0 0 0 4px #9dd0be15, 0 18px 32px #30581d55;
+.pluginsPreview {
+  --preview-inset: clamp(.85rem, 2.3vw, 2rem);
+  margin: auto var(--preview-inset) var(--preview-inset);
+  padding: clamp(.75rem, 2vw, 1.25rem);
+  border-radius: 15px;
+  background: #f4ffe44d;
 }
-.phoneBar {
-  display: flex;
-  align-items: center;
-  gap: .55rem;
-  padding: .35rem .35rem .95rem;
-  color: #ecfaf4;
-  font: 500 1.1rem/1.2 var(--font-display), sans-serif;
-}
-.phoneBar > svg { width: 18px; flex: none; color: #bbefdb; }
-.connectionList { display: grid; gap: .38rem; }
-.connectionList > button {
-  --glass-face: #192f26;
-  --glass-ink: #effff2;
-  display: flex;
-  align-items: center;
-  gap: .65rem;
-  min-width: 0;
-  min-height: 44px;
-  padding: .55rem .68rem;
-  border: 1px solid transparent;
-  border-radius: .65rem;
-  background: #ffffff09;
-  color: #dceee7;
-  font-size: .88rem;
-  text-align: start;
-}
-.connectionList > button:hover, .connectionList > button[aria-pressed="true"] {
-  --glass-face: #346444;
-  background: #284641;
-  border-color: #afdcca56;
-  color: #f0fff8;
-}
-.connectionList > button:focus-visible { outline-offset: 2px; }
-.connectionList > button > svg { flex: none; color: #b0e6d2; }
-.connectionExample {
-  min-height: 94px;
-  margin-top: .8rem;
-  padding: .65rem .7rem;
-  border-left: 2px solid #93c7b3;
-  background: #a7dbc60a;
-  color: #cfe5db;
-  font-size: .75rem;
-}
-.connectionExample > span { font-weight: 650; }
-.connectionExample p {
-  margin: .3rem 0 0;
-  font-size: .85rem;
-  line-height: 1.45;
+.pluginsPreview img {
+  display: block;
+  width: min(100%, 14rem);
+  height: auto;
+  margin-inline: auto;
+  box-shadow: 0 8px 20px #30581d40;
 }
 
 .code {
