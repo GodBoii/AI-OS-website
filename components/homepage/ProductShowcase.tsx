@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Code2, FileText, FolderOpen, GitBranch, LockKeyhole, Mail, Monitor, Plug } from "lucide-react";
+import { Code2, FileText, FolderOpen, LockKeyhole, Mail, Monitor, Plug } from "lucide-react";
 import { PluginMarquee } from "../PluginCatalog";
 import StarMark from "../experience/StarMark";
 import styles from "../../styles/product-showcase.module.css";
@@ -52,7 +52,7 @@ export default function ProductShowcase({ paused }: { paused: boolean }) {
               <Plug size={17} aria-hidden="true" /> Explore integrations
             </Link>
           </div>
-          <figure className={styles.pluginsPreview}>
+          <figure className={styles.appPreview}>
             <Image
               src="/plugins.jpg"
               alt="Aetheria’s Plugins screen showing account connections for GitHub, Google, WhatsApp, Facebook, Instagram, YouTube, Vercel, and Supabase."
@@ -68,12 +68,14 @@ export default function ProductShowcase({ paused }: { paused: boolean }) {
             <Code2 size={22} aria-hidden="true" />
             <h3>Work in your GitHub repo</h3>
           </div>
-          <figure className={styles.miniScreen}>
-            <figcaption><GitBranch size={15} aria-hidden="true" /> GitHub repository</figcaption>
-            <div className={styles.repository}>
-              <span><FolderOpen size={14} aria-hidden="true" /> launch-site</span>
-              <span><FileText size={14} aria-hidden="true" /> README.md</span>
-            </div>
+          <figure className={styles.appPreview}>
+            <Image
+              src="/github.png"
+              alt="Aetheria’s GitHub workspace showing the current branch, changed files, and controls to commit and push."
+              width={382}
+              height={435}
+              unoptimized
+            />
           </figure>
         </article>
 
