@@ -1,281 +1,170 @@
-import { useRef, useState } from "react";
-import type { ReactNode } from "react";
+import { useState } from "react";
+import type { IconType } from "react-icons";
+import { SiGithub, SiGmail, SiGoogledrive, SiGooglesheets, SiSupabase, SiVercel, SiWhatsapp } from "react-icons/si";
+import { ArrowDown, ArrowUpRight, Check } from "lucide-react";
 import Link from "next/link";
-import { AnimatePresence, motion, useInView, useReducedMotion } from "framer-motion";
-import {
-  Check,
-  Database,
-  GitBranch,
-  Globe,
-  Mail,
-  FolderOpen,
-  Table2,
-  MessageCircle,
-  Workflow,
-} from "lucide-react";
-import { BrandMark } from "./homepage/Header";
+import StarMark from "./experience/StarMark";
 import PluginCatalog from "./PluginCatalog";
+import styles from "../styles/for-you.module.css";
 
 type Integration = {
-  id: string;
-  title: string;
-  desc: string;
+  name: string;
+  icon: IconType;
+  task: string;
   prompt: string;
-  output: string;
-  icon: ReactNode;
+  result: string;
 };
+
 const developerTools: [Integration, ...Integration[]] = [
   {
-    id: "github",
-    title: "GitHub",
-    desc: "Review pull requests, work through issues, and commit code from the same workspace.",
+    name: "GitHub",
+    icon: SiGithub,
+    task: "Review a pull request",
     prompt: "Review the open pull request and explain what changed.",
-    output: "Repository context · code review · your next decision",
-    icon: <GitBranch />,
+    result: "A summary of the diff, with the files and changes worth a closer look.",
   },
   {
-    id: "vercel",
-    title: "Vercel",
-    desc: "Move from a code change to a deployment and keep the build logs with the conversation.",
+    name: "Vercel",
+    icon: SiVercel,
+    task: "Deploy a project",
     prompt: "Deploy this project and show me the build logs.",
-    output: "Project · build · deployment preview",
-    icon: <Globe />,
+    result: "The deployment status and build logs together, so you can see what shipped or what needs fixing.",
   },
   {
-    id: "supabase",
-    title: "Supabase",
-    desc: "Inspect tables, read records, and work on database schemas through the workspace.",
+    name: "Supabase",
+    icon: SiSupabase,
+    task: "Explore a database",
     prompt: "Show me how the tables in this project fit together.",
-    output: "Database context · schema overview · a clearer picture",
-    icon: <Database />,
+    result: "An overview of the schema, with key tables and their relationships explained.",
   },
 ];
+
 const everydayTools: [Integration, ...Integration[]] = [
   {
-    id: "gmail",
-    title: "Gmail",
-    desc: "Summarize email threads and prepare replies with the relevant context in view.",
+    name: "Gmail",
+    icon: SiGmail,
+    task: "Draft an email reply",
     prompt: "Summarize this thread and draft a short reply.",
-    output: "Long thread · key decisions · draft reply",
-    icon: <Mail />,
+    result: "The decisions from the thread and a draft reply you can review before sending.",
   },
   {
-    id: "drive",
-    title: "Google Drive",
-    desc: "Find project documents and organize files using the way you describe them.",
+    name: "Google Drive",
+    icon: SiGoogledrive,
+    task: "Find project files",
     prompt: "Find the project notes we were working on last week.",
-    output: "Connected files · relevant documents · project context",
-    icon: <FolderOpen />,
+    result: "A shortlist of relevant documents, so you can reopen the notes and pick up where you left off.",
   },
   {
-    id: "sheets",
-    title: "Google Sheets",
-    desc: "Work through spreadsheet data, prepare charts, and reduce repetitive data entry.",
+    name: "Google Sheets",
+    icon: SiGooglesheets,
+    task: "Summarize a spreadsheet",
     prompt: "Look through this spreadsheet and summarize the changes.",
-    output: "Spreadsheet · analysis · useful summary",
-    icon: <Table2 />,
+    result: "A summary of what changed in the sheet and the numbers that deserve your attention.",
   },
   {
-    id: "whatsapp",
-    title: "WhatsApp Business",
-    desc: "Bring business conversations into your workflow to summarize messages and prepare responses.",
+    name: "WhatsApp Business",
+    icon: SiWhatsapp,
+    task: "Collect open questions",
     prompt: "Collect the open questions from my business messages.",
-    output: "Conversation context · open questions · response draft",
-    icon: <MessageCircle />,
+    result: "A list of unanswered questions gathered from the conversations you’re working through.",
   },
 ];
 
-function IntegrationMachine({ integration }: { integration: Integration }) {
-  const machineRef = useRef<HTMLDivElement>(null);
-  const isInView = useInView(machineRef, { amount: 0.25 });
-  const prefersReducedMotion = useReducedMotion();
-  const animateSignal = isInView && !prefersReducedMotion;
-
-  return (
-    <div
-      ref={machineRef}
-      className={`integration-machine integration-machine--${integration.id}`}
-      aria-hidden="true"
-    >
-      <svg
-        className="integration-machine__routes"
-        viewBox="0 0 360 230"
-        fill="none"
-        focusable="false"
-      >
-        <path className="integration-machine__grid" d="M30 177 180 218 330 177" />
-        <path className="integration-machine__grid" d="M54 153 180 188 306 153" />
-        <path className="integration-machine__grid" d="M78 129 180 158 282 129" />
-        <path className="integration-machine__grid" d="M104 105 180 127 256 105" />
-        <path className="integration-machine__grid" d="M180 80v138" />
-        <path className="integration-machine__grid" d="m105 105 75 113" />
-        <path className="integration-machine__grid" d="m255 105-75 113" />
-        <path
-          className="integration-machine__route"
-          d="M39 162c39-39 77-47 118-29 36 16 65 6 96-33 21-27 43-33 70-25"
-        />
-        <path
-          className="integration-machine__route"
-          d="M53 197c34-35 69-44 104-28 35 16 67 4 94-29 29-35 50-47 78-42"
-        />
-        <motion.path
-          className="integration-machine__signal"
-          d="M39 162c39-39 77-47 118-29 36 16 65 6 96-33 21-27 43-33 70-25"
-          strokeDasharray="7 13"
-          initial={false}
-          animate={animateSignal ? { strokeDashoffset: [40, 0] } : { strokeDashoffset: 0 }}
-          transition={{
-            duration: 2.7,
-            ease: "linear",
-            repeat: animateSignal ? Infinity : 0,
-          }}
-        />
-        <motion.path
-          className="integration-machine__signal integration-machine__signal--delayed"
-          d="M53 197c34-35 69-44 104-28 35 16 67 4 94-29 29-35 50-47 78-42"
-          strokeDasharray="7 13"
-          initial={false}
-          animate={animateSignal ? { strokeDashoffset: [0, 40] } : { strokeDashoffset: 0 }}
-          transition={{
-            duration: 3.2,
-            ease: "linear",
-            repeat: animateSignal ? Infinity : 0,
-          }}
-        />
-        <circle className="integration-machine__node" cx="39" cy="162" r="4" />
-        <circle className="integration-machine__node" cx="323" cy="104" r="4" />
-        <circle className="integration-machine__node" cx="53" cy="197" r="4" />
-        <circle className="integration-machine__node" cx="329" cy="98" r="2" />
-      </svg>
-      <AnimatePresence initial={false} mode="wait">
-        <motion.div
-          key={integration.id}
-          className="integration-machine__cube"
-          initial={
-            prefersReducedMotion
-              ? false
-              : { opacity: 0, y: 15, rotateX: -38, rotateY: -10 }
-          }
-          animate={{ opacity: 1, y: 0, rotateX: -12, rotateY: 24 }}
-          exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -10, rotateY: 54 }}
-          transition={{ type: "spring", stiffness: 210, damping: 22, mass: 0.7 }}
-        >
-          <div className="integration-machine__face integration-machine__face--front">
-            {integration.icon}
-          </div>
-          <div className="integration-machine__face integration-machine__face--back" />
-          <div className="integration-machine__face integration-machine__face--right">
-            <BrandMark />
-          </div>
-          <div className="integration-machine__face integration-machine__face--left" />
-          <div className="integration-machine__face integration-machine__face--top">
-            <span>{integration.title.slice(0, 3).toUpperCase()}</span>
-          </div>
-          <div className="integration-machine__face integration-machine__face--bottom" />
-        </motion.div>
-      </AnimatePresence>
-      <span className="integration-machine__caption">CONTEXT ROUTE / ACTIVE</span>
-    </div>
-  );
-}
-
-function IntegrationGroup({
-  title,
-  subtitle,
-  items,
-  number,
-}: {
-  title: ReactNode;
-  subtitle: string;
-  items: [Integration, ...Integration[]];
-  number: string;
-}) {
+function Workflow({ title, items }: { title: string; items: [Integration, ...Integration[]] }) {
   const [selected, setSelected] = useState(items[0]);
+  const SelectedIcon = selected.icon;
+
   return (
-    <section className="integration-group">
-      <div className="integration-copy">
-        <span className="eyebrow">{number} / CONNECT YOUR WORKING WORLD</span>
-        <h2>{title}</h2>
-        <p>{subtitle}</p>
-        <div className="integration-options" aria-label="Choose an integration">
+    <article className={styles.workflow}>
+      <div className={styles.workflowControls}>
+        <h3>{title}</h3>
+        <div className={styles.options} role="group" aria-label={`${title} workflow examples`}>
           {items.map((item) => (
             <button
-              key={item.id}
-              aria-pressed={selected.id === item.id}
+              key={item.name}
+              type="button"
+              className={styles.option}
+              aria-pressed={selected === item}
               onClick={() => setSelected(item)}
             >
-              {item.icon}
-              <span>{item.title}</span>
-              <Check size={18} aria-hidden="true" className="integration-selection-mark" />
+              <item.icon size={19} aria-hidden="true" />
+              <span>{item.name}</span>
+              <Check className={styles.selection} size={16} aria-hidden="true" />
             </button>
           ))}
         </div>
-        <p className="integration-description" aria-live="polite">
-          {selected.desc}
-        </p>
       </div>
-      <div className="integration-preview">
-        <div className="integration-preview-label">
-          <span>WORKFLOW EXAMPLE</span>
-          <Workflow size={14} aria-hidden="true" />
+      <div className={styles.stage} aria-live="polite" aria-atomic="true">
+        <div className={styles.preview} key={selected.name}>
+          <div className={styles.previewHeading}>
+            <SelectedIcon size={17} aria-hidden="true" />
+            <span>{selected.task}</span>
+          </div>
+          <div className={styles.conversation}>
+            <p className={styles.prompt}>“{selected.prompt}”</p>
+            <div className={styles.result}>
+              <StarMark />
+              <div>
+                <span>Example result</span>
+                <p>{selected.result}</p>
+              </div>
+            </div>
+          </div>
         </div>
-        <div className="integration-diagram" aria-hidden="true">
-          <IntegrationMachine integration={selected} />
-        </div>
-        <div className="integration-example">
-          <span className="eyebrow">YOU + {selected.title.toUpperCase()}</span>
-          <p>“{selected.prompt}”</p>
-        </div>
-        <div className="integration-output">
-          <Check size={18} />
-          <p>{selected.output}</p>
-        </div>
-        <span className="integration-disclaimer">
-          CONNECT YOUR ACCOUNT IN THE AETHERIA APP.
-        </span>
       </div>
-    </section>
+    </article>
   );
 }
+
 export default function ForYouSection() {
   return (
-    <div className="integrations-page section-pad">
-      <div className="integrations-intro">
-        <h1>
-          Less juggling.
-          <br />
-          More <span className="serif-word">doing.</span>
-        </h1>
-        <p>Use built-in plugins and connected apps in the same conversation.</p>
+    <div className={styles.page}>
+      <div className={styles.container}>
+        <section className={styles.hero} aria-labelledby="plugins-title">
+          <div className={styles.heroArtwork} aria-hidden="true">
+            <div className={styles.heroArt} />
+            <div className={`${styles.orbitBadge} ${styles.brandBadge}`}><StarMark /></div>
+            <div className={`${styles.orbitBadge} ${styles.appBadge}`}>
+              <SiGithub /> <SiGmail /> <SiGoogledrive />
+            </div>
+          </div>
+          <div className={styles.heroCopy}>
+            <p className={styles.kicker}>Aetheria plugins</p>
+            <h1 id="plugins-title" className={styles.title}>Your apps.<br /><em>One conversation.</em></h1>
+            <p className={styles.intro}>Bring the tools you work in every day into Aetheria. Draft from your inbox, review a pull request, or find a file without breaking the thread.</p>
+            <div className={styles.heroActions}>
+              <a className={styles.primaryLink} href="#plugin-catalog">Browse plugins <ArrowDown size={16} aria-hidden="true" /></a>
+              <a className={`${styles.textLink} ${styles["t-learn"]}`} href="#workflow-examples">
+                See workflows
+                <span className={styles["t-learn-chevron"]} aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
+                    <path className={`${styles["t-learn-arm"]} ${styles["t-learn-arm-top"]}`} d="M6 4L10 8" />
+                    <path className={`${styles["t-learn-arm"]} ${styles["t-learn-arm-bot"]}`} d="M10 8L6 12" />
+                  </svg>
+                </span>
+              </a>
+            </div>
+          </div>
+        </section>
+
+        <section className={styles.section} id="workflow-examples" aria-labelledby="workflow-title">
+          <div className={styles.sectionHeading}>
+            <h2 id="workflow-title">See the tools <em>in action.</em></h2>
+            <p>Choose an app to see what you could ask Aetheria to do.</p>
+          </div>
+          <div className={styles.workflows}>
+            <Workflow title="Build and ship" items={developerTools} />
+            <Workflow title="Everyday work" items={everydayTools} />
+          </div>
+        </section>
+
+        <PluginCatalog />
+
+        <div className={styles.download}>
+          <p>Connect your accounts in the Aetheria app.</p>
+          <Link className={styles.textLink} href="/download">Get Aetheria <ArrowUpRight size={17} aria-hidden="true" /></Link>
+        </div>
       </div>
-      <PluginCatalog />
-      <IntegrationGroup
-        title={
-          <>
-            Write code.
-            <br />
-            <span className="serif-word">Keep moving.</span>
-          </>
-        }
-        subtitle="Bring the repository, the database, and the deployment into one workflow."
-        items={developerTools}
-        number="01"
-      />
-      <IntegrationGroup
-        title={
-          <>
-            Get your day
-            <br />
-            <span className="serif-word">back.</span>
-          </>
-        }
-        subtitle="Work through messages, documents, and spreadsheets without losing the thread."
-        items={everydayTools}
-        number="02"
-      />
-      <Link href="/download" className="primary-cta">
-        Make it your workspace
-      </Link>
     </div>
   );
 }
