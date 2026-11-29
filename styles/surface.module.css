@@ -550,7 +550,8 @@
   border-color: #393451;
 }
 
-.cookieDialog {
+.cookieDialog,
+.signOutDialog {
   position: fixed;
   inset: 0;
   width: min(34rem, calc(100% - 2rem));
@@ -564,7 +565,13 @@
   border: 1px solid #413955;
   border-radius: 14px;
 }
-.cookieDialog::backdrop { background: #060713bc; backdrop-filter: blur(5px); }
+:is(.cookieDialog, .signOutDialog)::backdrop { background: #060713bc; backdrop-filter: blur(5px); }
+.signOutDialog { width: min(25rem, calc(100% - 2rem)); pointer-events: auto; }
+.signOutDialog h2 { margin: 0 0 .5rem; font: 500 1.55rem var(--font-display), sans-serif; }
+.signOutDialog > p { color: #c5c1d4; font-size: .92rem; }
+.signOutDialog > [role="alert"] { margin-top: .75rem; color: #ffc9d6; }
+.signOutActions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .5rem; margin-top: 1.25rem; }
+.signOutActions :is(:disabled, [aria-disabled="true"]) { cursor: wait; opacity: .65; }
 .cookieHeading { display: flex; align-items: center; gap: .6rem; margin-bottom: .55rem; }
 .cookieHeading svg { flex: none; width: 22px; color: #d6c0ff; }
 .cookieHeading h2 { margin: 0; font: 500 1.2rem var(--font-display), sans-serif; }
