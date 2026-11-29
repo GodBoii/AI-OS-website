@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Package } from "lucide-react";
-import { FaGithub, FaXTwitter, FaYoutube } from "react-icons/fa6";
+import { FaGithub, FaInstagram, FaThreads, FaXTwitter, FaYoutube } from "react-icons/fa6";
 import StarMark from "../experience/StarMark";
 import { COOKIE_SETTINGS_EVENT } from "../CookiePreferences";
 import styles from "../../styles/surface.module.css";
@@ -9,6 +9,8 @@ const socialLinks = [
   { name: "GitHub", href: "https://github.com/GodBoii/AI-OS-website", Icon: FaGithub },
   { name: "YouTube", href: "https://youtube.com/@aetheriaai.007", Icon: FaYoutube },
   { name: "X", href: "https://x.com/Aetheria__ai", Icon: FaXTwitter },
+  { name: "Instagram", href: "https://www.instagram.com/aetheria._.ai/", Icon: FaInstagram },
+  { name: "Threads", href: "https://www.threads.com/@aetheria._.ai", Icon: FaThreads },
 ];
 
 export default function Footer({ compact = false }: { compact?: boolean }) {
