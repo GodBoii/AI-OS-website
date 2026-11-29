@@ -20,6 +20,7 @@ import {
   SiYoutube,
 } from "react-icons/si";
 import styles from "../styles/product-showcase.module.css";
+import catalog from "../styles/for-you.module.css";
 
 // Keep the catalog aligned with the AI-OS desktop app's Plugins panel and built-in capabilities.
 const pluginGroups = [
@@ -102,21 +103,26 @@ export default function PluginCatalog() {
   const titleId = useId();
 
   return (
-    <section className={styles.pluginCatalog} aria-labelledby={titleId}>
-      <h2 id={titleId}>Plugins</h2>
-      {pluginGroups.map(({ title, plugins }) => (
-        <div className={styles.pluginGroup} key={title}>
-          <p>{title}</p>
-          <ul className={styles.pluginList} role="list" aria-label={title}>
-            {plugins.map(({ name, icon: Icon, color }) => (
-              <li key={name}>
-                <Icon size={18} color={color} aria-hidden="true" />
-                {name}
-              </li>
-            ))}
-          </ul>
-        </div>
-      ))}
+    <section className={catalog.section} id="plugin-catalog" aria-labelledby={titleId}>
+      <div className={catalog.sectionHeading}>
+        <h2 id={titleId}>Browse <em>plugins.</em></h2>
+        <p>Explore the tools built into Aetheria and the apps you can connect.</p>
+      </div>
+      <div className={catalog.catalogGroups}>
+        {pluginGroups.map(({ title, plugins }) => (
+          <div className={catalog.catalogGroup} key={title}>
+            <h3>{title}</h3>
+            <ul className={catalog.catalogList} role="list" aria-label={title}>
+              {plugins.map(({ name, icon: Icon, color }) => (
+                <li key={name}>
+                  <span className={catalog.pluginIcon}><Icon size={18} color={color} aria-hidden="true" /></span>
+                  <span>{name}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
     </section>
   );
 }
