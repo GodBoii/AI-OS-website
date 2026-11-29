@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { IconType } from "react-icons";
 import { SiGithub, SiGmail, SiGoogledrive, SiGooglesheets, SiSupabase, SiVercel, SiWhatsapp } from "react-icons/si";
 import { ArrowDown, ArrowUpRight, Check } from "lucide-react";
@@ -117,8 +117,23 @@ function Workflow({ title, items }: { title: string; items: [Integration, ...Int
 }
 
 export default function ForYouSection() {
+  const page = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!page.current || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver((entries) => {
+      for (const { target, isIntersecting } of entries) {
+        if (!isIntersecting) continue;
+        target.setAttribute("data-entered", "");
+        observer.unobserve(target);
+      }
+    }, { rootMargin: "0px 0px -12% 0px" });
+    page.current.querySelectorAll("section[id]").forEach((section) => observer.observe(section));
+    return () => observer.disconnect();
+  }, []);
+
   return (
-    <div className={styles.page}>
+    <div className={styles.page} ref={page}>
       <div className={styles.container}>
         <section className={styles.hero} aria-labelledby="plugins-title">
           <div className={styles.heroArtwork} aria-hidden="true">
