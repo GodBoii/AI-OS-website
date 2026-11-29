@@ -230,22 +230,24 @@
   font-weight: 650;
 }
 .integrationLink:hover { text-decoration: underline; text-underline-offset: 4px; }
-.pluginsPreview {
+.appPreview {
   --preview-inset: clamp(.85rem, 2.3vw, 2rem);
   margin: auto var(--preview-inset) var(--preview-inset);
   padding: clamp(.75rem, 2vw, 1.25rem);
   border-radius: 15px;
-  background: #f4ffe44d;
+  background: var(--preview-surface, #f4ffe44d);
 }
-.pluginsPreview img {
+.appPreview img {
   display: block;
   width: min(100%, 14rem);
   height: auto;
   margin-inline: auto;
-  box-shadow: 0 8px 20px #30581d40;
+  box-shadow: 0 8px 20px var(--preview-shadow, #30581d40);
 }
 
 .code {
+  --preview-surface: #ffd1a34d;
+  --preview-shadow: #44200f66;
   grid-area: code;
   background: linear-gradient(152deg, #91401c, #633017);
 }
@@ -272,15 +274,12 @@
 }
 .miniScreen svg { flex: none; }
 .miniScreen figcaption { color: #f4eefc; font-weight: 650; }
-.repository, .permission {
+.permission {
   display: grid;
   gap: .35rem;
   margin-top: .6rem;
-  color: #ffdabb;
+  color: #bdd2e6;
 }
-.repository { font-family: ui-monospace, monospace; }
-.repository > span + span { padding-inline-start: 1.1rem; }
-.permission { color: #bdd2e6; }
 .permission > span:first-child { font-size: .72rem; }
 .permission > span + span {
   padding: .22rem .4rem;
