@@ -23,6 +23,7 @@ export function BrandMark() {
 }
 const links = [
   { href: "/#workspaces", label: "The workspace" },
+  { href: "/#why-aetheria", label: "Why Aetheria" },
   { href: "/download", label: "Downloads" },
   { href: "/pricing", label: "Pricing" },
 ];
