@@ -165,12 +165,18 @@
   background: radial-gradient(ellipse at 56% 42%, #11112b, var(--paper) 76%);
 }
 
-.canvas {
+.scene {
   position: absolute;
-  inset: 0 0 auto;
+  inset: 0;
+  pointer-events: none;
+}
+
+.canvas {
+  position: sticky;
+  top: 0;
+  display: block;
   width: 100%;
   height: var(--chapter-size);
-  pointer-events: none;
   visibility: hidden;
   background: radial-gradient(ellipse at var(--star-light, 72.5%) 47%, #28204d78, #11153238 46%, transparent 69%);
 }
