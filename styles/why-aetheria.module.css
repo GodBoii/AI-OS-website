@@ -1,11 +1,7 @@
 .section {
   width: min(90%, 1240px);
   margin-inline: auto;
-  padding-block: clamp(3.75rem, 9vw, 8rem);
-}
-
-.standalone {
-  padding-top: clamp(7.5rem, 12vw, 11rem);
+  padding-block: clamp(7.5rem, 12vw, 11rem) clamp(3.75rem, 9vw, 8rem);
 }
 
 .title {
