@@ -9,6 +9,7 @@ import StarCursor from "../components/homepage/StarCursor";
 import StarMark from "../components/experience/StarMark";
 import Footer from "../components/homepage/Footer";
 import ProductShowcase from "../components/homepage/ProductShowcase";
+import WhyAetheria from "../components/homepage/WhyAetheria";
 import styles from "../styles/constellation.module.css";
 import surface from "../styles/surface.module.css";
 
@@ -22,8 +23,7 @@ export default function Home() {
   return (
     <div className={`aetheria-home experience-home ${styles.home}`} ref={page}>
       <SEO
-        description="Use Aetheria to write code, work with files, and run desktop tasks you approve."
-        schemaType="Organization"
+        description="Aetheria AI is a workspace for chat, coding, and desktop tasks you can review and approve. Download it for Windows, Linux, or Android."
       />
       <LandingIntro content={content} artReady={artReady} />
       <div ref={content}>
@@ -31,6 +31,7 @@ export default function Home() {
         <main id="main-content">
           <ConstellationStory paused={motionPaused} onReady={onArtReady} />
           <ProductShowcase paused={motionPaused} />
+          <WhyAetheria />
           <section id="get-started" className={surface.finale} aria-labelledby="download-finale" data-paused={motionPaused}>
             <StarMark />
             <h2 id="download-finale">Download <em>Aetheria</em></h2>
