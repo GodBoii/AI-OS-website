@@ -4,6 +4,8 @@ import { ArrowDown, ArrowUpRight, CodeXml, FileCheck, Workflow } from "lucide-re
 import StarMark from "../experience/StarMark";
 import styles from "../../styles/constellation.module.css";
 
+const paintInterval = 32;
+
 export default function ConstellationStory({
   paused,
   onReady,
@@ -36,42 +38,56 @@ export default function ConstellationStory({
     let nearby = false;
     let disposed = false;
     let loading = false;
-    let lastFrame = 0;
     let lastPaint = -Infinity;
-    let lastOffset = -1;
+    let lastFrame = 0;
+    let offset = 0;
+    let scrollDirty = true;
+    let lightCenter: number | undefined;
     let time = 0;
     let renderer: ReturnType<typeof import("../../lib/constellation").createConstellationRenderer> = null;
 
     function render(now: number) {
       frame = 0;
       if (!renderer || !root || !surface || delivery <= workspace || !workspace) return;
-      const offset = Math.min(delivery, Math.max(0, -root.getBoundingClientRect().top));
-      if (!ambientPaused.current && lastFrame) time += Math.min(now - lastFrame, 80) / 1000;
-      lastFrame = now;
-
-      if (offset !== lastOffset || now - lastPaint >= 32) {
-        const chapter = offset < workspace ? 0 : 1;
-        const progress = chapter === 0 ? offset / workspace : (offset - workspace) / (delivery - workspace);
-        const center = renderer.draw({ offset, chapter, progress, elapsed: time });
-        if (center === null) return;
-        if (offset !== lastOffset) {
-          surface.style.transform = `translate3d(0, ${offset}px, 0)`;
-          surface.style.setProperty("--star-light", `${center.toFixed(1)}%`);
-        }
-        lastOffset = offset;
-        lastPaint = now;
-        if (root.dataset.particles !== "active") {
-          root.dataset.particles = "active";
-          onReady();
-        }
+      const animate = !ambientPaused.current;
+      if (!animate && !scrollDirty) return;
+      if (now - lastPaint < paintInterval) {
+        schedule();
+        return;
       }
-      if (!ambientPaused.current) schedule();
+
+      if (scrollDirty) {
+        offset = Math.min(delivery, Math.max(0, -root.getBoundingClientRect().top));
+        scrollDirty = false;
+      }
+      if (animate && lastFrame) time += Math.min(now - lastFrame, 80) / 1000;
+      lastFrame = now;
+      const chapter = offset < workspace ? 0 : 1;
+      const progress = chapter === 0 ? offset / workspace : (offset - workspace) / (delivery - workspace);
+      const center = renderer.draw({ offset, chapter, progress, elapsed: time });
+      if (center === null) return;
+      lastPaint = now;
+      const roundedCenter = Math.round(center * 10) / 10;
+      if (roundedCenter !== lightCenter) {
+        surface.style.setProperty("--star-light", `${roundedCenter}%`);
+        lightCenter = roundedCenter;
+      }
+      if (root.dataset.particles !== "active") {
+        root.dataset.particles = "active";
+        onReady();
+      }
+      if (animate) schedule();
     }
 
     function schedule() {
       if (renderer && nearby && !reducedMotion.matches && !document.hidden && !frame) {
         frame = window.requestAnimationFrame(render);
       }
+    }
+
+    function syncScroll() {
+      scrollDirty = true;
+      schedule();
     }
 
     function measure() {
@@ -84,7 +100,7 @@ export default function ConstellationStory({
         renderer?.resize(width, height, compact.matches);
       }
       lastPaint = -Infinity;
-      schedule();
+      syncScroll();
     }
 
     function syncMotion() {
@@ -101,7 +117,7 @@ export default function ConstellationStory({
       }
       if (renderer) {
         lastPaint = -Infinity;
-        schedule();
+        syncScroll();
         return;
       }
       if (loading) return;
@@ -112,7 +128,7 @@ export default function ConstellationStory({
           renderer = createConstellationRenderer(surface);
           if (!renderer) onReady();
           renderer?.resize(width, height, compact.matches);
-          schedule();
+          syncScroll();
         })
         .catch(() => {
           if (disposed) return;
@@ -136,7 +152,7 @@ export default function ConstellationStory({
       lastFrame = 0;
       schedule();
     };
-    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("scroll", syncScroll, { passive: true });
     reducedMotion.addEventListener("change", syncMotion);
     document.addEventListener("visibilitychange", syncMotion);
     measure();
@@ -145,7 +161,7 @@ export default function ConstellationStory({
       window.cancelAnimationFrame(frame);
       visibility.disconnect();
       layout.disconnect();
-      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("scroll", syncScroll);
       reducedMotion.removeEventListener("change", syncMotion);
       document.removeEventListener("visibilitychange", syncMotion);
       refresh.current = undefined;
@@ -155,7 +171,9 @@ export default function ConstellationStory({
 
   return (
     <div className={styles.story} ref={story} data-glass-motion={paused ? "paused" : undefined}>
-      <canvas className={styles.canvas} ref={canvas} data-glass-backdrop aria-hidden="true" />
+      <div className={styles.scene} aria-hidden="true">
+        <canvas className={styles.canvas} ref={canvas} data-glass-backdrop />
+      </div>
 
       <section className={`${styles.chapter} ${styles.hero}`} aria-labelledby="hero-title">
         <div className={styles.fallback} aria-hidden="true"><StarMark /></div>
