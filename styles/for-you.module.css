@@ -5,8 +5,8 @@
   --reveal-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --learn-shift: 2px;
   --learn-spread: 8deg;
-  --learn-in: 350ms;
-  --learn-out: 350ms;
+  --learn-in: var(--motion-hover);
+  --learn-out: var(--motion-close);
   --learn-ease: var(--reveal-ease);
   color: var(--ink);
   font-family: var(--font-body), sans-serif;
@@ -95,14 +95,16 @@
   padding: .55rem 1rem;
   border: 1px solid #e7dbff;
   border-radius: 999px;
-  background: linear-gradient(170deg, #f1eaff, var(--accent));
+  background: linear-gradient(170deg, #f1eaff, transparent) var(--accent);
   color: #211935;
   box-shadow: inset 0 1px 1px #fff9, 0 5px 15px #09071960;
-  transition: background-color 300ms var(--reveal-ease), transform 300ms var(--reveal-ease);
+  transition:
+    background-color var(--motion-hover) var(--motion-fade),
+    transform var(--press-duration, var(--motion-hover)) var(--reveal-ease);
 }
 
-.primaryLink:is(:hover, :focus-visible) { background: #f3eaff; }
-.primaryLink:active { transform: scale(.98); }
+.primaryLink:is(:hover, :focus-visible) { background-color: #f3eaff; }
+.primaryLink:active { --press-duration: var(--motion-press); transform: scale(.98); }
 .textLink { color: var(--ink); }
 .textLink:is(:hover, :focus-visible) { color: var(--accent); }
 
