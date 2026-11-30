@@ -1,6 +1,6 @@
 .legacyMenu { display: contents; }
 
-.clear:global(.site-header) {
+:global(.site-root) .clear:global(.site-header) {
   --nav-gutter: clamp(1rem, 4.5vw, 5rem);
   position: fixed;
   inset: 0 0 auto;
@@ -34,8 +34,8 @@
 .clear :global(.menu-toggle[aria-expanded="true"]) { color: var(--exp-accent); }
 
 @media (max-width: 600px) {
-  .clear:global(.site-header) {
-    background: linear-gradient(to bottom, var(--paper) 35%, transparent);
+  :global(.site-root) .clear:global(.site-header) {
+    background: linear-gradient(to bottom, var(--paper, #080a17) 35%, transparent);
   }
 }
 @media (prefers-reduced-motion: reduce) {
