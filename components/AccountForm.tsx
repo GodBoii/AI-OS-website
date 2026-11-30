@@ -2,7 +2,8 @@ import { useState } from "react";
 import type { FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/router";
-import { Check } from "lucide-react";
+import { ArrowRight } from "lucide-react";
+import { FcGoogle } from "react-icons/fc";
 import { supabase } from "../lib/supabaseClient";
 import AuthFrame from "./AuthFrame";
 
@@ -74,13 +75,7 @@ export default function AccountForm({ mode }: { mode: "login" | "signup" }) {
   }
   return (
     <AuthFrame mode={mode}>
-      <h1>{mode === "login" ? "Log in." : "Create an account."}</h1>
-      <p className="auth-switch">
-        {mode === "login" ? "New to Aetheria? " : "Already have an account? "}
-        <Link href={mode === "login" ? "/auth/signup" : "/auth/login"}>
-          {mode === "login" ? "Create an account" : "Log in"}
-        </Link>
-      </p>
+      <h1>{mode === "login" ? "Log in" : "Create an account"}</h1>
       {error && (
         <p className="form-error" id="auth-error" role="alert">
           {error}
@@ -89,12 +84,11 @@ export default function AccountForm({ mode }: { mode: "login" | "signup" }) {
       <>
         <button
           className="google-button"
+          type="button"
           disabled={pending}
           onClick={() => void google()}
         >
-          <span className="google-g" aria-hidden="true">
-            G
-          </span>
+          <FcGoogle size={19} aria-hidden="true" />
           {status === "google"
             ? "Connecting to Google…"
             : "Continue with Google"}
@@ -167,10 +161,16 @@ export default function AccountForm({ mode }: { mode: "login" | "signup" }) {
               : mode === "login"
                 ? "Log in"
                 : "Create account"}
-            <Check size={20} aria-hidden="true" />
+            <ArrowRight size={18} aria-hidden="true" />
           </button>
         </form>
       </>
+      <p className="auth-switch">
+        {mode === "login" ? "New to Aetheria? " : "Already have an account? "}
+        <Link href={mode === "login" ? "/auth/signup" : "/auth/login"}>
+          {mode === "login" ? "Create an account" : "Log in"}
+        </Link>
+      </p>
     </AuthFrame>
   );
 }
