@@ -34,6 +34,7 @@ export default function Home() {
           <section id="get-started" className={surface.finale} aria-labelledby="download-finale" data-paused={motionPaused}>
             <StarMark />
             <h2 id="download-finale">Download <em>Aetheria</em></h2>
+            <p>Install Aetheria on Windows, Linux, or Android.</p>
             <div className={surface.finaleActions}>
               <Link href="/download" className={surface.action} data-glass-control>Choose your platform <Package size={16} aria-hidden="true" /></Link>
               <Link href="/pricing" className={surface.textLink} data-glass-control>See plans</Link>
