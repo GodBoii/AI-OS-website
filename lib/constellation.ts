@@ -10,7 +10,7 @@ type Segment = {
 type Shape = 0 | 1 | 2;
 
 const TAU = 2 * Math.PI;
-const PALETTE = ["99,123,255", "144,114,255", "185,133,255", "216,173,255", "247,232,255", "162,208,255"];
+const PALETTE = ["117,117,117", "144,144,144", "178,178,178", "217,217,217", "255,255,255", "195,195,195"];
 const STAR_PATH = "M0 -.98 C-.04 -.24 -.24 -.04 -.98 0 C-.24 .04 -.04 .24 0 .98 C.04 .24 .24 .04 .98 0 C.24 -.04 .04 -.24 0 -.98Z";
 const WORKSPACE_FRAME: Coordinates[] = [[-1.04, -.56], [1.04, -.56], [1.10, -.50], [1.10, .52], [1.04, .58], [-1.04, .58], [-1.10, .52], [-1.10, -.50], [-1.04, -.56]];
 const DOCUMENT_FRAME: Coordinates[] = [[-.66, -.88], [.26, -.88], [.64, -.49], [.64, .82], [-.66, .82], [-.66, -.88]];
@@ -198,11 +198,11 @@ export function createConstellationRenderer(canvas: HTMLCanvasElement) {
       const py = centerY + (rotatedX * rollSin + y * rollCos) * scale * perspective + drift * (point.depth - .5);
       const band = Math.sin(x * 4.3 - y * 2.7 + rotatedZ * 5 - elapsed * .72);
       const light = clamp(.56 + band * .24 + rotatedZ * .4);
-      const hue = band > .69 ? 4 : band < -.35 ? (point.color % 2 === 0 ? 0 : 5) : point.color;
+      const tone = band > .69 ? 4 : band < -.35 ? (point.color % 2 === 0 ? 0 : 5) : point.color;
       const bright = point.size > .96 && light > .47;
       const dotSize = ((mobile ? 1.75 : 2) + point.size * point.size * 2.9 + (bright ? 2.4 : 0)) * perspective;
       context.globalAlpha = (.36 + light * .63) * (1 - dispersal * .18);
-      context.drawImage((bright ? sparks : dots)[hue], px - dotSize / 2, py - dotSize / 2, dotSize, dotSize);
+      context.drawImage((bright ? sparks : dots)[tone], px - dotSize / 2, py - dotSize / 2, dotSize, dotSize);
     }
     context.globalAlpha = 1;
     return center * 100;
