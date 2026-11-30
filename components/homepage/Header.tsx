@@ -155,7 +155,10 @@ export default function Header({ motionControl, streamlined = false }: HeaderPro
           }}
           onClick={() => setMenu((state) => state === "pinned" ? "closed" : "pinned")}
         >
-          {open ? <X /> : <Menu />}
+          <span className={styles.menuIcons} aria-hidden="true">
+            <Menu />
+            <X />
+          </span>
         </button>
         <nav
           id="mobile-navigation"
