@@ -9,7 +9,7 @@ export default function WhyAetheriaPage() {
         title="Why Aetheria? | Aetheria AI"
         description="Explore Aetheria’s desktop and Android features and compare its workflows with ChatGPT, Perplexity, Claude Code, and Gemini."
       />
-      <WhyAetheria standalone />
+      <WhyAetheria />
     </Layout>
   );
 }
