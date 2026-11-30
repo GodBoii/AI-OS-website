@@ -194,8 +194,8 @@
 .reverse .copy { grid-area: 1 / 2; justify-self: end; width: min(100%, 420px); }
 .hero .copy { width: max(100%, min(50vw, 42rem)); }
 .hero {
-  --headline-paper: #fafafa;
-  --headline-ink: #101010;
+  --type-lavender: #d6b9ff;
+  --type-blue: #a7c5ff;
 }
 
 .chapter h1,
@@ -209,51 +209,105 @@
 }
 
 .chapter h1 {
-  color: var(--headline-paper);
-  font-size: clamp(3.7rem, 8.2vw, 8.4rem);
+  font-size: clamp(4.2rem, 10.8vw, 11rem);
   font-weight: 800;
-  letter-spacing: -.075em;
-  line-height: .85;
+  letter-spacing: -.068em;
+  line-height: .82;
 }
 
-.chapter h1 span {
+.ideas {
   display: block;
   text-transform: uppercase;
-  word-spacing: .085em;
 }
 
-.chapter h1 em {
+.driftLetter {
   display: inline-block;
-  margin-top: .17em;
-  padding: .025em .18em .135em .11em;
-  background: var(--headline-paper);
-  color: var(--headline-ink);
-  font: italic 400 1em/.86 var(--font-serif), Georgia, serif;
-  letter-spacing: -.05em;
-  transform: rotate(-3deg);
-  transform-origin: left center;
+  margin-inline: .035em .045em;
+  color: var(--type-lavender);
+  font: italic 400 1.13em/.7 var(--font-serif), Georgia, serif;
+  transform: translateY(-.095em) rotate(-10deg);
 }
 
-.chapter h2 { font-size: clamp(2.95rem, 5.8vw, 6.2rem); }
+.outlineLetter { color: var(--type-blue); }
+@supports (-webkit-text-stroke: 1px currentColor) {
+  .outlineLetter {
+    color: transparent;
+    -webkit-text-stroke: .013em var(--type-blue);
+  }
+}
+
+.orbitLine {
+  display: flex;
+  align-items: baseline;
+  gap: .115em;
+  margin: .015em 0 0 .42em;
+  white-space: nowrap;
+}
+
+.orbitLine em {
+  color: var(--type-lavender);
+  font: italic 400 1.2em/.76 var(--font-serif), Georgia, serif;
+  letter-spacing: -.055em;
+}
+
+.orbitPreposition {
+  padding: .29em .53em .34em;
+  border: 1px solid var(--type-blue);
+  border-radius: 50%;
+  color: var(--type-blue);
+  font-size: .255em;
+  font-weight: 650;
+  letter-spacing: .02em;
+  line-height: .9;
+  transform: translateY(-.24em) rotate(-15deg);
+}
+
+.orbitStop {
+  color: var(--type-blue);
+}
+
+.chapter h2 {
+  color: var(--ink);
+  font-size: clamp(2.1rem, 4.1vw, 4rem);
+  font-weight: 700;
+  letter-spacing: -.06em;
+  word-spacing: .065em;
+}
+
 .chapter h2 em {
-  color: #dfd1fc;
-  font: italic 400 1.12em/.94 var(--font-serif), Georgia, serif;
+  display: block;
+  margin-top: .08em;
+  color: var(--exp-accent);
+  font: italic 400 clamp(3.65rem, 6.7vw, 7.25rem)/.88 var(--font-serif), Georgia, serif;
   letter-spacing: -.045em;
 }
 
+.reverse h2 em { transform: rotate(-4deg); transform-origin: left bottom; }
+.results h2 em { margin-inline-start: .26em; color: #b5ccff; }
+
 .chapter .subhead {
-  margin: clamp(1.15rem, 2.6vw, 2.35rem) 0 .4rem;
-  color: var(--headline-paper);
-  font: italic 400 clamp(1.65rem, 2.85vw, 3.05rem)/1 var(--font-serif), Georgia, serif;
-  text-wrap: balance;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .08em .42em;
+  margin: clamp(1.7rem, 4vw, 3.6rem) 0 .5rem;
+  color: var(--ink);
+  font-size: clamp(1.5rem, 2.6vw, 2.75rem);
+  line-height: 1;
+}
+
+.subhead em {
+  font: italic 400 1.18em/1 var(--font-serif), Georgia, serif;
 }
 
 .subhead strong {
-  display: inline-block;
-  padding: .035em .16em .07em;
-  background: var(--headline-paper);
-  color: var(--headline-ink);
-  font-weight: inherit;
+  color: var(--type-blue);
+  font: 750 .71em/1.25 var(--font-display), sans-serif;
+  letter-spacing: -.025em;
+  text-decoration: underline;
+  text-decoration-color: var(--type-lavender);
+  text-decoration-thickness: 1px;
+  text-underline-offset: .19em;
 }
 
 .chapter .description {
@@ -265,7 +319,6 @@
 }
 
 .hero .description { margin-top: 0; }
-.hero .description strong { color: var(--headline-paper); font-weight: 700; }
 
 .actions { display: flex; align-items: center; flex-wrap: wrap; gap: .4rem 1.35rem; margin-top: 1.4rem; }
 .follow,
@@ -331,9 +384,13 @@
   }
   .hero .copy,
   .chapter .copy { grid-area: 2 / 1; justify-self: start; width: 100%; }
-  .chapter h1 { font-size: clamp(3.35rem, 14.5vw, 4.8rem); }
+  .chapter h1 { font-size: clamp(4.1rem, 20vw, 6.5rem); }
   .actions { gap: .4rem 1rem; margin-top: 1rem; }
   .chapter .fallback { grid-area: 1 / 1; width: min(100%, 265px); }
+}
+
+@media (forced-colors: active) {
+  .outlineLetter { color: CanvasText; -webkit-text-stroke: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
