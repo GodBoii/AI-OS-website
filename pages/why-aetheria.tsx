@@ -7,7 +7,7 @@ export default function WhyAetheriaPage() {
     <Layout surface>
       <SEO
         title="Why Aetheria? | Aetheria AI"
-        description="Explore Aetheria’s desktop and Android features and compare its workflows with ChatGPT, Perplexity, Claude Code, and Gemini."
+        description="Compare Aetheria with ChatGPT, Claude Code, Gemini, Manus, and Perplexity across desktop, cloud, design, publishing, and Android workflows."
       />
       <WhyAetheria />
     </Layout>
