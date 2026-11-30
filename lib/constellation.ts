@@ -10,6 +10,7 @@ type Segment = {
 type Shape = 0 | 1 | 2;
 
 const TAU = 2 * Math.PI;
+const MAX_CANVAS_PIXELS = 2_000_000;
 const PALETTE = ["99,123,255", "144,114,255", "185,133,255", "216,173,255", "247,232,255", "162,208,255"];
 const STAR_PATH = "M0 -.98 C-.04 -.24 -.24 -.04 -.98 0 C-.24 .04 -.04 .24 0 .98 C.04 .24 .24 .04 .98 0 C.24 -.04 .04 -.24 0 -.98Z";
 const WORKSPACE_FRAME: Coordinates[] = [[-1.04, -.56], [1.04, -.56], [1.10, -.50], [1.10, .52], [1.04, .58], [-1.04, .58], [-1.10, .52], [-1.10, -.50], [-1.04, -.56]];
@@ -96,7 +97,7 @@ function createParticles(mask: CanvasRenderingContext2D, count: number) {
     const points: readonly [Point, Point, Point] = [starPoint(), workspacePoint(), documentPoint()];
     return { points, angle, distance, phase: random(), depth: random(), size: random(), color: Math.floor(random() * PALETTE.length) };
   });
-  const stars = Array.from({ length: 1050 }, () => ({
+  const stars = Array.from({ length: 720 }, () => ({
     x: random(), y: random(), depth: random(), flare: random(), color: Math.floor(random() * PALETTE.length),
   }));
   return { particles, stars };
@@ -129,7 +130,7 @@ export function createConstellationRenderer(canvas: HTMLCanvasElement) {
   const context = canvas.getContext("2d");
   const mask = document.createElement("canvas").getContext("2d");
   if (!context || !mask || typeof Path2D === "undefined") return null;
-  const { particles, stars } = createParticles(mask, 6500);
+  const { particles, stars } = createParticles(mask, 4400);
   const dots = PALETTE.map((color) => createSprite(color, false));
   const sparks = PALETTE.map((color) => createSprite(color, true));
   const centers = [.725, .275, .71];
@@ -143,9 +144,15 @@ export function createConstellationRenderer(canvas: HTMLCanvasElement) {
     width = nextWidth;
     height = nextHeight;
     mobile = compact;
-    const density = Math.min(window.devicePixelRatio || 1, mobile ? 1.5 : 1.75);
-    canvas.width = Math.round(width * density);
-    canvas.height = Math.round(height * density);
+    const density = Math.min(
+      window.devicePixelRatio || 1,
+      mobile ? 1.25 : 1.75,
+      Math.sqrt(MAX_CANVAS_PIXELS / (width * height)),
+    );
+    const pixelWidth = Math.round(width * density);
+    const pixelHeight = Math.round(height * density);
+    if (canvas.width !== pixelWidth) canvas.width = pixelWidth;
+    if (canvas.height !== pixelHeight) canvas.height = pixelHeight;
     context?.setTransform(density, 0, 0, density, 0, 0);
   }
 
@@ -154,7 +161,7 @@ export function createConstellationRenderer(canvas: HTMLCanvasElement) {
     const next: Shape = chapter === 0 ? 1 : 2;
     const phase = clamp((progress - .12) / .73);
     const mix = phase * phase * (3 - 2 * phase);
-    const dispersal = Math.pow(Math.sin(Math.PI * mix), 1.7);
+    const dispersal = phase > 0 && phase < 1 ? Math.pow(Math.sin(Math.PI * mix), 1.7) : 0;
     const center = mobile ? .5 : lerp(centers[chapter], centers[next], mix);
     const centerX = placement?.x ?? width * center;
     const centerY = (placement?.y ?? (mobile ? 148 : height * .48)) + Math.sin(elapsed * .95) * (mobile ? 4 : 8);
@@ -167,7 +174,7 @@ export function createConstellationRenderer(canvas: HTMLCanvasElement) {
     const rollSin = Math.sin(roll);
 
     context.clearRect(0, 0, width, height);
-    const starCount = mobile ? 480 : stars.length;
+    const starCount = mobile ? 300 : stars.length;
     for (let index = 0; index < starCount; index++) {
       const star = stars[index];
       const driftX = elapsed * (3 + star.depth * 23);
@@ -185,15 +192,22 @@ export function createConstellationRenderer(canvas: HTMLCanvasElement) {
       }
     }
 
-    const particleCount = mobile ? 3200 : particles.length;
+    const particleCount = mobile ? 1800 : particles.length;
+    const compression = 1 - dispersal * .30;
+    const rotation = Math.sin(elapsed * .5) * .22;
+    const scrollAngle = offset * .0006;
     for (let index = 0; index < particleCount; index++) {
       const point = particles[index];
       const [fromX, fromY, fromZ] = point.points[chapter];
       const [toX, toY, toZ] = point.points[next];
-      const angle = point.angle + dispersal * (1.8 + point.phase + Math.sin(elapsed * .5) * .22) + offset * .0006;
-      const spread = point.distance * dispersal;
-      const x = lerp(fromX, toX, mix) * (1 - dispersal * .30) + Math.cos(angle) * spread;
-      const y = lerp(fromY, toY, mix) * (1 - dispersal * .30) + Math.sin(angle) * spread * .70;
+      let x = lerp(fromX, toX, mix) * compression;
+      let y = lerp(fromY, toY, mix) * compression;
+      if (dispersal > 0) {
+        const angle = point.angle + dispersal * (1.8 + point.phase + rotation) + scrollAngle;
+        const spread = point.distance * dispersal;
+        x += Math.cos(angle) * spread;
+        y += Math.sin(angle) * spread * .70;
+      }
       const z = lerp(fromZ, toZ, mix) + (point.depth - .5) * dispersal * .95;
       const rotatedX = x * cosine + z * sine;
       const rotatedZ = z * cosine - x * sine;
