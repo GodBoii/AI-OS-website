@@ -96,17 +96,10 @@ const comparison: { label: string; details: Record<(typeof products)[number]["ke
   },
 ];
 
-export default function WhyAetheria({ standalone = false }: { standalone?: boolean }) {
-  const Title = standalone ? "h1" : "h2";
-  const Subheading = standalone ? "h2" : "h3";
-
+export default function WhyAetheria() {
   return (
-    <section
-      id="why-aetheria"
-      className={standalone ? `${styles.section} ${styles.standalone}` : styles.section}
-      aria-labelledby="why-aetheria-title"
-    >
-      <Title id="why-aetheria-title" className={styles.title}>Why <em>Aetheria</em></Title>
+    <section id="why-aetheria" className={styles.section} aria-labelledby="why-aetheria-title">
+      <h1 id="why-aetheria-title" className={styles.title}>Why <em>Aetheria</em></h1>
       <p className={styles.intro}>
         Use the desktop workspace to work with your files, code, and connected apps. On Android,
         ask about what’s on screen, save the answer, or chat offline with a downloaded model.
@@ -115,14 +108,14 @@ export default function WhyAetheria({ standalone = false }: { standalone?: boole
         {features.map(({ title, description, Icon }) => (
           <article className={styles.feature} key={title}>
             <Icon size={23} aria-hidden="true" />
-            <Subheading className={styles.featureTitle}>{title}</Subheading>
+            <h2 className={styles.featureTitle}>{title}</h2>
             <p>{description}</p>
           </article>
         ))}
       </div>
 
       <section id="compare" className={styles.comparison} aria-labelledby="compare-title">
-        <Subheading id="compare-title" className={styles.comparisonTitle}>Compare AI workspaces</Subheading>
+        <h2 id="compare-title" className={styles.comparisonTitle}>Compare AI workspaces</h2>
         <p id="comparison-note" className={styles.note}>
           Features can vary by plan, device, connected accounts, and setup.
         </p>
