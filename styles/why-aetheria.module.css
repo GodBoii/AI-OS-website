@@ -4,13 +4,17 @@
   padding-block: clamp(3.75rem, 9vw, 8rem);
 }
 
-.section h2 {
+.standalone {
+  padding-top: clamp(7.5rem, 12vw, 11rem);
+}
+
+.title {
   margin: 0;
   font: 500 clamp(3rem, 7vw, 6rem)/.98 var(--font-display), sans-serif;
   letter-spacing: -.07em;
 }
 
-.section h2 em {
+.title em {
   color: var(--exp-accent);
   font: italic 400 1.08em/.9 var(--font-serif), Georgia, serif;
   letter-spacing: -.04em;
@@ -36,17 +40,17 @@
 
 .feature svg { color: var(--exp-accent); }
 
-.feature h3, .comparison h3 {
+.featureTitle, .comparisonTitle {
   font: 500 clamp(1.25rem, 2vw, 1.65rem)/1.15 var(--font-display), sans-serif;
   letter-spacing: -.025em;
 }
 
-.feature h3 { margin: .75rem 0 .5rem; }
+.featureTitle { margin: .75rem 0 .5rem; }
 .feature p, .note, .scrollHint { color: var(--muted); line-height: 1.55; }
 .feature p { margin: 0; max-width: 35ch; }
 
-.comparison { margin-top: clamp(3rem, 7vw, 6rem); }
-.comparison h3 { margin: 0; font-size: clamp(1.65rem, 3.5vw, 2.75rem); }
+.comparison { margin-top: clamp(3rem, 7vw, 6rem); scroll-margin-top: 6rem; }
+.comparisonTitle { margin: 0; font-size: clamp(1.65rem, 3.5vw, 2.75rem); }
 .note { margin: .5rem 0 1.25rem; }
 .scrollHint { display: none; margin: -.5rem 0 .75rem; font-size: .85rem; }
 
