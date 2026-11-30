@@ -1,6 +1,15 @@
-import { Code2, FolderOpen, MonitorCheck, Presentation, ScanSearch, Smartphone } from "lucide-react";
+import { useRef } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import { useGSAP } from "@gsap/react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { ArrowDown, ArrowUpRight, Code2, FolderOpen, MonitorCheck, Presentation, ScanSearch, Smartphone } from "lucide-react";
 import { capabilities, products, support } from "../../lib/workspaceComparison";
+import aetheriaStar from "../../public/legal-star.webp";
 import styles from "../../styles/why-aetheria.module.css";
+
+gsap.registerPlugin(useGSAP, ScrollTrigger);
 
 const features = [
   {
@@ -36,13 +45,53 @@ const features = [
 ];
 
 export default function WhyAetheria() {
+  const section = useRef<HTMLElement>(null);
+  const heroArt = useRef<HTMLDivElement>(null);
+  const comparisonIntro = useRef<HTMLHeadingElement>(null);
+
+  useGSAP(() => {
+    const motion = gsap.matchMedia();
+    motion.add("(prefers-reduced-motion: no-preference)", () => {
+      if (!heroArt.current || !comparisonIntro.current) return;
+
+      gsap.fromTo(heroArt.current, { scale: 1 }, {
+        scale: .86,
+        ease: "none",
+        scrollTrigger: { trigger: heroArt.current, start: "top 20%", end: "bottom top", scrub: true },
+      });
+      gsap.from(comparisonIntro.current, {
+        y: 12,
+        opacity: .75,
+        duration: .5,
+        ease: "power3.out",
+        scrollTrigger: { trigger: comparisonIntro.current, start: "top 88%", once: true },
+      });
+    });
+    return () => motion.revert();
+  }, { scope: section });
+
   return (
-    <section id="why-aetheria" className={styles.section} aria-labelledby="why-aetheria-title">
-      <h1 id="why-aetheria-title" className={styles.title}>Why <em>Aetheria</em></h1>
-      <p className={styles.intro}>
-        Work in a local project when you need your files and tools, or use a cloud sandbox for an isolated coding run.
-        Use connected apps for research and turn the results into an editable deck. On Android, download a model to keep text chat available offline.
-      </p>
+    <section ref={section} id="why-aetheria" className={styles.section} aria-labelledby="why-aetheria-title">
+      <header className={styles.hero}>
+        <div className={styles.heroCopy}>
+          <h1 id="why-aetheria-title" className={styles.title}>Why <em>Aetheria?</em></h1>
+          <p className={styles.intro}>
+            Work where the task makes sense. Code in a local folder or a cloud sandbox,
+            turn research into an editable deck, and keep text chat available offline on Android.
+          </p>
+          <div className={styles.heroActions}>
+            <a href="#compare" className={styles.heroAction} data-glass-control>
+              Compare capabilities <ArrowDown size={16} aria-hidden="true" />
+            </a>
+            <Link href="/download" className={styles.downloadAction}>
+              Download Aetheria <ArrowUpRight size={16} aria-hidden="true" />
+            </Link>
+          </div>
+        </div>
+        <div ref={heroArt} className={styles.heroArt} aria-hidden="true">
+          <Image src={aetheriaStar} alt="" sizes="(max-width: 700px) 60vw, 36vw" unoptimized />
+        </div>
+      </header>
       <div className={styles.features}>
         {features.map(({ title, description, Icon }) => (
           <article className={styles.feature} key={title}>
@@ -54,7 +103,7 @@ export default function WhyAetheria() {
       </div>
 
       <section id="compare" className={styles.comparison} aria-labelledby="compare-title">
-        <h2 id="compare-title" className={styles.comparisonTitle}>Compare AI workspaces</h2>
+        <h2 ref={comparisonIntro} id="compare-title" className={styles.comparisonTitle}>Compare AI workspaces</h2>
         <p id="comparison-note" className={styles.note}>
           Compare where tasks run, how you can edit the results, and what you can do from your phone.
           A related workflow uses a different tool or covers part of the capability. Availability varies by plan, device, and setup.
