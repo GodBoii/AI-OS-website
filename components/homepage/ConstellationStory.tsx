@@ -181,7 +181,7 @@ export default function ConstellationStory({
           <h1 id="hero-title"><span>Your AI</span>{" "}<em>workspace</em></h1>
           <p className={styles.subhead}>From first thought to <strong>finished work.</strong></p>
           <p className={styles.description}>
-            Ask a question, work with your files, or hand off a desktop task you can <strong>review and approve.</strong>
+            Use Aetheria AI to chat, write code, work with files, and hand off desktop tasks you can <strong>review and approve.</strong>
           </p>
           <div className={styles.actions}>
             <Link className={styles.primary} href="/download">Get Aetheria <ArrowUpRight size={17} aria-hidden="true" /></Link>
