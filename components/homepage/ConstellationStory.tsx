@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import Link from "next/link";
-import { CodeXml, FileCheck, Workflow } from "lucide-react";
+import { ArrowDown, ArrowUpRight, CodeXml, FileCheck, Workflow } from "lucide-react";
 import StarMark from "../experience/StarMark";
 import styles from "../../styles/constellation.module.css";
 
@@ -160,9 +160,14 @@ export default function ConstellationStory({
       <section className={`${styles.chapter} ${styles.hero}`} aria-labelledby="hero-title">
         <div className={styles.fallback} aria-hidden="true"><StarMark /></div>
         <div className={styles.copy}>
-          <h1 id="hero-title">Your AI<br /><em>workspace</em></h1>
+          <h1 id="hero-title"><span>Your AI</span>{" "}<em>workspace</em></h1>
+          <p className={styles.subhead}>From first thought to finished work.</p>
+          <p className={styles.description}>
+            Ask a question, work with your files, or hand off a desktop task you can review and approve.
+          </p>
           <div className={styles.actions}>
-            <Link className={styles.secondary} data-glass-control href="/download">Get Aetheria</Link>
+            <Link className={styles.primary} href="/download">Get Aetheria <ArrowUpRight size={17} aria-hidden="true" /></Link>
+            <a className={styles.jump} href="#workspaces">Explore the workspace <ArrowDown size={16} aria-hidden="true" /></a>
           </div>
         </div>
       </section>
@@ -172,6 +177,9 @@ export default function ConstellationStory({
         <div className={styles.fallback} aria-hidden="true"><CodeXml /></div>
         <div className={styles.copy}>
           <h2 id="workspace-story-title">Chat, files,<br /><em>and tools</em></h2>
+          <p className={styles.description}>
+            Pull in an email from Gmail, find the file it refers to in Drive, and use both in the same conversation.
+          </p>
           <Link className={styles.follow} data-glass-control href="/for-you">
             <span className={styles.followIcon}><Workflow size={15} aria-hidden="true" /></span>
             Explore connected tools
@@ -183,6 +191,9 @@ export default function ConstellationStory({
         <div className={styles.fallback} aria-hidden="true"><FileCheck /></div>
         <div className={styles.copy}>
           <h2 id="result-story-title">Review your<br /><em>results</em></h2>
+          <p className={styles.description}>
+            Preview the slides or files Aetheria creates, and see exactly which folders a desktop task needs before you approve it.
+          </p>
         </div>
       </section>
     </div>
