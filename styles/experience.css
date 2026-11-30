@@ -16,6 +16,56 @@ body {
   --exp-accent: #d5f49d;
   --exp-surface: #0c0c0e;
   --exp-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-fade: cubic-bezier(.25, .65, .35, 1);
+  --motion-hover: 440ms;
+  --motion-press: 220ms;
+  --motion-open: 580ms;
+  --motion-close: 360ms;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .site-root :where(a) {
+    transition: color var(--motion-hover) var(--motion-fade);
+  }
+  .site-root :where(input:not([type="checkbox"], [type="radio"]), select, textarea) {
+    transition:
+      background-color var(--motion-hover) var(--motion-fade),
+      border-color var(--motion-hover) var(--motion-fade);
+  }
+  .site-root :where(details > summary) svg {
+    transition:
+      transform var(--motion-open) var(--exp-ease),
+      color var(--motion-hover) var(--motion-fade);
+  }
+
+  @supports selector(::details-content) and (interactivity: inert) {
+    .site-root details:not([open]) > :not(summary) { interactivity: inert; }
+
+    .site-root details::details-content {
+      display: grid;
+      grid-template-rows: minmax(0, 0fr);
+      overflow: clip;
+      opacity: 0;
+      transition:
+        grid-template-rows var(--motion-open) var(--exp-ease),
+        opacity var(--motion-open) var(--motion-fade),
+        content-visibility var(--motion-open) allow-discrete;
+    }
+    .site-root details[open]::details-content {
+      grid-template-rows: minmax(0, 1fr);
+      opacity: 1;
+    }
+  }
+
+  @supports not (selector(::details-content) and (interactivity: inert)) {
+    .site-root details[open] > :not(summary) {
+      animation: disclosure-open var(--motion-open) var(--motion-fade);
+    }
+  }
+}
+
+@keyframes disclosure-open {
+  from { opacity: 0; }
 }
 .experience-home,
 .site-shell {
@@ -106,8 +156,8 @@ body {
   font-size: 13px;
   font-weight: 500;
   transition:
-    background 180ms,
-    transform 180ms var(--exp-ease);
+    background var(--motion-hover) var(--motion-fade),
+    transform var(--motion-hover) var(--exp-ease);
 }
 .exp-button:hover {
   background: var(--exp-accent-hover, #e1ffb0);
@@ -126,7 +176,7 @@ body {
 }
 .exp-text-link svg,
 .exp-button svg {
-  transition: transform 180ms var(--exp-ease);
+  transition: transform var(--motion-hover) var(--exp-ease);
 }
 .exp-text-link:hover svg,
 .exp-button:hover svg {
@@ -1065,7 +1115,7 @@ body {
   gap: 18px;
   border-bottom: 1px solid #35353b;
   padding: 24px 10px;
-  transition: background 150ms;
+  transition: background var(--motion-hover) var(--motion-fade);
   min-height: 94px;
 }
 .exp-downloads > a:hover {
@@ -1144,7 +1194,6 @@ body {
 .exp-questions summary svg {
   flex-shrink: 0;
   color: #9e9ea7;
-  transition: transform 150ms;
 }
 .exp-questions details[open] summary svg {
   transform: rotate(45deg);
@@ -1192,8 +1241,8 @@ body {
   color: #111;
   flex-shrink: 0;
   transition:
-    transform 250ms var(--exp-ease),
-    background 150ms;
+    transform var(--motion-hover) var(--exp-ease),
+    background var(--motion-hover) var(--motion-fade);
 }
 .footer-go svg {
   width: 42%;
@@ -1305,6 +1354,8 @@ body {
 .companion-trigger.is-open {
   background: #303b25;
 }
+.companion-inline-guide { pointer-events: none; }
+
 .companion-panel {
   background: #151718;
   border: 1px solid #45494a;
@@ -1314,12 +1365,26 @@ body {
   padding: 19px;
   margin-bottom: 12px;
   box-shadow: 0 12px 70px #0009;
-  animation: guide-open 250ms var(--exp-ease);
+  visibility: hidden;
+  opacity: 0;
 }
-@keyframes guide-open {
-  from {
-    opacity: 0;
-    transform: translateY(8px) scale(0.98);
+.companion-panel.is-open {
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .companion-panel {
+    transform: translateY(8px) scale(.98);
+    transition:
+      opacity var(--motion-close) var(--motion-fade),
+      transform var(--motion-close) var(--exp-ease),
+      visibility 0s var(--motion-close);
+  }
+  .companion-panel.is-open {
+    transform: none;
+    transition-duration: var(--motion-open), var(--motion-open), 0s;
+    transition-delay: 0s;
   }
 }
 .companion-heading {
