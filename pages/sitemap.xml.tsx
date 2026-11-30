@@ -1,13 +1,13 @@
-import { GetServerSideProps } from 'next';
+import type { GetServerSideProps } from 'next';
+import { SITE_ORIGIN } from '../lib/site';
 
 const Sitemap = () => {
   return null;
 };
 
 export const getServerSideProps: GetServerSideProps = async ({ res }) => {
-  const siteUrl = 'https://aetheria.ai';
   const pages = [
-    '',
+    '/',
     '/changelog',
     '/contact',
     '/download',
@@ -19,23 +19,12 @@ export const getServerSideProps: GetServerSideProps = async ({ res }) => {
 
   const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  ${pages
-    .map((page) => {
-      return `
-  <url>
-    <loc>${siteUrl}${page}</loc>
-    <lastmod>${new Date().toISOString().split('T')[0]}</lastmod>
-    <changefreq>${page === '' ? 'daily' : 'weekly'}</changefreq>
-    <priority>${page === '' ? '1.0' : '0.8'}</priority>
-  </url>`;
-    })
-    .join('')}
+${pages.map((page) => `  <url><loc>${SITE_ORIGIN}${page}</loc></url>`).join('\n')}
 </urlset>
 `;
 
-  res.setHeader('Content-Type', 'text/xml');
-  res.write(sitemap.trim());
-  res.end();
+  res.setHeader('Content-Type', 'application/xml; charset=utf-8');
+  res.end(sitemap);
 
   return {
     props: {},
