@@ -162,7 +162,9 @@
   position: relative;
   isolation: isolate;
   overflow: clip;
-  background: radial-gradient(ellipse at 56% 42%, #11112b, var(--paper) 76%);
+  background:
+    url("/constellation-starfield.webp") 0 0 / 900px 700px repeat,
+    radial-gradient(ellipse at 56% 42%, #11112b, var(--paper) 76%);
 }
 
 .scene {
