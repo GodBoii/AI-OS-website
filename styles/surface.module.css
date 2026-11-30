@@ -123,6 +123,9 @@
   border-radius: 0 0 12px 12px;
   background: var(--soft);
   overflow-wrap: anywhere;
+  transition:
+    background-color var(--motion-hover) var(--motion-fade),
+    border-color var(--motion-hover) var(--motion-fade);
 }
 .support summary:focus-visible,
 .contactMethods a:focus-visible {
@@ -765,6 +768,65 @@
 .cookieDialog > p { color: #c5c1d4; font-size: .92rem; }
 .iconButton { display: grid; place-items: center; width: 44px; height: 44px; margin-inline-start: auto; border-radius: 8px; }
 .iconButton:hover { background: #d6c0ff1c; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .cookies {
+    animation: surface-arrive var(--motion-open) var(--exp-ease);
+  }
+
+  @supports (overlay: auto) {
+    :is(.cookieDialog, .signOutDialog) {
+      --dialog-motion: var(--motion-close);
+      opacity: 0;
+      transform: translateY(6px) scale(.97);
+      transition:
+        opacity var(--dialog-motion) var(--motion-fade),
+        transform var(--dialog-motion) var(--exp-ease),
+        display var(--dialog-motion) allow-discrete,
+        overlay var(--dialog-motion) allow-discrete;
+    }
+    :is(.cookieDialog, .signOutDialog)[open] {
+      --dialog-motion: var(--motion-open);
+      opacity: 1;
+      transform: none;
+    }
+    :is(.cookieDialog, .signOutDialog):not([open]) {
+      interactivity: inert;
+      pointer-events: none;
+    }
+    :is(.cookieDialog, .signOutDialog)::backdrop {
+      opacity: 0;
+      transition:
+        opacity var(--motion-close) var(--motion-fade),
+        display var(--motion-close) allow-discrete,
+        overlay var(--motion-close) allow-discrete;
+    }
+    :is(.cookieDialog, .signOutDialog)[open]::backdrop {
+      opacity: 1;
+      transition-duration: var(--motion-open);
+    }
+    :is(.cookieDialog, .signOutDialog):not([open])::backdrop { pointer-events: none; }
+
+    @starting-style {
+      :is(.cookieDialog, .signOutDialog)[open] {
+        opacity: 0;
+        transform: translateY(6px) scale(.97);
+      }
+      :is(.cookieDialog, .signOutDialog)[open]::backdrop { opacity: 0; }
+    }
+  }
+
+  @supports not (overlay: auto) {
+    :is(.cookieDialog, .signOutDialog)[open] {
+      animation: surface-arrive var(--motion-open) var(--exp-ease);
+    }
+  }
+}
+
+@keyframes surface-arrive {
+  from { opacity: 0; transform: translateY(6px) scale(.97); }
+}
+
 .cookieDialog .cookieOptions :is(div, label) { display: flex; justify-content: space-between; align-items: center; gap: .85rem; padding-block: .85rem; border-bottom: 1px solid #413955; }
 .cookieOptions :is(p, label > span) { margin: 0; font-size: .9rem; }
 .cookieOptions :is(p, label > span) > span { display: block; margin-top: .15rem; color: #c5c1d4; font-size: .81rem; }
