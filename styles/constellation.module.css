@@ -1,27 +1,22 @@
 .home:global(.experience-home) {
-  --paper: #0a0a0a;
-  --ink: #f5f5f5;
-  --muted: #bcbcbc;
-  --soft: #171717;
-  --exp-accent: #e4e4e4;
-  --exp-accent-soft: #ffffff17;
-  --exp-accent-hover: #ffffff;
+  --paper: #060713;
+  --ink: #f6f3ff;
+  --muted: #bbb9cf;
+  --soft: #121428;
+  --exp-accent: #d6c0ff;
+  --exp-accent-soft: #d6c0ff17;
+  --exp-accent-hover: #ebdfff;
   --orange: var(--exp-accent);
-  --glass-ink: var(--ink);
-  --glass-face: #161616b3;
-  --glass-edge: #ffffff45;
-  --glass-reflection: linear-gradient(155deg, #ffffff10, transparent 54%);
-  --glass-rim-shadow: inset 0 1px 1px #ffffff14;
   background: var(--paper);
   color: var(--ink);
 }
 
 .home ~ :global(.companion-inline-guide) {
-  --exp-accent: #e4e4e4;
+  --exp-accent: #d6c0ff;
 }
 .home ~ :global(.companion-inline-guide .companion-panel) {
-  background: #171717;
-  border-color: #3f3f3f;
+  background: #121428;
+  border-color: #393451;
 }
 
 .intro {
@@ -31,8 +26,8 @@
   display: grid;
   place-items: center;
   overflow: hidden;
-  background: #000;
-  color: var(--ink);
+  background: var(--paper);
+  color: #f8f5ff;
   animation: introFailsafe 0s 5s forwards;
 }
 
@@ -76,7 +71,7 @@
   align-items: center;
   gap: .85rem;
   margin-inline: auto;
-  color: var(--muted);
+  color: #bdb6ca;
   font-size: .78rem;
   letter-spacing: .05em;
   font-variant-numeric: tabular-nums;
@@ -87,14 +82,14 @@
   width: clamp(4.4rem, 13vw, 8.5rem);
   height: 1px;
   overflow: hidden;
-  background: #4d4d4d;
+  background: #514b60;
 }
 
 .introRail::before {
   display: block;
   width: 100%;
   height: 100%;
-  background: var(--ink);
+  background: #e6d8ff;
   content: "";
   transform: scaleX(var(--intro-progress, 0));
   transform-origin: left;
@@ -124,7 +119,7 @@
   width: 0;
   height: 0;
   pointer-events: none;
-  color: var(--ink);
+  color: #eddcff;
 }
 
 .cursorArt {
@@ -139,13 +134,14 @@
 .cursorArt > svg {
   width: 100%;
   height: 100%;
-  filter: grayscale(1) drop-shadow(0 0 2px #000) drop-shadow(0 0 5px #ffffff65);
+  filter: drop-shadow(0 0 2px #040208) drop-shadow(0 0 5px #8b4bf4);
   transition: transform 160ms var(--exp-ease), color 160ms;
 }
 
 .starCursor[data-hovering] .cursorArt > svg {
+  color: #f8efff;
   transform: scale(1.25) rotate(-11deg);
-  filter: grayscale(1) drop-shadow(1px 2px 2px #000) drop-shadow(0 0 7px #ffffff9c);
+  filter: saturate(1.16) brightness(1.25) drop-shadow(1px 2px 2px #09051b) drop-shadow(0 0 7px #c595ff);
 }
 .starCursor[data-pressed] .cursorArt > svg { transform: scale(.9) rotate(-11deg); }
 @media (any-pointer: fine) and (any-hover: hover) and (prefers-reduced-motion: no-preference) {
@@ -153,7 +149,7 @@
   .home[data-star-cursor="active"] :is(a[href], button, summary, [role="button"]) { cursor: none; }
   .home[data-star-cursor="active"] .starCursor { display: block; }
   .home [data-star-hover="true"] {
-    text-shadow: 0 0 13px #ffffff60;
+    text-shadow: 0 0 13px #d49effac;
   }
 }
 
@@ -166,7 +162,7 @@
   position: relative;
   isolation: isolate;
   overflow: clip;
-  background: var(--paper);
+  background: radial-gradient(ellipse at 56% 42%, #11112b, var(--paper) 76%);
 }
 
 .canvas {
@@ -176,7 +172,7 @@
   height: var(--chapter-size);
   pointer-events: none;
   visibility: hidden;
-  background: radial-gradient(ellipse at var(--star-light, 72.5%) 47%, #36363666, #22222238 42%, transparent 68%);
+  background: radial-gradient(ellipse at var(--star-light, 72.5%) 47%, #28204d78, #11153238 46%, transparent 69%);
 }
 
 .story[data-particles="active"] .canvas { visibility: visible; }
@@ -197,6 +193,10 @@
 .copy { grid-area: 1 / 1; position: relative; }
 .reverse .copy { grid-area: 1 / 2; justify-self: end; width: min(100%, 420px); }
 .hero .copy { width: max(100%, min(50vw, 42rem)); }
+.hero {
+  --headline-paper: #fafafa;
+  --headline-ink: #101010;
+}
 
 .chapter h1,
 .chapter h2 {
@@ -209,6 +209,7 @@
 }
 
 .chapter h1 {
+  color: var(--headline-paper);
   font-size: clamp(3.7rem, 8.2vw, 8.4rem);
   font-weight: 800;
   letter-spacing: -.075em;
@@ -225,8 +226,8 @@
   display: inline-block;
   margin-top: .17em;
   padding: .025em .18em .135em .11em;
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--headline-paper);
+  color: var(--headline-ink);
   font: italic 400 1em/.86 var(--font-serif), Georgia, serif;
   letter-spacing: -.05em;
   transform: rotate(-3deg);
@@ -235,16 +236,24 @@
 
 .chapter h2 { font-size: clamp(2.95rem, 5.8vw, 6.2rem); }
 .chapter h2 em {
-  color: var(--exp-accent);
+  color: #dfd1fc;
   font: italic 400 1.12em/.94 var(--font-serif), Georgia, serif;
   letter-spacing: -.045em;
 }
 
 .chapter .subhead {
   margin: clamp(1.15rem, 2.6vw, 2.35rem) 0 .4rem;
-  color: var(--ink);
+  color: var(--headline-paper);
   font: italic 400 clamp(1.65rem, 2.85vw, 3.05rem)/1 var(--font-serif), Georgia, serif;
   text-wrap: balance;
+}
+
+.subhead strong {
+  display: inline-block;
+  padding: .035em .16em .07em;
+  background: var(--headline-paper);
+  color: var(--headline-ink);
+  font-weight: inherit;
 }
 
 .chapter .description {
@@ -256,6 +265,7 @@
 }
 
 .hero .description { margin-top: 0; }
+.hero .description strong { color: var(--headline-paper); font-weight: 700; }
 
 .actions { display: flex; align-items: center; flex-wrap: wrap; gap: .4rem 1.35rem; margin-top: 1.4rem; }
 .follow,
@@ -273,9 +283,9 @@
 .primary {
   min-height: 48px;
   padding-inline: 1rem;
-  border: 1px solid var(--ink);
+  border: 1px solid var(--exp-accent);
   border-radius: .3rem;
-  background: var(--ink);
+  background: var(--exp-accent);
   color: var(--paper);
 }
 
@@ -290,7 +300,7 @@
   width: 34px;
   aspect-ratio: 1;
   place-items: center;
-  border: 1px solid var(--glass-edge);
+  border: 1px solid #8875ae88;
   border-radius: 50%;
   color: var(--exp-accent);
 }
@@ -303,8 +313,8 @@
   aspect-ratio: 1;
   place-items: center;
   pointer-events: none;
-  color: var(--exp-accent);
-  background: radial-gradient(ellipse at center, #ffffff22, transparent 64%);
+  color: #bb9ce6;
+  background: radial-gradient(ellipse at center, #7d57ad42, transparent 64%);
 }
 .reverse .fallback { grid-area: 1 / 1; }
 .fallback svg { width: 61%; height: auto; opacity: .72; stroke-width: .55; }
