@@ -43,9 +43,11 @@
   font-family: var(--font-serif), Georgia, serif;
   font-weight: 400;
   font-size: 1.1em;
-  color: #dfd1fc;
+  color: var(--exp-accent);
   letter-spacing: -.045em;
 }
+
+.intro em { color: #dfd1fc; }
 
 .intro p {
   max-width: 48ch;
@@ -183,9 +185,15 @@
   right: -3%;
   top: 50%;
   transform: translateY(-50%) rotate(12deg);
-  color: #8671c2;
+  color: var(--exp-accent);
   opacity: .18;
-  filter: drop-shadow(0 0 30px #a568ff70);
+  filter: drop-shadow(0 0 30px #ffffff35);
+}
+
+.finale > p {
+  margin: 1rem 0 0;
+  color: var(--muted);
+  font: 400 clamp(1rem, 1.5vw, 1.24rem)/1.5 var(--font-body), sans-serif;
 }
 .finaleActions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.5rem; margin-top: 1.35rem; }
 
