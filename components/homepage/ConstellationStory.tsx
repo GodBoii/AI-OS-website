@@ -160,20 +160,10 @@ export default function ConstellationStory({
       <section className={`${styles.chapter} ${styles.hero}`} aria-labelledby="hero-title">
         <div className={styles.fallback} aria-hidden="true"><StarMark /></div>
         <div className={styles.copy}>
-          <h1 id="hero-title" aria-label="Ideas in orbit.">
-            <span className={styles.ideas} aria-hidden="true">
-              I<span className={styles.driftLetter}>d</span>e<span className={styles.outlineLetter}>a</span>s
-            </span>
-            <span className={styles.orbitLine} aria-hidden="true">
-              <span className={styles.orbitPreposition}>in</span>{" "}
-              <em>orbit<span className={styles.orbitStop}>.</span></em>
-            </span>
-          </h1>
-          <p className={styles.subhead}>
-            <em>Follow a hunch.</em>{" "}<strong>Land something real.</strong>
-          </p>
+          <h1 id="hero-title"><span>Your AI</span>{" "}<em>workspace</em></h1>
+          <p className={styles.subhead}>From first thought to <strong>finished work.</strong></p>
           <p className={styles.description}>
-            Aetheria is your AI workspace for working with files, making things, and running desktop tasks you approve.
+            Ask a question, work with your files, or hand off a desktop task you can <strong>review and approve.</strong>
           </p>
           <div className={styles.actions}>
             <Link className={styles.primary} href="/download">Get Aetheria <ArrowUpRight size={17} aria-hidden="true" /></Link>
@@ -186,7 +176,7 @@ export default function ConstellationStory({
         <span id="workspace-story" className={styles.anchorAlias} aria-hidden="true" />
         <div className={styles.fallback} aria-hidden="true"><CodeXml /></div>
         <div className={styles.copy}>
-          <h2 id="workspace-story-title">Make your <em>apps talk.</em></h2>
+          <h2 id="workspace-story-title">Chat, files,<br /><em>and tools</em></h2>
           <p className={styles.description}>
             Pull in an email from Gmail, find the file it refers to in Drive, and use both in the same conversation.
           </p>
@@ -197,10 +187,10 @@ export default function ConstellationStory({
         </div>
       </section>
 
-      <section className={`${styles.chapter} ${styles.results}`} aria-labelledby="result-story-title">
+      <section className={styles.chapter} aria-labelledby="result-story-title">
         <div className={styles.fallback} aria-hidden="true"><FileCheck /></div>
         <div className={styles.copy}>
-          <h2 id="result-story-title">Check the <em>landing.</em></h2>
+          <h2 id="result-story-title">Review your<br /><em>results</em></h2>
           <p className={styles.description}>
             Preview the slides or files Aetheria creates, and see exactly which folders a desktop task needs before you approve it.
           </p>
