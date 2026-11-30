@@ -61,7 +61,7 @@ export default function Companion() {
   const [speechError, setSpeechError] = useState(false);
   const guideOrigin = useRef<HTMLElement | null>(null);
   const root = useRef<HTMLDivElement>(null);
-  const panel = useRef<HTMLElement>(null);
+  const panel = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     setMessage(pageGuidance[router.pathname] ?? welcome);
@@ -179,99 +179,100 @@ export default function Companion() {
 
   return (
     <div className="companion companion-inline-guide" ref={root}>
-      {open && (
-        <aside
-          ref={panel}
-          tabIndex={-1}
-          id="aetheria-guide-panel"
-          className="companion-panel"
-          aria-label="Aetheria wayfinder"
-        >
-          <div className="companion-heading">
-            <span>
-              <StarMark />
-              Your wayfinder
-            </span>
-            <div>
-              {speechAvailable && (
-                <button
-                  type="button"
-                  aria-pressed={voice}
-                  aria-label={voice ? "Mute guide voice" : "Enable guide voice"}
-                  onClick={() => {
-                    setVoice(!voice);
-                    setSpeechError(false);
-                  }}
-                >
-                  {voice ? <Volume2 size={16} /> : <VolumeX size={16} />}
-                </button>
-              )}
-              <button type="button" onClick={dismiss} aria-label="Close guide">
-                <X size={17} />
-              </button>
-            </div>
-          </div>
-          <p aria-live="polite">{message}</p>
-          {speechError && (
-            <span className="guide-speech-error">
-              Voice is unavailable in this browser. Text guidance still works.
-            </span>
-          )}
-          {tourStep === null ? (
-            <div className="companion-actions">
-              {isHome ? (
-                <button type="button" onClick={() => visit(0)}>
-                  Show me around <Compass size={15} aria-hidden="true" />
-                </button>
-              ) : (
-                <Link href="/#workspaces">
-                  Explore the workspace <Compass size={14} aria-hidden="true" />
-                </Link>
-              )}
-              <Link href="/download">
-                Find my download <Package size={14} aria-hidden="true" />
-              </Link>
-            </div>
-          ) : (
-            <div className="companion-tour">
+      <aside
+        ref={(element) => {
+          panel.current = element;
+          if (element) element.inert = !open;
+        }}
+        tabIndex={-1}
+        id="aetheria-guide-panel"
+        className={`companion-panel${open ? " is-open" : ""}`}
+        aria-label="Aetheria wayfinder"
+      >
+        <div className="companion-heading">
+          <span>
+            <StarMark />
+            Your wayfinder
+          </span>
+          <div>
+            {speechAvailable && (
               <button
                 type="button"
-                disabled={tourStep === 0}
-                onClick={() => visit(tourStep - 1)}
-                aria-label="Previous tour stop"
+                aria-pressed={voice}
+                aria-label={voice ? "Mute guide voice" : "Enable guide voice"}
+                onClick={() => {
+                  setVoice(!voice);
+                  setSpeechError(false);
+                }}
               >
-                Back
+                {voice ? <Volume2 size={16} /> : <VolumeX size={16} />}
               </button>
-              <span>
-                {tourStep + 1} / {tour.length}
-              </span>
-              {tourStep === tour.length - 1 ? (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setTourStep(null);
-                    setMessage("You’re all set. Explore at your own pace.");
-                    document
-                      .querySelector(".is-guide-target")
-                      ?.classList.remove("is-guide-target");
-                  }}
-                >
-                  Finish <Check size={15} aria-hidden="true" />
-                </button>
-              ) : (
-                <button type="button" onClick={() => visit(tourStep + 1)}>
-                  Next
-                </button>
-              )}
-            </div>
-          )}
-          <span className="companion-footer">
-            {voice
-              ? "Voice on. You can mute it anytime."
-              : "Quiet by default. Voice is optional."}
+            )}
+            <button type="button" onClick={dismiss} aria-label="Close guide">
+              <X size={17} />
+            </button>
+          </div>
+        </div>
+        <p aria-live="polite">{message}</p>
+        {speechError && (
+          <span className="guide-speech-error">
+            Voice is unavailable in this browser. Text guidance still works.
           </span>
-        </aside>
-      )}
+        )}
+        {tourStep === null ? (
+          <div className="companion-actions">
+            {isHome ? (
+              <button type="button" onClick={() => visit(0)}>
+                Show me around <Compass size={15} aria-hidden="true" />
+              </button>
+            ) : (
+              <Link href="/#workspaces">
+                Explore the workspace <Compass size={14} aria-hidden="true" />
+              </Link>
+            )}
+            <Link href="/download">
+              Find my download <Package size={14} aria-hidden="true" />
+            </Link>
+          </div>
+        ) : (
+          <div className="companion-tour">
+            <button
+              type="button"
+              disabled={tourStep === 0}
+              onClick={() => visit(tourStep - 1)}
+              aria-label="Previous tour stop"
+            >
+              Back
+            </button>
+            <span>
+              {tourStep + 1} / {tour.length}
+            </span>
+            {tourStep === tour.length - 1 ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setTourStep(null);
+                  setMessage("You’re all set. Explore at your own pace.");
+                  document
+                    .querySelector(".is-guide-target")
+                    ?.classList.remove("is-guide-target");
+                }}
+              >
+                Finish <Check size={15} aria-hidden="true" />
+              </button>
+            ) : (
+              <button type="button" onClick={() => visit(tourStep + 1)}>
+                Next
+              </button>
+            )}
+          </div>
+        )}
+        <span className="companion-footer">
+          {voice
+            ? "Voice on. You can mute it anytime."
+            : "Quiet by default. Voice is optional."}
+        </span>
+      </aside>
     </div>
   );
 }
