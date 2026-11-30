@@ -43,6 +43,7 @@ export default function DownloadPage() {
             <a className={styles.textLink} data-glass-control href="https://github.com/GodBoii/AI-OS-website/releases">Browse releases <FaGithub size={15} aria-hidden="true" /></a>
             <Link className={styles.textLink} data-glass-control href="/changelog">Follow macOS progress</Link>
             <Link className={styles.textLink} data-glass-control href="/auth/login">Sign in</Link>
+            <a className={styles.textLink} data-glass-control href="https://www.aetheriaai.website/">Open the Aetheria AI web app</a>
           </nav>
         </section>
       </div>
