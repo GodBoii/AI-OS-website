@@ -43,11 +43,9 @@
   font-family: var(--font-serif), Georgia, serif;
   font-weight: 400;
   font-size: 1.1em;
-  color: var(--exp-accent);
+  color: #dfd1fc;
   letter-spacing: -.045em;
 }
-
-.intro em { color: #dfd1fc; }
 
 .intro p {
   max-width: 48ch;
@@ -185,9 +183,9 @@
   right: -3%;
   top: 50%;
   transform: translateY(-50%) rotate(12deg);
-  color: var(--exp-accent);
+  color: #8671c2;
   opacity: .18;
-  filter: drop-shadow(0 0 30px #ffffff35);
+  filter: drop-shadow(0 0 30px #a568ff70);
 }
 
 .finale > p {
