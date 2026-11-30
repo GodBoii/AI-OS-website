@@ -117,7 +117,13 @@ function createSprite(color: string, bright: boolean) {
   return sprite;
 }
 
-type Frame = { offset: number; chapter: 0 | 1; progress: number; elapsed: number };
+type Frame = {
+  offset: number;
+  chapter: 0 | 1;
+  progress: number;
+  elapsed: number;
+  placement?: { x: number; y: number; scale: number };
+};
 
 export function createConstellationRenderer(canvas: HTMLCanvasElement) {
   const context = canvas.getContext("2d");
@@ -143,16 +149,16 @@ export function createConstellationRenderer(canvas: HTMLCanvasElement) {
     context?.setTransform(density, 0, 0, density, 0, 0);
   }
 
-  function draw({ offset, chapter, progress, elapsed }: Frame) {
+  function draw({ offset, chapter, progress, elapsed, placement }: Frame) {
     if (!context || !width || !height) return null;
     const next: Shape = chapter === 0 ? 1 : 2;
     const phase = clamp((progress - .12) / .73);
     const mix = phase * phase * (3 - 2 * phase);
     const dispersal = Math.pow(Math.sin(Math.PI * mix), 1.7);
     const center = mobile ? .5 : lerp(centers[chapter], centers[next], mix);
-    const centerX = width * center;
-    const centerY = (mobile ? 148 : height * .48) + Math.sin(elapsed * .95) * (mobile ? 4 : 8);
-    const scale = mobile ? Math.min(width * .34, 137) : Math.min(width * .205, height * .34);
+    const centerX = placement?.x ?? width * center;
+    const centerY = (placement?.y ?? (mobile ? 148 : height * .48)) + Math.sin(elapsed * .95) * (mobile ? 4 : 8);
+    const scale = placement?.scale ?? (mobile ? Math.min(width * .34, 137) : Math.min(width * .205, height * .34));
     const yaw = lerp(tilts[chapter], tilts[next], mix) + Math.sin(offset * .0017) * .13 + Math.sin(elapsed * .7) * .19;
     const cosine = Math.cos(yaw);
     const sine = Math.sin(yaw);
