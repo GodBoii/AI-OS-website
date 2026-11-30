@@ -1,4 +1,5 @@
 import { Code2, FolderOpen, MonitorCheck, Presentation, ScanSearch, Smartphone } from "lucide-react";
+import { capabilities, products, support } from "../../lib/workspaceComparison";
 import styles from "../../styles/why-aetheria.module.css";
 
 const features = [
@@ -9,7 +10,7 @@ const features = [
   },
   {
     title: "Code locally or in a cloud sandbox",
-    description: "Choose a local project folder or a cloud sandbox. In a GitHub repo, review diffs, stage changes, commit, and push.",
+    description: "Choose a local project folder or a cloud sandbox. Review diffs, stage changes, commit, and push. On compatible projects, adjust styles in Design Mode and redeploy from the workspace.",
     Icon: Code2,
   },
   {
@@ -19,12 +20,12 @@ const features = [
   },
   {
     title: "Preview and export editable PowerPoints",
-    description: "Generate slides with charts and tables, preview the deck, and export a PowerPoint you can keep editing.",
+    description: "Generate slides with editable charts and tables. Review slide previews and layout checks before downloading a PowerPoint you can keep editing.",
     Icon: Presentation,
   },
   {
     title: "Ask about your Android screen",
-    description: "Set Aetheria as your Android assistant, circle something on screen to ask about it, or save a screen analysis in Mindspace.",
+    description: "Set Aetheria as your Android assistant to open apps or set timers. Circle part of your screen to ask about it, or save a screen analysis in Mindspace.",
     Icon: ScanSearch,
   },
   {
@@ -34,75 +35,13 @@ const features = [
   },
 ];
 
-const products = [
-  { key: "aetheria", name: "Aetheria" },
-  { key: "chatgpt", name: "ChatGPT", source: "https://openai.com/index/chatgpt-for-your-most-ambitious-work/" },
-  { key: "perplexity", name: "Perplexity", source: "https://www.perplexity.ai/products/computer" },
-  { key: "claudeCode", name: "Claude Code", source: "https://code.claude.com/docs/en/overview" },
-  { key: "gemini", name: "Gemini", source: "https://support.google.com/gemini/answer/15719111?hl=en" },
-] as const;
-
-type ComparisonDetail = string | { text: string; source: string };
-
-const comparison: { label: string; details: Record<(typeof products)[number]["key"], ComparisonDetail> }[] = [
-  {
-    label: "Main workflow",
-    details: {
-      aetheria: "Chat, coding, and desktop tasks in one workspace",
-      chatgpt: "General assistance across Chat, Work, and Codex",
-      perplexity: "Web research and multi-step tasks with Computer",
-      claudeCode: "Codebase work in a terminal, IDE, desktop app, or browser",
-      gemini: "General assistance and research with Google tools",
-    },
-  },
-  {
-    label: "Files and connected tools",
-    details: {
-      aetheria: "Bring Gmail messages and Drive files into one conversation",
-      chatgpt: "Use files and connected apps in ChatGPT Work",
-      perplexity: "Connect tools such as Gmail, Slack, and Notion",
-      claudeCode: "Connect services such as Google Drive and Jira through MCP",
-      gemini: "Use Google Search, Gmail, Drive, and uploaded files in Deep Research",
-    },
-  },
-  {
-    label: "Coding and deliverables",
-    details: {
-      aetheria: "Work in local projects or cloud sandboxes, review Git diffs, and export editable PowerPoints",
-      chatgpt: "Create documents, spreadsheets, slides, and web apps with Work",
-      perplexity: "Run browser tasks and build reports, websites, and apps with Computer",
-      claudeCode: "Edit code, run tests, and create commits and pull requests",
-      gemini: "Review a research plan and generate a report",
-    },
-  },
-  {
-    label: "On your phone",
-    details: {
-      aetheria: "Android system assistant, Circle Search, saved screen analyses, and on-device text chat",
-      chatgpt: {
-        text: "Mobile voice chat with supported connected apps",
-        source: "https://help.openai.com/en/articles/20001274-chatgpt-voice",
-      },
-      perplexity: {
-        text: "Default Android assistant and draw-to-search",
-        source: "https://www.perplexity.ai/changelog/april-11th-2025-product-update",
-      },
-      claudeCode: "Continue coding sessions from your phone with Remote Control",
-      gemini: {
-        text: "Android assistant with device actions such as opening apps and setting timers",
-        source: "https://support.google.com/gemini/answer/15235441?hl=en",
-      },
-    },
-  },
-];
-
 export default function WhyAetheria() {
   return (
     <section id="why-aetheria" className={styles.section} aria-labelledby="why-aetheria-title">
       <h1 id="why-aetheria-title" className={styles.title}>Why <em>Aetheria</em></h1>
       <p className={styles.intro}>
-        Use the desktop workspace to work with your files, code, and connected apps. On Android,
-        ask about what’s on screen, save the answer, or chat offline with a downloaded model.
+        Work in a local project when you need your files and tools, or use a cloud sandbox for an isolated coding run.
+        Use connected apps for research and turn the results into an editable deck. On Android, download a model to keep text chat available offline.
       </p>
       <div className={styles.features}>
         {features.map(({ title, description, Icon }) => (
@@ -117,9 +56,18 @@ export default function WhyAetheria() {
       <section id="compare" className={styles.comparison} aria-labelledby="compare-title">
         <h2 id="compare-title" className={styles.comparisonTitle}>Compare AI workspaces</h2>
         <p id="comparison-note" className={styles.note}>
-          Features can vary by plan, device, connected accounts, and setup.
+          Compare where tasks run, how you can edit the results, and what you can do from your phone.
+          A related workflow uses a different tool or covers part of the capability. Availability varies by plan, device, and setup.
         </p>
-        <p className={styles.scrollHint}>Scroll to compare all five products.</p>
+        <ul className={styles.legend} aria-label="Comparison key">
+          {Object.entries(support).map(([kind, { symbol, label }]) => (
+            <li key={kind}>
+              <span className={styles.marker} data-support={kind} aria-hidden="true">{symbol}</span>
+              {label}
+            </li>
+          ))}
+        </ul>
+        <p className={styles.scrollHint}>Scroll horizontally to see all six products.</p>
         <div
           className={styles.tableScroll}
           role="region"
@@ -129,25 +77,30 @@ export default function WhyAetheria() {
           <table className={styles.table} aria-labelledby="compare-title" aria-describedby="comparison-note">
             <thead>
               <tr>
-                <th scope="col">Workflow</th>
-                {products.map((product) => (
-                  <th key={product.key} scope="col" className={product.key === "aetheria" ? styles.highlight : undefined}>
-                    {"source" in product ? (
-                      <a href={product.source} aria-label={`${product.name} product documentation`}>{product.name}</a>
-                    ) : product.name}
-                  </th>
+                <th scope="col">Capability</th>
+                {products.map(({ key, name }) => (
+                  <th key={key} scope="col" className={key === "aetheria" ? styles.highlight : undefined}>{name}</th>
                 ))}
               </tr>
             </thead>
             <tbody>
-              {comparison.map(({ label, details }) => (
+              {capabilities.map(({ label, details }) => (
                 <tr key={label}>
                   <th scope="row">{label}</th>
                   {products.map(({ key }) => {
                     const detail = details[key];
+                    const { symbol, label: status } = support[detail.kind];
                     return (
                       <td key={key} className={key === "aetheria" ? styles.highlight : undefined}>
-                        {typeof detail === "string" ? detail : <a href={detail.source}>{detail.text}</a>}
+                        <span className={styles.cell}>
+                          <span className={styles.marker} data-support={detail.kind} aria-hidden="true">{symbol}</span>
+                          {detail.kind === "unverified" ? status : (
+                            <span>
+                              <span className="sr-only">{status}. </span>
+                              {detail.source ? <a href={detail.source}>{detail.text}</a> : detail.text}
+                            </span>
+                          )}
+                        </span>
                       </td>
                     );
                   })}
