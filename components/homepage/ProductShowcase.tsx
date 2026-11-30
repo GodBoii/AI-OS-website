@@ -7,6 +7,9 @@ export default function ProductShowcase({ paused }: { paused: boolean }) {
   return (
     <section className={styles.showcase} aria-labelledby="product-showcase-title">
       <h2 id="product-showcase-title">What you <em>can do</em></h2>
+      <p className={styles.description}>
+        Search your inbox, make changes in a GitHub repo, or let Aetheria handle a task on your computer.
+      </p>
 
       <div className={styles.tiles}>
         <PluginMarquee paused={paused} />
