@@ -33,6 +33,26 @@
 .clear :global(.menu-toggle:hover),
 .clear :global(.menu-toggle[aria-expanded="true"]) { color: var(--exp-accent); }
 
+.menuIcons { display: grid; }
+.menuIcons svg {
+  grid-area: 1 / 1;
+  opacity: 0;
+  transform: scale(.8);
+}
+:global(.menu-toggle[aria-expanded="false"]) .menuIcons svg:first-child,
+:global(.menu-toggle[aria-expanded="true"]) .menuIcons svg:last-child {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .menuIcons svg {
+    transition:
+      opacity 340ms ease-in-out,
+      transform 340ms ease-in-out;
+  }
+}
+
 @media (max-width: 600px) {
   :global(.site-root) .clear:global(.site-header) {
     background: linear-gradient(to bottom, var(--paper, #080a17) 35%, transparent);
