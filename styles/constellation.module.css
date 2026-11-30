@@ -135,7 +135,9 @@
   width: 100%;
   height: 100%;
   filter: drop-shadow(0 0 2px #040208) drop-shadow(0 0 5px #8b4bf4);
-  transition: transform 160ms var(--exp-ease), color 160ms;
+  transition:
+    transform var(--motion-close) var(--exp-ease),
+    color var(--motion-hover) var(--motion-fade);
 }
 
 .starCursor[data-hovering] .cursorArt > svg {
@@ -143,7 +145,10 @@
   transform: scale(1.25) rotate(-11deg);
   filter: saturate(1.16) brightness(1.25) drop-shadow(1px 2px 2px #09051b) drop-shadow(0 0 7px #c595ff);
 }
-.starCursor[data-pressed] .cursorArt > svg { transform: scale(.9) rotate(-11deg); }
+.starCursor[data-pressed] .cursorArt > svg {
+  transform: scale(.9) rotate(-11deg);
+  transition-duration: var(--motion-press), var(--motion-hover);
+}
 @media (any-pointer: fine) and (any-hover: hover) and (prefers-reduced-motion: no-preference) {
   .home[data-star-cursor="active"],
   .home[data-star-cursor="active"] :is(a[href], button, summary, [role="button"]) { cursor: none; }
