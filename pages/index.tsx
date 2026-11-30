@@ -9,7 +9,6 @@ import StarCursor from "../components/homepage/StarCursor";
 import StarMark from "../components/experience/StarMark";
 import Footer from "../components/homepage/Footer";
 import ProductShowcase from "../components/homepage/ProductShowcase";
-import WhyAetheria from "../components/homepage/WhyAetheria";
 import styles from "../styles/constellation.module.css";
 import surface from "../styles/surface.module.css";
 
@@ -31,7 +30,6 @@ export default function Home() {
         <main id="main-content">
           <ConstellationStory paused={motionPaused} onReady={onArtReady} />
           <ProductShowcase paused={motionPaused} />
-          <WhyAetheria />
           <section id="get-started" className={surface.finale} aria-labelledby="download-finale" data-paused={motionPaused}>
             <StarMark />
             <h2 id="download-finale">Download <em>Aetheria</em></h2>
