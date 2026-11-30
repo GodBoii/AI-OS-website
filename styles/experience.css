@@ -41,7 +41,7 @@ body {
   outline: 2px solid var(--exp-accent, #d5f49d);
   outline-offset: 5px;
 }
-.experience-home :is(section[id], main[id]) {
+.experience-home :is(section[id], main[id], #result-story-title, #product-showcase-title) {
   scroll-margin-top: 110px;
 }
 .exp-container,
