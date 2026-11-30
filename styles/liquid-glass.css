@@ -1,6 +1,6 @@
 .site-root {
   --glass-ease: cubic-bezier(.2, .64, .24, 1);
-  --glass-duration: 580ms;
+  --glass-duration: var(--motion-hover);
   --glass-face: #080e192e;
   --glass-edge: #789abe46;
   --glass-ink: #f1f6ff;
@@ -34,8 +34,9 @@
     background-color var(--glass-duration) var(--glass-ease),
     border-color var(--glass-duration) var(--glass-ease),
     box-shadow var(--glass-duration) var(--glass-ease),
-    color 240ms ease,
-    scale 350ms var(--glass-ease);
+    color var(--glass-duration) var(--motion-fade),
+    transform var(--glass-duration) var(--exp-ease),
+    scale var(--press-duration, var(--glass-duration)) var(--exp-ease);
 }
 
 .site-root :is([data-glass-control], .text-cta, .auth-back, .exp-footer-legal button) {
@@ -54,8 +55,9 @@
   color: var(--glass-ink);
 }
 
-.site-root :where(button:not(:disabled), summary, [role="button"]:not([aria-disabled="true"]), [data-glass-control], .primary-cta, .small-cta, .exp-button, .exp-footer-social a):not(:where(.menu-toggle, .liquid-glass-items > button)):active {
-  scale: .975;
+.site-root :where(button:not(:disabled), summary, [role="button"], [data-glass-control], .primary-cta, .text-cta, .small-cta, .exp-button, .auth-back, .companion-actions > a, .exp-footer-social a, .footer-go):not(:where(.menu-toggle, .liquid-glass-items > button, [aria-disabled="true"])):active {
+  --press-duration: var(--motion-press);
+  scale: .98;
   box-shadow: inset 0 0 0 1px #7ea9cd66, inset 0 0 9px #2c517938;
 }
 
@@ -86,7 +88,18 @@
   [data-glass-brand]:not([data-glass-layer]):hover::before { opacity: 1; }
 }
 
-.site-root .site-header .menu-toggle { border-radius: 14px; background: transparent; }
+.site-root .site-header .menu-toggle {
+  border-radius: 14px;
+  background: transparent;
+  transition:
+    color var(--motion-hover) var(--motion-fade),
+    scale var(--press-duration, var(--motion-hover)) var(--exp-ease);
+}
+
+.site-root .site-header .menu-toggle:active {
+  --press-duration: var(--motion-press);
+  scale: .95;
+}
 
 .site-root .site-header .liquid-glass-menu {
   inset: calc(100% + 8px) 0 auto auto;
@@ -104,11 +117,11 @@
   opacity: 0;
   pointer-events: none;
   transform-origin: top right;
-  transform: translateY(-7px) scale(.985);
+  transform: translateY(-6px) scale(.975);
   transition:
-    opacity 270ms var(--glass-ease),
-    transform 410ms var(--glass-ease),
-    visibility 0s 410ms;
+    opacity var(--motion-close) var(--motion-fade),
+    transform var(--motion-close) var(--exp-ease),
+    visibility 0s var(--motion-close);
 }
 
 .site-root .site-header .liquid-glass-menu.is-open {
@@ -117,8 +130,8 @@
   pointer-events: auto;
   transform: translateY(0) scale(1);
   transition:
-    opacity 235ms var(--glass-ease),
-    transform 620ms var(--glass-ease),
+    opacity var(--motion-open) var(--motion-fade),
+    transform var(--motion-open) var(--exp-ease),
     visibility 0s;
 }
 
@@ -159,7 +172,7 @@
     background-color var(--glass-duration) var(--glass-ease),
     border-color var(--glass-duration) var(--glass-ease),
     box-shadow var(--glass-duration) var(--glass-ease),
-    scale 350ms var(--glass-ease);
+    scale var(--press-duration, var(--glass-duration)) var(--exp-ease);
 }
 
 .site-root .site-header .liquid-glass-items > :is(a, button)[aria-current="page"] {
@@ -181,16 +194,26 @@
 }
 
 .site-root .site-header .liquid-glass-items > :focus-visible { outline-offset: -3px; }
-.site-root .site-header .liquid-glass-items > :is(a, button):active { scale: .98; }
+.site-root .site-header .liquid-glass-items > :is(a, button):active {
+  --press-duration: var(--motion-press);
+  scale: .98;
+}
 .site-root .site-header .liquid-glass-menu[data-glass-menu="standard"] { inset-inline-end: max(1rem, 4.5vw); }
 
 @media (max-width: 600px) {
   .site-header:has(.liquid-glass-menu.is-open) + main { opacity: .25; }
 }
 
+@media (max-width: 600px) and (prefers-reduced-motion: no-preference) {
+  .site-header + main { transition: opacity var(--motion-close) var(--motion-fade); }
+  .site-header:has(.liquid-glass-menu.is-open) + main { transition-duration: var(--motion-open); }
+}
+
 @media (prefers-reduced-motion: reduce), (forced-colors: active) {
   .site-root :is(button, summary, [role="button"], [data-glass-control], .primary-cta, .text-cta, .small-cta, .exp-button, .auth-back, .companion-actions > a, .exp-footer-social a, .desktop-nav a, .login-link, .liquid-glass-items > a, .footer-go),
   [data-glass-brand]::before,
+  .site-root .site-header .menu-toggle,
+  .site-root .site-header .menu-toggle:active,
   .site-root .site-header .liquid-glass-menu,
   .site-root .site-header .liquid-glass-menu.is-open,
   .site-root .site-header .liquid-glass-items > :is(a, button) {
