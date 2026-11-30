@@ -21,7 +21,6 @@ const footerGroups = [
       { href: "/#workspaces", label: "Chat, files, and tools" },
       { href: "/#result-story-title", label: "Review your results" },
       { href: "/#product-showcase-title", label: "What you can do" },
-      { href: "/#why-aetheria", label: "Why Aetheria" },
       { href: "/#compare", label: "Compare AI workspaces" },
       { href: "/#get-started", label: "Download Aetheria" },
     ],
@@ -29,6 +28,7 @@ const footerGroups = [
   {
     title: "Pages",
     links: [
+      { href: "/why-aetheria", label: "Why Aetheria" },
       { href: "/for-you", label: "Plugins" },
       { href: "/download", label: "Downloads" },
       { href: "/pricing", label: "Pricing" },
