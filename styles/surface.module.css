@@ -236,6 +236,41 @@
 
 .footer:global(.exp-footer) { padding-top: 1.5rem; }
 
+.footerDirectory {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr;
+  gap: 1.5rem clamp(1.25rem, 4vw, 3rem);
+  padding-block: 1.5rem;
+  border-block: 1px solid var(--line);
+}
+
+.footerDirectory h2 {
+  margin: 0 0 .3rem;
+  color: var(--ink);
+  font-size: .9rem;
+  font-weight: 600;
+}
+
+.footerDirectory ul { margin: 0; padding: 0; list-style: none; }
+.footerDirectory a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--muted);
+  font-size: .88rem;
+}
+.footerDirectory a:hover { color: var(--exp-accent); }
+
+@media (max-width: 540px) {
+  .footerDirectory { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .footerDirectory > div:first-child { grid-column: 1 / -1; }
+  .footerDirectory > div:first-child ul {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 1.25rem;
+  }
+}
+
 .cookies {
   position: fixed;
   inset: auto auto max(16px, env(safe-area-inset-bottom)) clamp(12px, 2vw, 32px);
