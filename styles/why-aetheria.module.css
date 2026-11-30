@@ -1,0 +1,102 @@
+.section {
+  width: min(90%, 1240px);
+  margin-inline: auto;
+  padding-block: clamp(3.75rem, 9vw, 8rem);
+}
+
+.section h2 {
+  margin: 0 0 clamp(1.75rem, 4vw, 3rem);
+  font: 500 clamp(3rem, 7vw, 6rem)/.98 var(--font-display), sans-serif;
+  letter-spacing: -.07em;
+}
+
+.section h2 em {
+  color: var(--exp-accent);
+  font: italic 400 1.08em/.9 var(--font-serif), Georgia, serif;
+  letter-spacing: -.04em;
+}
+
+.features {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(1.25rem, 4vw, 3.5rem);
+}
+
+.feature {
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--line);
+}
+
+.feature svg { color: var(--exp-accent); }
+
+.feature h3, .comparison h3 {
+  font: 500 clamp(1.25rem, 2vw, 1.65rem)/1.15 var(--font-display), sans-serif;
+  letter-spacing: -.025em;
+}
+
+.feature h3 { margin: .75rem 0 .5rem; }
+.feature p, .note, .scrollHint { color: var(--muted); line-height: 1.55; }
+.feature p { margin: 0; max-width: 35ch; }
+
+.comparison { margin-top: clamp(3rem, 7vw, 6rem); }
+.comparison h3 { margin: 0; font-size: clamp(1.65rem, 3.5vw, 2.75rem); }
+.note { margin: .5rem 0 1.25rem; }
+.scrollHint { display: none; margin: -.5rem 0 .75rem; font-size: .85rem; }
+
+.tableScroll {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: var(--soft);
+}
+
+.tableScroll:focus-visible {
+  outline: 2px solid var(--exp-accent);
+  outline-offset: 4px;
+}
+
+.table {
+  width: 100%;
+  min-width: 56rem;
+  table-layout: fixed;
+  text-align: start;
+  font-size: .9rem;
+  line-height: 1.5;
+}
+
+.table :is(th, td) {
+  padding: 1rem;
+  text-align: start;
+  vertical-align: top;
+}
+
+.table tr > :first-child { width: 7rem; }
+.table tbody tr { border-top: 1px solid var(--line); }
+.table td { color: var(--muted); }
+.table :is(th, td).highlight {
+  background: color-mix(in srgb, var(--exp-accent) 12%, var(--soft));
+  color: var(--ink);
+}
+
+.table a {
+  text-decoration: underline;
+  text-underline-offset: .25em;
+}
+
+.table a:hover { color: var(--exp-accent); }
+
+@media (max-width: 63rem) {
+  .scrollHint { display: block; }
+}
+
+@media (max-width: 41rem) {
+  .features { grid-template-columns: 1fr; }
+  .table :is(th, td) { padding: .8rem; }
+  .table tr > :first-child {
+    position: sticky;
+    inset-inline-start: 0;
+    z-index: 1;
+    background: var(--soft);
+    border-inline-end: 1px solid var(--line);
+  }
+}
