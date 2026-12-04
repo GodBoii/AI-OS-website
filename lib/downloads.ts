@@ -12,11 +12,11 @@ export const androidDownload = {
   id: "android",
   name: "Android",
   requirement: "Android 6.0 & above · All supported architectures",
-  version: "v1.1",
+  version: "v1.2.0",
   format: "Signed universal APK",
-  filename: "aetheria-ai-1.1.0-universal.apk",
-  href: "https://github.com/GodBoii/AI-OS-website/releases/download/android-v1.1.0/aetheria-ai-1.1.0-universal.apk",
-  releaseHref: "https://github.com/GodBoii/AI-OS-website/releases/tag/android-v1.1.0",
+  filename: "aetheria-ai-1.2.0-universal.apk",
+  href: "https://github.com/GodBoii/AI-OS-website/releases/download/android-v1.2.0/aetheria-ai-1.2.0-universal.apk",
+  releaseHref: "https://github.com/GodBoii/AI-OS-website/releases/tag/android-v1.2.0",
 };
 
 export const downloads = [
