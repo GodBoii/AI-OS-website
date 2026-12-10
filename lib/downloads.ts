@@ -2,10 +2,10 @@ export const windowsDownload = {
   id: "windows",
   name: "Windows",
   requirement: "Windows 10 & 11 · 64-bit",
-  version: "v1.4.19",
+  version: "v1.4.23",
   format: ".exe installer",
-  filename: "aetheria-ai-Setup-1.4.19.exe",
-  href: "https://github.com/GodBoii/AI-OS-website/releases/download/v1.4.19/aetheria-ai-Setup-1.4.19.exe",
+  filename: "aetheria-ai-Setup-1.4.23.exe",
+  href: "https://github.com/GodBoii/AI-OS-website/releases/download/v1.4.23/aetheria-ai-Setup-1.4.23.exe",
 };
 
 export const androidDownload = {
