@@ -6,6 +6,11 @@ const nextConfig = {
   async redirects() {
     return [
       {
+        source: "/investor",
+        destination: "/contact",
+        permanent: true,
+      },
+      {
         source: "/privacy%20policy",
         destination: "/privacy-policy",
         permanent: true,
