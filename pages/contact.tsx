@@ -8,13 +8,13 @@ export default function Contact() {
   return (
     <Layout surface>
       <SEO
-        title="Say hello | Aetheria AI"
-        description="Contact Aetheria AI for product support, partnerships, or a conversation with the founder."
+        title="Contact Aetheria AI | Support and Partnerships"
+        description="Contact the founder of Aetheria AI for product support, feedback, partnerships, or investor enquiries."
       />
       <div className={`${styles.page} ${styles.contactPage}`}>
         <header className={`${styles.intro} ${styles.contactIntro}`}>
           <h1>Say <em>hello.</em></h1>
-          <p>Get in touch about product support, feedback, or working with Aetheria.</p>
+          <p>Contact the founder about product support, feedback, partnerships, or investor enquiries.</p>
           <svg className={styles.contactArtwork} viewBox="0 0 240 180" fill="none" aria-hidden="true">
             <defs>
               <linearGradient id="contact-envelope" x1="42" x2="196" y1="38" y2="140" gradientUnits="userSpaceOnUse">
