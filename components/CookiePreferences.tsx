@@ -6,7 +6,7 @@ import { X } from "lucide-react";
 import StarMark from "./experience/StarMark";
 import styles from "../styles/surface.module.css";
 
-const cookieName = "aetheria_consent_v1";
+const cookieName = "aetheria_consent_v2";
 const publicPages = new Set(["/", "/download", "/pricing"]);
 const SpeedInsights = dynamic(() => import("@vercel/speed-insights/next").then((module) => module.SpeedInsights), { ssr: false });
 type Choice = "essential" | "performance";
@@ -36,7 +36,28 @@ export default function CookiePreferences() {
   useEffect(() => {
     setChoice(readChoice());
     window.addEventListener(COOKIE_SETTINGS_EVENT, open);
-    return () => window.removeEventListener(COOKIE_SETTINGS_EVENT, open);
+    useEffect(() => {
+    if (!collect || readChoice() !== "performance" || ("globalPrivacyControl" in navigator && navigator.globalPrivacyControl)) return;
+    const id = "G-EPJ8M947YF";
+    const browser = window as Window & { dataLayer?: IArguments[]; "ga-disable-G-EPJ8M947YF"?: boolean };
+    const queue = browser.dataLayer ??= [];
+    function gtag(..._args: unknown[]) { queue.push(arguments); }
+    browser["ga-disable-G-EPJ8M947YF"] = false;
+    if (!document.getElementById(id)) {
+      gtag("js", new Date());
+      gtag("set", "linker", { domains: ["aetheriaai.online", "aetheriaai.website"] });
+      gtag("config", id, { send_page_view: false, allow_google_signals: false, allow_ad_personalization_signals: false });
+      const script = document.createElement("script");
+      script.id = id;
+      script.async = true;
+      script.src = "https://www.googletagmanager.com/gtag/js?id=" + id;
+      document.head.append(script);
+    }
+    gtag("event", "page_view", { send_to: id, page_location: location.origin + pathname, page_referrer: "" });
+    return () => { browser["ga-disable-G-EPJ8M947YF"] = true; };
+  }, [collect, pathname]);
+
+  return () => window.removeEventListener(COOKIE_SETTINGS_EVENT, open);
   }, [open]);
 
   function restoreFocus() {
@@ -56,6 +77,27 @@ export default function CookiePreferences() {
   const collect = choice === "performance" && publicPages.has(pathname) &&
     window.location.hostname === "aetheriaai.online";
 
+  useEffect(() => {
+    if (!collect || readChoice() !== "performance" || ("globalPrivacyControl" in navigator && navigator.globalPrivacyControl)) return;
+    const id = "G-EPJ8M947YF";
+    const browser = window as Window & { dataLayer?: IArguments[]; "ga-disable-G-EPJ8M947YF"?: boolean };
+    const queue = browser.dataLayer ??= [];
+    function gtag(..._args: unknown[]) { queue.push(arguments); }
+    browser["ga-disable-G-EPJ8M947YF"] = false;
+    if (!document.getElementById(id)) {
+      gtag("js", new Date());
+      gtag("set", "linker", { domains: ["aetheriaai.online", "aetheriaai.website"] });
+      gtag("config", id, { send_page_view: false, allow_google_signals: false, allow_ad_personalization_signals: false });
+      const script = document.createElement("script");
+      script.id = id;
+      script.async = true;
+      script.src = "https://www.googletagmanager.com/gtag/js?id=" + id;
+      document.head.append(script);
+    }
+    gtag("event", "page_view", { send_to: id, page_location: location.origin + pathname, page_referrer: "" });
+    return () => { browser["ga-disable-G-EPJ8M947YF"] = true; };
+  }, [collect, pathname]);
+
   return (
     <>
       {collect && <SpeedInsights
@@ -71,9 +113,9 @@ export default function CookiePreferences() {
       {choice === null && (
         <section className={styles.cookies} aria-labelledby="cookie-notice-heading">
           <div className={styles.cookieHeading}><StarMark /><h2 id="cookie-notice-heading">Cookies on Aetheria</h2></div>
-          <p>Essential storage keeps sign-in working. With your permission, we measure how quickly public pages load.</p>
+          <p>Essential storage keeps sign-in working. With your permission, we use Google Analytics cookies to count visits and Vercel to measure page speed.</p>
           <div className={styles.cookieActions}>
-            <button type="button" className={styles.action} onClick={() => save("performance")}>Accept performance</button>
+            <button type="button" className={styles.action} onClick={() => save("performance")}>Allow measurement</button>
             <button type="button" className={styles.textLink} onClick={() => save("essential")}>Essential only</button>
             <button type="button" className={styles.textLink} onClick={(event) => {
               event.currentTarget.focus();
@@ -95,7 +137,7 @@ export default function CookiePreferences() {
             <span>Always active</span>
           </div>
           <label>
-            <span><strong>Performance measurement</strong><span>Measures how quickly public pages load and respond.</span></span>
+            <span><strong>Performance measurement</strong><span>Counts public page views with Google Analytics cookies and measures speed with Vercel.</span></span>
             <input type="checkbox" checked={performance} onChange={(event) => setPerformance(event.target.checked)} aria-label="Performance measurement" />
           </label>
         </div>
