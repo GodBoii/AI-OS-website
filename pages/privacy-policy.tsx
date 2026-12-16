@@ -58,7 +58,7 @@ const sections = [
     title: "Cookies and website performance",
     content: <>
       <p>Essential storage supports sign-in and saves your cookie choice for up to 180 days.</p>
-      <p>If you opt in, Vercel Speed Insights measures a sample of page-load and responsiveness metrics on the homepage, Downloads, and Pricing. You can change your choice below or through Cookie settings in the footer.</p>
+      <p>If you opt in, Google Analytics uses cookies to count visits to the homepage, Downloads, and Pricing with the same measurement ID as the Aetheria web app. Vercel Speed Insights measures a sample of page-load and responsiveness metrics on the homepage, Downloads, and Pricing. You can change your choice below or through Cookie settings in the footer.</p>
       <button type="button" className={styles.textLink} onClick={(event) => {
         event.currentTarget.focus();
         window.dispatchEvent(new Event(COOKIE_SETTINGS_EVENT));
