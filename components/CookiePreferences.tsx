@@ -36,28 +36,7 @@ export default function CookiePreferences() {
   useEffect(() => {
     setChoice(readChoice());
     window.addEventListener(COOKIE_SETTINGS_EVENT, open);
-    useEffect(() => {
-    if (!collect || readChoice() !== "performance" || ("globalPrivacyControl" in navigator && navigator.globalPrivacyControl)) return;
-    const id = "G-EPJ8M947YF";
-    const browser = window as Window & { dataLayer?: IArguments[]; "ga-disable-G-EPJ8M947YF"?: boolean };
-    const queue = browser.dataLayer ??= [];
-    function gtag(..._args: unknown[]) { queue.push(arguments); }
-    browser["ga-disable-G-EPJ8M947YF"] = false;
-    if (!document.getElementById(id)) {
-      gtag("js", new Date());
-      gtag("set", "linker", { domains: ["aetheriaai.online", "aetheriaai.website"] });
-      gtag("config", id, { send_page_view: false, allow_google_signals: false, allow_ad_personalization_signals: false });
-      const script = document.createElement("script");
-      script.id = id;
-      script.async = true;
-      script.src = "https://www.googletagmanager.com/gtag/js?id=" + id;
-      document.head.append(script);
-    }
-    gtag("event", "page_view", { send_to: id, page_location: location.origin + pathname, page_referrer: "" });
-    return () => { browser["ga-disable-G-EPJ8M947YF"] = true; };
-  }, [collect, pathname]);
-
-  return () => window.removeEventListener(COOKIE_SETTINGS_EVENT, open);
+    return () => window.removeEventListener(COOKIE_SETTINGS_EVENT, open);
   }, [open]);
 
   function restoreFocus() {
