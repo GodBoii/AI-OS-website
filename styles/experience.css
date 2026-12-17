@@ -1315,6 +1315,15 @@ body {
   display: flex;
   gap: 18px;
 }
+.exp-footer-credit {
+  display: inline-flex;
+  align-items: center;
+  gap: .3em;
+}
+.exp-footer-credit a {
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
 .exp-footer-legal :is(a, button) {
   min-height: 44px;
   display: inline-flex;
@@ -1822,7 +1831,7 @@ body {
     margin-inline-start: 0;
     margin-inline-end: auto;
   }
-  .exp-footer-legal > span:nth-child(2) {
+  .exp-footer-legal > .exp-footer-tagline {
     display: none;
   }
 }
