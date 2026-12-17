@@ -265,6 +265,14 @@
     animation: bloom 0.8s 3.73s cubic-bezier(0.28, 0.65, 0.4, 1) both;
   }
 
+  /* Cache the clipped links and guests before their parent scales up from zero. */
+  .orbit-cast,
+  .orbit-arm,
+  .orbit-link,
+  .orbit-guest,
+  .orbit-guest > div {
+    will-change: transform;
+  }
   .orbit-cast {
     width: min(90vw, 133svh);
     aspect-ratio: 1;
