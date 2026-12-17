@@ -1,7 +1,8 @@
 import * as THREE from "three";
 import { createMolder } from "./gelVolume";
 import { syrup } from "./gelMaterial";
-import { star, writer, coder, organizer, type Role } from "./roles";
+import { star, writer, coder, organizer, forms, type Role } from "./roles";
+import type { PreparedMold } from "./gel.worker";
 import type { JellyFrame } from "./jellyInput";
 import { molds } from "./molds";
 
@@ -129,9 +130,30 @@ export function createScene(canvas: HTMLCanvasElement | OffscreenCanvas) {
   ring.rotation.z = 0.32;
   group.add(ring);
   let molder: ReturnType<typeof createMolder> | undefined;
+  const shapes = new Map<
+    Role,
+    { geometry: THREE.BufferGeometry; depth: number }
+  >();
+  function prepare(data: PreparedMold) {
+    const role = forms.find((item) => item.name === data.name);
+    if (!role || shapes.has(role)) return;
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute(
+      "position",
+      new THREE.BufferAttribute(data.position, 3),
+    );
+    geometry.setAttribute("normal", new THREE.BufferAttribute(data.normal, 3));
+    geometry.setIndex(new THREE.BufferAttribute(data.index, 1));
+    geometry.computeBoundingSphere();
+    shapes.set(role, { geometry, depth: data.depth });
+  }
   function mold(role: Role) {
+    const ready = shapes.get(role);
+    if (ready) return ready;
     molder ??= createMolder(jelly);
-    return molder.mold(role);
+    const shape = molder.mold(role);
+    shapes.set(role, shape);
+    return shape;
   }
   const models = new Map<Role, THREE.Group>();
   function solid(role: Role, material: THREE.Material) {
@@ -348,6 +370,7 @@ export function createScene(canvas: HTMLCanvasElement | OffscreenCanvas) {
   }
   return {
     render,
+    prepare,
     dispose() {
       scene.traverse((node) => {
         if (node instanceof THREE.Mesh) {
@@ -358,6 +381,7 @@ export function createScene(canvas: HTMLCanvasElement | OffscreenCanvas) {
 
       smallMaterials.forEach((material) => material.dispose());
       molder?.dispose();
+      shapes.clear();
       renderer.dispose();
     },
   };
