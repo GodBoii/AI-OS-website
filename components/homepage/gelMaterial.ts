@@ -6,6 +6,8 @@ export function syrup(hex: string, soft = false) {
   return new ShaderMaterial({
     uniforms: {
       tint: { value: new Color(hex).convertLinearToSRGB() },
+      incoming: { value: new Color(hex).convertLinearToSRGB() },
+      blend: { value: 0 },
       pull: { value: new Vector2() },
       contact: { value: new Vector2() },
       clock: { value: 0 },
@@ -49,7 +51,8 @@ export function syrup(hex: string, soft = false) {
    varying vec3 n;
    varying vec3 local;
    varying vec3 view;
-   uniform vec3 tint;
+   uniform vec3 tint,incoming;
+   uniform float blend;
    uniform float soft;
    float box(vec2 uv,vec2 size,float radius){
     vec2 d=abs(uv)-size;
@@ -66,6 +69,12 @@ export function syrup(hex: string, soft = false) {
    }
    void main(){
     vec3 N=normalize(n);
+    // A sloshing boundary advances up the rotating volume.
+    float wave=view.y+.12*sin(view.x*5.+blend*6.)+.065*cos(view.x*9.-blend*7.)+.15*N.x;
+    float level=mix(-1.65,1.65,blend);
+    float wet=1.-smoothstep(level-.18,level+.18,wave);
+    vec3 pigment=mix(tint,incoming,wet);
+    float meniscus=soft*(1.-smoothstep(.01,.068,abs(wave-level)));
     float facing=clamp(N.z,0.,1.);
     vec3 incident=vec3(0.,0.,-1.);
     vec3 ray=reflect(incident,N);
@@ -73,19 +82,19 @@ export function syrup(hex: string, soft = false) {
     vec3 inner=reflect(through,normalize(vec3(N.xy,-max(.08,N.z))));
     float fresnel=.026+.974*pow(1.-facing,3.);
     float thickness=.25+.85*facing;
-    vec3 transmit=exp(-thickness*(1.-tint)*2.1);
+    vec3 transmit=exp(-thickness*(1.-pigment)*2.1);
     float pool=smoothstep(.05,.92,-N.y);
-    vec3 col=mix(tint*.88,transmit,.29);
-    col=mix(col,tint+vec3(.055,.058,.08),smoothstep(.64,.99,facing)*.67);
+    vec3 col=mix(pigment*.88,transmit,.29);
+    col=mix(col,pigment+vec3(.055,.058,.08),smoothstep(.64,.99,facing)*.67);
     col*=.86+.2*(1.-smoothstep(-.4,.46,view.y));
     col+=vec3(.16,.14,.14)*pool;
     float rim=1.-smoothstep(.0,.035,abs(facing-.28));
     col*=1.-.31*rim;
     float band=smoothstep(.24,.51,facing)*(1.-smoothstep(.51,.74,facing));
-    col=mix(col,col*tint,.24*band);
+    col=mix(col,col*pigment,.24*band);
     col+=.27*(1.-smoothstep(.0,.043,abs(facing-.18)));
     float refraction=studio(inner);
-    col+=tint*.18*refraction;
+    col+=pigment*.18*refraction;
     col+=vec3(.14,.105,.18)*pow(max(0.,dot(inner,normalize(vec3(.3,-.7,.65)))),10.);
     col+=.09*vec3(1.,.86,1.)*smoothstep(.5,.93,abs(ray.x));
     col=mix(col,vec3(1.,.96,1.),fresnel*.82);
@@ -101,6 +110,7 @@ export function syrup(hex: string, soft = false) {
      float bubble=(1.-smoothstep(size-.016,size+.016,length(q)))*smoothstep(.76,.81,seed);
      col+=bubble*(.3*q.y/size+.5*(1.-smoothstep(.01,.04,length(q-vec2(-.02,.035)))));
     }
+    col+=meniscus*.16;
     float alpha=soft>.5?clamp(.57+.34*facing+.27*glint+.2*fresnel,.63,1.):1.;
     gl_FragColor=vec4(col,alpha);
    }`,
