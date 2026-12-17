@@ -23,7 +23,7 @@ export default function StarStage({
     if (!node || !art) return;
     let stop: (() => void) | undefined;
     let disposed = false;
-    void import("./jelly")
+    void import("./jellyInput")
       .then(({ mountJelly }) => {
         if (!disposed) stop = mountJelly(art, state.current);
       })
@@ -42,7 +42,33 @@ export default function StarStage({
     );
     const review = root.querySelector<HTMLElement>("#review");
     const links = root.querySelectorAll<HTMLAnchorElement>(".desktop-nav a");
-    let frame = 0;
+    const reel = root.querySelector<HTMLElement>(".reel");
+    let frame = 0,
+      glide = 0,
+      last = 0;
+    let current:
+      { x: number; y: number; size: number; spread: number } | undefined;
+    let target: NonNullable<typeof current>;
+    function follow(now: number) {
+      glide = 0;
+      if (!node) return;
+      const k =
+        paused || !last ? 1 : 1 - Math.exp(-Math.min(65, now - last) / 155);
+      last = now;
+      current ??= { ...target };
+      let moving = false;
+      for (const key of ["x", "y", "size", "spread"] as const) {
+        const delta = target[key] - current[key];
+        current[key] += delta * k;
+        if (Math.abs(delta) > (key === "spread" ? 0.001 : 0.2)) moving = true;
+      }
+      const { x, y, size, spread } = current;
+      node.style.transform = `translate3d(${x}px,${y}px,0) translate(-50%,-50%) scale(${size / 600})`;
+      node.style.visibility =
+        y + size / 2 < 0 || y - size / 2 > innerHeight ? "hidden" : "visible";
+      reel?.style.setProperty("--spread", spread.toFixed(4));
+      if (moving && !paused) glide = requestAnimationFrame(follow);
+    }
     function position() {
       frame = 0;
       if (!node || !root) return;
@@ -68,33 +94,24 @@ export default function StarStage({
             ? 0
             : Math.max(0, Math.min(1, (center - a.y) / (b.y - a.y)));
       // Finish the move before the next illustration's caption comes into view.
-      const travel = Math.max(0, Math.min(1, (t - 0.22) / 0.56));
+      const travel = Math.max(0, Math.min(1, (t - 0.105) / 0.79));
       const smooth = paused
         ? Math.round(t)
         : travel * travel * (3 - 2 * travel);
       const spot = t < 0.5 ? a : b;
       const between = next > 0 && !paused ? Math.sin(travel * Math.PI) ** 4 : 0;
       const x = a.x + (b.x - a.x) * smooth;
-      const y =
-        next < 0 || next === 0 || paused || innerWidth <= 720
-          ? spot.y
-          : a.y + (b.y - a.y) * smooth;
+      const y = next <= 0 || paused ? spot.y : a.y + (b.y - a.y) * smooth;
       const size =
         (a.size + (b.size - a.size) * smooth) *
-        (innerWidth <= 720
-          ? 1
-          : 1 - between * (Math.abs(b.x - a.x) < 40 ? 0.92 : 0.6));
-      node.style.setProperty("--intro-size", String(size / 600));
-      node.style.transform =
-        "translate3d(" +
-        x +
-        "px," +
-        y +
-        "px,0) translate(-50%,-50%) scale(" +
-        size / 600 +
-        ")";
-      node.style.visibility =
-        y + size / 2 < 0 || y - size / 2 > innerHeight ? "hidden" : "visible";
+        (1 - between * (innerWidth <= 720 ? 0.56 : 0.23));
+      const reelView = (innerHeight - points[1].y) / innerHeight;
+      const spread = paused
+        ? 1
+        : Math.min(1, Math.max(0, (reelView - 0.15) / 0.31));
+      target = { x, y, size, spread };
+      if (!current) node.style.setProperty("--intro-size", String(size / 600));
+      if (!glide) glide = requestAnimationFrame(follow);
       const role =
         forms.find((item) => item.name === spot.anchor.dataset.star) ??
         selected;
@@ -111,7 +128,8 @@ export default function StarStage({
               ),
           )
         : 0;
-      if (review) review.dataset.step = String(step);
+      if (review && review.dataset.step !== String(step))
+        review.dataset.step = String(step);
       Object.assign(state.current, {
         role,
         paused,
@@ -123,14 +141,35 @@ export default function StarStage({
         setFallback(role);
         const wave = root.querySelector<HTMLElement>(".color-wave");
         if (wave && !paused && root.style.getPropertyValue("--sky")) {
-          wave.style.background = role.sky;
+          const r = Math.max(innerWidth, innerHeight) * 1.65;
+          wave.style.width = wave.style.height = r + "px";
+          wave.style.left = x + "px";
+          wave.style.top = y + "px";
+          wave.style.background = `radial-gradient(ellipse at 50% 50%,${role.sky} 0 55%,color-mix(in srgb,${role.sky} 84%,white) 69%,${role.sky} 72%)`;
           wave.getAnimations().forEach((anim) => anim.cancel());
           wave.animate(
             [
-              { clipPath: "circle(0% at 50% 52%)" },
-              { clipPath: "circle(78% at 50% 52%)" },
+              {
+                transform:
+                  "translate(-50%,-50%) rotate(-35deg) scale(.02,.015)",
+                opacity: 0.85,
+              },
+              {
+                transform: "translate(-50%,-50%) rotate(-14deg) scale(.29,.24)",
+                opacity: 1,
+                offset: 0.38,
+              },
+              {
+                transform: "translate(-50%,-50%) rotate(14deg) scale(.73,.79)",
+                opacity: 1,
+                offset: 0.7,
+              },
+              {
+                transform: "translate(-50%,-50%) rotate(37deg) scale(1.6,1.47)",
+                opacity: 1,
+              },
             ],
-            { duration: 560, easing: "cubic-bezier(.22,.68,.24,1)" },
+            { duration: 1240, easing: "cubic-bezier(.36,.04,.38,1)" },
           );
         }
         root.style.setProperty("--sky", role.sky);
@@ -167,6 +206,7 @@ export default function StarStage({
     position();
     return () => {
       cancelAnimationFrame(frame);
+      cancelAnimationFrame(glide);
       observer.disconnect();
       window.removeEventListener("scroll", queue);
       window.removeEventListener("resize", queue);
