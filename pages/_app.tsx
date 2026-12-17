@@ -11,6 +11,7 @@ import "../styles/studio.css";
 import "../styles/experience.css";
 import "../styles/liquid-glass.css";
 import "../styles/jelly.css";
+import "../styles/jelly-motion.css";
 import { MotionConfig } from "framer-motion";
 import Companion from "../components/experience/Companion";
 import CookiePreferences from "../components/CookiePreferences";
