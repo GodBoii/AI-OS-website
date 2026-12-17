@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { createMolder } from "./gelVolume";
 import { syrup } from "./gelMaterial";
 import { star, writer, coder, organizer, type Role } from "./roles";
-import { createMiniatures } from "./miniatures";
+import type { JellyFrame } from "./jellyInput";
 import { molds } from "./molds";
 
 function starSurface() {
@@ -34,10 +34,7 @@ function starSurface() {
   return { positions: new Float32Array(positions), indices };
 }
 
-export function mountJelly(
-  canvas: HTMLCanvasElement,
-  control: { role: Role; paused: boolean; split: boolean; pulse: number },
-) {
+export function createScene(canvas: HTMLCanvasElement | OffscreenCanvas) {
   const context = canvas.getContext("webgl2", { alpha: true, antialias: true });
   if (!context) return;
   const renderer = new THREE.WebGLRenderer({
@@ -206,7 +203,7 @@ export function mountJelly(
     copy.add(holder);
     return copy;
   }
-  const thumbnails = createMiniatures(renderer, camera, makeSmall);
+
   function splitTeam() {
     return [writer, organizer, coder].map((role) => {
       const part = makeSmall(role);
@@ -219,137 +216,64 @@ export function mountJelly(
     spring = new THREE.Vector2(),
     velocity = new THREE.Vector2(),
     target = new THREE.Vector2();
-  let grab: THREE.Vector2 | null = null,
-    burst = 0;
-  const events = new AbortController();
-  const options = { signal: events.signal };
-  window.addEventListener(
-    "pointermove",
-    (e) => {
-      pointer.set(e.clientX / innerWidth - 0.5, 0.5 - e.clientY / innerHeight);
-      if (grab)
-        target
-          .set(e.clientX - grab.x, grab.y - e.clientY)
-          .multiplyScalar(
-            2.9 / Math.max(1, canvas.getBoundingClientRect().width),
-          )
-          .clampLength(0, 0.44);
-    },
-    options,
-  );
-  canvas.addEventListener(
-    "pointerdown",
-    (e) => {
-      const rect = canvas.getBoundingClientRect();
-      jelly.uniforms.contact.value.set(
-        ((e.clientX - rect.left) / rect.width - 0.5) * 2.92,
-        (0.5 - (e.clientY - rect.top) / rect.height) * 2.92,
-      );
-      canvas.setPointerCapture(e.pointerId);
-      grab = new THREE.Vector2(e.clientX, e.clientY);
-    },
-    options,
-  );
-  canvas.addEventListener(
-    "lostpointercapture",
-    () => {
-      if (target.length() > 0.3) burst = 1;
-      grab = null;
-      target.set(0, 0);
-    },
-    options,
-  );
-  const resize = new ResizeObserver(() => {
-    const size = Math.min(
-      innerWidth < 720 ? 720 : 960,
-      Math.round(canvas.clientWidth * Math.min(2, devicePixelRatio)),
-    );
-    if (size > 0 && canvas.width !== size) {
-      renderer.setSize(size, size, false);
-      last = 0;
-      dirty = true;
-    }
-  });
-  resize.observe(canvas);
-  let time = 0,
+  let burst = 0,
     last = 0,
-    frame = 0,
+    time = 0,
     role: Role = star,
+    displayed: Role = star,
     progress = 1,
     split = 0,
-    pulse = -1,
-    dirty = true;
-  let displayed: Role = star;
-  let visible = true;
-  const observer = new IntersectionObserver(([entry]) => {
-    visible = entry.isIntersecting;
-  });
-  observer.observe(canvas);
-  canvas.addEventListener(
-    "webglcontextlost",
-    () => {
-      delete canvas.dataset.ready;
-    },
-    options,
-  );
-  canvas.addEventListener(
-    "webglcontextrestored",
-    () => {
-      dirty = true;
-    },
-    options,
-  );
+    pulse = 0;
+  const gaze = new THREE.Vector2();
   const fromColor = jelly.uniforms.tint.value.clone(),
     toColor = fromColor.clone();
-  function render(now: number) {
-    frame = requestAnimationFrame(render);
-    const dt = Math.min(0.06, (now - last) / 1000);
-    if (!visible || dt < 0.013 || context?.isContextLost()) return;
+  function render(now: number, control: JellyFrame) {
+    const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
-    const { paused } = control;
-    if (
-      paused &&
-      !dirty &&
-      pulse === control.pulse &&
-      role === control.role &&
-      split === Number(control.split) &&
-      progress === 1
-    )
-      return;
-    dirty = false;
+    const { paused, grab } = control;
+    if (canvas.width !== control.size)
+      renderer.setSize(control.size, control.size, false);
+    gaze.set(control.lookX, control.lookY);
+    pointer.lerp(gaze, 1 - Math.exp(-dt * 5));
+    target.set(control.pullX, control.pullY).clampLength(0, 0.52);
+    jelly.uniforms.contact.value.set(control.atX, control.atY);
     if (!paused) time += dt;
+
     if (role !== control.role) {
       role = control.role;
       progress = 0;
 
-      fromColor.copy(jelly.uniforms.tint.value);
+      fromColor.copy(pearlMaterial.uniforms.tint.value);
+      jelly.uniforms.tint.value.copy(fromColor);
       toColor.set(role.color).convertLinearToSRGB();
+      jelly.uniforms.incoming.value.copy(toColor);
     }
     if (progress < 1) {
-      progress = paused ? 1 : Math.min(1, progress + dt * 1.65);
-      if (displayed !== role && (progress > 0.32 || paused)) {
+      progress = paused ? 1 : Math.min(1, progress + dt * 0.89);
+      if (displayed !== role && (progress >= 0.5 || paused)) {
         displayed = role;
         show(role);
       }
-      jelly.uniforms.tint.value.lerpColors(
+      jelly.uniforms.blend.value = progress;
+      pearlMaterial.uniforms.tint.value.lerpColors(
         fromColor,
         toColor,
-        1 - (1 - progress) ** 3,
+        progress,
       );
     }
     if (pulse !== control.pulse) {
       pulse = control.pulse;
-      velocity.y += 2.4;
+      velocity.y += 1.45;
       burst = 1;
     }
     velocity
-      .addScaledVector(target, 130 * dt)
-      .addScaledVector(spring, -130 * dt)
-      .multiplyScalar(Math.exp(-7.4 * dt));
+      .addScaledVector(target, 84 * dt)
+      .addScaledVector(spring, -84 * dt)
+      .multiplyScalar(Math.exp(-6.8 * dt));
     spring.addScaledVector(velocity, dt);
     split = paused
       ? Number(control.split)
-      : THREE.MathUtils.damp(split, Number(control.split), 8, dt);
+      : THREE.MathUtils.damp(split, Number(control.split), 5, dt);
     const motion = paused ? 0 : 1;
     jelly.uniforms.clock.value = time;
     jelly.uniforms.pull.value.copy(spring).multiplyScalar(motion);
@@ -360,8 +284,8 @@ export function mountJelly(
       17,
       dt,
     );
-    pearlMaterial.uniforms.tint.value.copy(jelly.uniforms.tint.value);
-    const bounce = Math.sin(time * 2.2) * motion;
+
+    const bounce = Math.sin(time * 1.62) * motion;
     const stretch =
       motion *
       (spring.length() * 0.23 + Math.sin(progress * Math.PI * 2) * 0.12);
@@ -383,19 +307,29 @@ export function mountJelly(
       motion * (0.09 * bounce - 0.16 * spring.x),
     );
     const turn = Math.sin(progress * Math.PI);
-    group.scale.x *= 1 - 0.23 * turn;
-    group.rotation.y += Math.PI * 2 * (1 - (1 - progress) ** 2);
+    // Flatten into the edge-on pose and unfurl the next mold from it.
+    const ease = progress * progress * (3 - 2 * progress);
+    group.scale.x *= 1 - 0.47 * turn;
+    group.scale.y *= 1 - 0.09 * turn;
+    group.rotation.y += Math.PI * (ease - (progress >= 0.5 ? 1 : 0));
+    group.rotation.z += 0.22 * Math.sin(ease * Math.PI * 2);
+    group.position.y += 0.045 * turn;
+    mask.visible = turn < 0.89 && control.eyes > 0;
     fitFace(displayed, mask, face);
     face.position.x += (pointer.x * 0.066 + spring.x * 0.32) * motion;
     face.position.y += (pointer.y * 0.066 + spring.y * 0.32) * motion;
     for (const eye of eyes)
-      eye.scale.y = !paused && time % 4.2 > 4.105 ? 0.08 : 1;
+      eye.scale.y = (!paused && time % 4.2 > 4.105 ? 0.08 : 1) * control.eyes;
     ring.rotation.z = 0.32 + 0.1 * bounce;
     burst = Math.max(0, burst - dt * 1.2);
     pearls.forEach((pearl, i) => {
       const a = i * 2.4 + time * 0.09 + 0.49;
-      const r = 1.08 + 0.13 * Math.sin(i * 13 + time * 1.45) + burst * 0.12;
-      pearl.position.set(Math.cos(a) * r, Math.sin(a) * r, Math.sin(i) * 0.6);
+      const r = 1.16 + 0.09 * Math.sin(i * 13 + time * 1.45) + burst * 0.09;
+      pearl.position.set(
+        Math.cos(a) * r,
+        Math.sin(a) * r * 0.84,
+        Math.sin(i) * 0.6,
+      );
     });
     if (split > 0.01 && !mini.length) mini = splitTeam();
     mini.forEach((part, i) => {
@@ -405,25 +339,22 @@ export function mountJelly(
       part.position.set(Math.cos(a) * split, Math.sin(a) * split, 0.2);
       part.rotation.z = 0.18 * Math.sin(a);
     });
-    if (!paused && canvas.dataset.ready) thumbnails?.draw();
+
     renderer.render(scene, camera);
-    if (!canvas.dataset.ready) canvas.dataset.ready = "true";
   }
-  frame = requestAnimationFrame(render);
-  return () => {
-    cancelAnimationFrame(frame);
-    events.abort();
-    resize.disconnect();
-    observer.disconnect();
-    scene.traverse((node) => {
-      if (node instanceof THREE.Mesh) {
-        node.geometry.dispose();
-        node.material.dispose();
-      }
-    });
-    thumbnails?.dispose();
-    smallMaterials.forEach((material) => material.dispose());
-    molder?.dispose();
-    renderer.dispose();
+  return {
+    render,
+    dispose() {
+      scene.traverse((node) => {
+        if (node instanceof THREE.Mesh) {
+          node.geometry.dispose();
+          node.material.dispose();
+        }
+      });
+
+      smallMaterials.forEach((material) => material.dispose());
+      molder?.dispose();
+      renderer.dispose();
+    },
   };
 }
