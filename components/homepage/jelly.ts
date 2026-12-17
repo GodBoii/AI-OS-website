@@ -1,17 +1,11 @@
 import * as THREE from "three";
-import {
-  roles,
-  star,
-  writer,
-  coder,
-  operator,
-  organizer,
-  type Role,
-} from "./roles";
+import { createMolder } from "./gelVolume";
+import { syrup } from "./gelMaterial";
+import { star, writer, coder, organizer, type Role } from "./roles";
+import { createMiniatures } from "./miniatures";
+import { molds } from "./molds";
 
-// Rings of latitude form a soft volume. Keeping the same vertex order lets
-// the entire surface (including the specular highlights) follow each morph.
-function surface(role: Role) {
+function starSurface() {
   const positions: number[] = [];
   const indices: number[] = [];
   const sides = 128,
@@ -23,34 +17,12 @@ function surface(role: Role) {
       const x = Math.cos(u),
         y = Math.sin(u);
       const r = Math.cos(v);
-      const corner = (Math.abs(x) ** 6 + Math.abs(y) ** 6) ** (-1 / 6);
       let w = x * r,
         h = y * r;
-      if (role === star) {
-        const point = (1 + Math.cos(4 * u)) * 0.5;
-        const radius = 0.61 + 0.39 * Math.pow(point, 2.4) * r ** 2;
-        w *= radius;
-        h *= radius;
-      } else if (role === operator) {
-        w *= 0.66 * (1 + 0.08 * y);
-        h *= 0.96;
-      } else {
-        const edge = 1 + (corner - 1) * r * r;
-        w *= edge * 0.93;
-        h *= edge * 0.68;
-        if (role === writer) {
-          const tail = Math.exp(-(((u - 4.14) / 0.19) ** 2)) * r ** 5;
-          h -= tail * 0.32;
-          w -= tail * 0.14;
-        }
-        if (role === organizer)
-          h +=
-            0.19 *
-              r ** 4 *
-              Math.min(1, Math.max(0, (y - 0.42) * 4)) *
-              Math.min(1, Math.max(0, (-x - 0.03) * 7)) -
-            0.06;
-      }
+      const point = (1 + Math.cos(4 * u)) * 0.5;
+      const radius = 0.61 + 0.39 * Math.pow(point, 2.4) * r ** 2;
+      w *= radius;
+      h *= radius;
       positions.push(w, h, 0.54 * Math.sin(v));
       if (j < bands) {
         const a = j * sides + i,
@@ -60,43 +32,6 @@ function surface(role: Role) {
     }
   }
   return { positions: new Float32Array(positions), indices };
-}
-
-function syrup(hex: string) {
-  const color = new THREE.Color(hex).convertLinearToSRGB();
-  return new THREE.ShaderMaterial({
-    uniforms: { tint: { value: color } },
-    vertexShader: `
- varying vec3 n;
- varying vec3 p;
- void main(){
- n=normalMatrix*normal;
- p=position;
- gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
- }`,
-    fragmentShader: `
- varying vec3 n;
- varying vec3 p;
- uniform vec3 tint;
- float band(float x,float width){return 1.-smoothstep(width,width+.014,abs(x));}
- void main(){
- vec3 N=normalize(n);
- float z=max(0.,N.z);
- float rim=pow(1.-z,2.);
- vec3 col=tint*(.83+.19*z-.11*N.y);
- col=mix(col,vec3(1.),.09+.14*max(0.,-N.y)+rim*.54);
- col+=vec3(.12,.075,.03)*smoothstep(.22,.94,-N.y);
- col*=1.-.2*band(z-.29,.045);
- col+=.32*band(z-.16,.028);
- vec3 R=reflect(vec3(0.,0.,-1.),N);
- float key=band(R.y-.78+.19*R.x,.115)*band(R.x+.35,.34)*smoothstep(-.32,.18,R.z);
- float strip=band(N.x-.81+.15*N.y,.024)*band(N.y-.15,.4);
- float bounce=pow(max(0.,dot(N,normalize(vec3(-.65,.7,.36)))),12.);
- col+=.34*bounce+.28*pow(max(0.,dot(N,normalize(vec3(.3,-.85,.25)))),16.);
- col=mix(col,vec3(1.),clamp(key+.8*strip+.75*rim*bounce,0.,1.));
- gl_FragColor=vec4(col,1.);
- }`,
-  });
 }
 
 export function mountJelly(
@@ -123,14 +58,13 @@ export function mountJelly(
   camera.position.z = 5;
   const group = new THREE.Group();
   scene.add(group);
-  const forms = new Map(roles.map((role) => [role, surface(role)]));
-  const base = surface(star);
+  const base = starSurface();
   const geometry = new THREE.BufferGeometry();
   const position = new THREE.BufferAttribute(base.positions, 3);
   geometry.setAttribute("position", position);
   geometry.setIndex(base.indices);
   geometry.computeVertexNormals();
-  const jelly = syrup(star.color);
+  const jelly = syrup(star.color, true);
   const body = new THREE.Mesh(geometry, jelly);
   group.add(body);
   const dark = syrup("#1e0c1a"),
@@ -156,8 +90,8 @@ export function mountJelly(
     const eye = new THREE.Group();
     face.add(eye);
     eye.position.set(sign * 0.164, 0.032, 0.524);
-    ball(eye, dark, 0, 0, 0, 0.061).scale.y = 0.092;
-    ball(eye, white, -0.019, 0.036, 0.05, 0.02);
+    ball(eye, dark, 0, 0, 0, 0.069).scale.y = 0.098;
+    ball(eye, white, -0.019, 0.036, 0.059, 0.023);
     ball(eye, white, 0.024, -0.033, 0.053, 0.009);
     return eye;
   });
@@ -190,77 +124,103 @@ export function mountJelly(
   );
   const orbit = new THREE.Mesh(
     new THREE.TorusGeometry(1.04, 0.014, 12, 128),
-    syrup("#ffb790"),
+    syrup("#cdc0ff"),
   );
   orbit.rotation.set(1.14, 0.04, 0.08);
   const ring = new THREE.Group();
   ring.add(orbit);
   ring.rotation.z = 0.32;
   group.add(ring);
-  const code = new THREE.Group(),
-    mouse = new THREE.Group(),
-    folder = new THREE.Group();
-  group.add(code, mouse, folder);
-  for (const sign of [-1, 1])
-    line(
-      [
-        [0.41 * sign, 0.22, 0.51],
-        [0.59 * sign, 0.04, 0.44],
-        [0.41 * sign, -0.14, 0.51],
-      ],
-      0.05,
-      white,
-      code,
+  let molder: ReturnType<typeof createMolder> | undefined;
+  function mold(role: Role) {
+    molder ??= createMolder(jelly);
+    return molder.mold(role);
+  }
+  const models = new Map<Role, THREE.Group>();
+  function solid(role: Role, material: THREE.Material) {
+    const model = new THREE.Group();
+    const { geometry } = mold(role);
+    model.add(new THREE.Mesh(geometry, material));
+    model.rotation.z = (-molds[role.name].tilt * Math.PI) / 180;
+    return model;
+  }
+  const mask = new THREE.Group();
+  group.add(mask);
+  mask.add(face);
+  function fitFace(role: Role, parent: THREE.Group, features: THREE.Object3D) {
+    const {
+      eyes: [x, y, size],
+      tilt,
+    } = molds[role.name];
+    parent.rotation.z = (-tilt * Math.PI) / 180;
+    features.scale.setScalar(size);
+    features.position.set(
+      (x - 100) * 0.0096,
+      (100 - y) * 0.0096,
+      role === star ? 0 : mold(role).depth + 0.032 - 0.524 * size,
     );
-  ball(mouse, dark, 0, 0.52, 0.46, 0.048).scale.y = 0.14;
-  line(
-    [
-      [-0.72, 0.28, 0.36],
-      [-0.4, 0.29, 0.47],
-      [0.38, 0.29, 0.47],
-      [0.72, 0.28, 0.36],
-    ],
-    0.025,
-    white,
-    folder,
-  );
+  }
+  function show(role: Role) {
+    body.visible = ring.visible = role === star;
+    if (role !== star && !models.has(role)) {
+      const model = solid(role, jelly);
+      models.set(role, model);
+      group.add(model);
+    }
+    models.forEach((model, key) => {
+      model.visible = key === role;
+    });
+    fitFace(role, mask, face);
+  }
+  const pearlMaterial = syrup(star.color);
   const pearls = Array.from({ length: 8 }, (_, i) =>
     ball(
       scene,
-      jelly,
+      pearlMaterial,
       0,
       0,
       0,
       [0.043, 0.084, 0.029, 0.064, 0.032, 0.076, 0.036, 0.05][i],
     ),
   );
-  const mini = [writer, organizer, coder].map((role) => {
-    const copy = new THREE.Group();
-    const form = forms.get(role);
-    if (form) {
-      const shape = new THREE.BufferGeometry();
-      shape.setIndex(form.indices);
-      shape.setAttribute(
-        "position",
-        new THREE.BufferAttribute(form.positions, 3),
-      );
-      shape.computeVertexNormals();
-      copy.add(new THREE.Mesh(shape, syrup(role.color)), face.clone());
+  const smallMaterials = new Map<Role, THREE.ShaderMaterial>();
+  function makeSmall(role: Role) {
+    let material = smallMaterials.get(role);
+    if (!material) {
+      material = syrup(role.color);
+      smallMaterials.set(role, material);
     }
-    scene.add(copy);
+    const copy = new THREE.Group();
+    const features = face.clone(),
+      holder = new THREE.Group();
+    holder.add(features);
+    fitFace(role, holder, features);
+    features.children.forEach((child) => {
+      if (child instanceof THREE.Group) child.scale.y = 1;
+    });
+    if (role === star) {
+      const halo = ring.clone();
+      halo.visible = true;
+      copy.add(new THREE.Mesh(geometry, material), halo);
+    } else copy.add(solid(role, material));
+    copy.add(holder);
     return copy;
-  });
+  }
+  const thumbnails = createMiniatures(renderer, camera, makeSmall);
+  function splitTeam() {
+    return [writer, organizer, coder].map((role) => {
+      const part = makeSmall(role);
+      scene.add(part);
+      return part;
+    });
+  }
+  let mini: THREE.Group[] = [];
   const pointer = new THREE.Vector2(),
     spring = new THREE.Vector2(),
     velocity = new THREE.Vector2(),
     target = new THREE.Vector2();
-  const twin = new THREE.Group();
-  twin.add(new THREE.Mesh(geometry, jelly), face.clone());
-  scene.add(twin);
-  const launch = new THREE.Vector2();
   let grab: THREE.Vector2 | null = null,
-    burst = 0,
-    flight = 1;
+    burst = 0;
   const events = new AbortController();
   const options = { signal: events.signal };
   window.addEventListener(
@@ -270,14 +230,21 @@ export function mountJelly(
       if (grab)
         target
           .set(e.clientX - grab.x, grab.y - e.clientY)
-          .multiplyScalar(2.9 / canvas.clientWidth)
-          .clampLength(0, 1.2);
+          .multiplyScalar(
+            2.9 / Math.max(1, canvas.getBoundingClientRect().width),
+          )
+          .clampLength(0, 0.44);
     },
     options,
   );
   canvas.addEventListener(
     "pointerdown",
     (e) => {
+      const rect = canvas.getBoundingClientRect();
+      jelly.uniforms.contact.value.set(
+        ((e.clientX - rect.left) / rect.width - 0.5) * 2.92,
+        (0.5 - (e.clientY - rect.top) / rect.height) * 2.92,
+      );
       canvas.setPointerCapture(e.pointerId);
       grab = new THREE.Vector2(e.clientX, e.clientY);
     },
@@ -286,11 +253,7 @@ export function mountJelly(
   canvas.addEventListener(
     "lostpointercapture",
     () => {
-      if (target.length() > 0.52 && !control.paused) {
-        burst = 1;
-        flight = 0;
-        launch.copy(target).normalize();
-      }
+      if (target.length() > 0.3) burst = 1;
       grab = null;
       target.set(0, 0);
     },
@@ -298,7 +261,7 @@ export function mountJelly(
   );
   const resize = new ResizeObserver(() => {
     const size = Math.min(
-      1000,
+      innerWidth < 720 ? 720 : 960,
       Math.round(canvas.clientWidth * Math.min(2, devicePixelRatio)),
     );
     if (size > 0 && canvas.width !== size) {
@@ -316,6 +279,7 @@ export function mountJelly(
     split = 0,
     pulse = -1,
     dirty = true;
+  let displayed: Role = star;
   let visible = true;
   const observer = new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
@@ -335,13 +299,12 @@ export function mountJelly(
     },
     options,
   );
-  const start = base.positions.slice(),
-    fromColor = jelly.uniforms.tint.value.clone(),
+  const fromColor = jelly.uniforms.tint.value.clone(),
     toColor = fromColor.clone();
   function render(now: number) {
     frame = requestAnimationFrame(render);
-    const dt = Math.min(0.04, (now - last) / 1000);
-    if (!visible || dt < 0.013) return;
+    const dt = Math.min(0.06, (now - last) / 1000);
+    if (!visible || dt < 0.013 || context?.isContextLost()) return;
     last = now;
     const { paused } = control;
     if (
@@ -358,39 +321,50 @@ export function mountJelly(
     if (role !== control.role) {
       role = control.role;
       progress = 0;
-      start.set(base.positions);
+
       fromColor.copy(jelly.uniforms.tint.value);
       toColor.set(role.color).convertLinearToSRGB();
     }
     if (progress < 1) {
       progress = paused ? 1 : Math.min(1, progress + dt * 1.65);
-      const blend = 1 - (1 - progress) ** 3;
-      const end = forms.get(role)?.positions ?? start;
-      for (let i = 0; i < start.length; i++)
-        base.positions[i] = start[i] + (end[i] - start[i]) * blend;
-      position.needsUpdate = true;
-      geometry.computeVertexNormals();
-      jelly.uniforms.tint.value.lerpColors(fromColor, toColor, blend);
+      if (displayed !== role && (progress > 0.32 || paused)) {
+        displayed = role;
+        show(role);
+      }
+      jelly.uniforms.tint.value.lerpColors(
+        fromColor,
+        toColor,
+        1 - (1 - progress) ** 3,
+      );
     }
     if (pulse !== control.pulse) {
       pulse = control.pulse;
-      velocity.y += 2.6;
+      velocity.y += 2.4;
       burst = 1;
     }
     velocity
       .addScaledVector(target, 130 * dt)
       .addScaledVector(spring, -130 * dt)
-      .multiplyScalar(Math.exp(-10 * dt));
+      .multiplyScalar(Math.exp(-7.4 * dt));
     spring.addScaledVector(velocity, dt);
-    const entering = role === star && time < 0.42 && !paused;
     split = paused
       ? Number(control.split)
-      : THREE.MathUtils.damp(split, Number(control.split || entering), 8, dt);
+      : THREE.MathUtils.damp(split, Number(control.split), 8, dt);
     const motion = paused ? 0 : 1;
+    jelly.uniforms.clock.value = time;
+    jelly.uniforms.pull.value.copy(spring).multiplyScalar(motion);
+
+    jelly.uniforms.press.value = THREE.MathUtils.damp(
+      jelly.uniforms.press.value,
+      grab ? motion : 0,
+      17,
+      dt,
+    );
+    pearlMaterial.uniforms.tint.value.copy(jelly.uniforms.tint.value);
     const bounce = Math.sin(time * 2.2) * motion;
     const stretch =
       motion *
-      (spring.length() * 0.32 + Math.sin(progress * Math.PI * 2) * 0.12);
+      (spring.length() * 0.23 + Math.sin(progress * Math.PI * 2) * 0.12);
     group.scale
       .set(
         1 + stretch * (Math.abs(spring.x) > 0.3 ? 1 : -0.44),
@@ -399,22 +373,23 @@ export function mountJelly(
       )
       .multiplyScalar(1 - 0.44 * split);
     group.position.set(
-      spring.x * 0.35 * motion,
-      bounce * 0.046 + spring.y * 0.35 * motion,
+      spring.x * 0.13 * motion,
+      bounce * 0.046 + spring.y * 0.13 * motion,
       0,
     );
     group.rotation.set(
-      motion * (-0.12 * pointer.y + 0.08 * Math.sin(time)),
-      motion * (0.38 * pointer.x + 0.17 * Math.sin(time * 1.4)),
+      motion * (-0.42 * pointer.y + 0.1 * Math.sin(time)),
+      motion * (0.55 * pointer.x + 0.235 * Math.sin(time * 1.4)),
       motion * (0.09 * bounce - 0.16 * spring.x),
     );
-    face.position.set(pointer.x * 0.1 * motion, pointer.y * 0.1 * motion, 0);
+    const turn = Math.sin(progress * Math.PI);
+    group.scale.x *= 1 - 0.23 * turn;
+    group.rotation.y += Math.PI * 2 * (1 - (1 - progress) ** 2);
+    fitFace(displayed, mask, face);
+    face.position.x += (pointer.x * 0.066 + spring.x * 0.32) * motion;
+    face.position.y += (pointer.y * 0.066 + spring.y * 0.32) * motion;
     for (const eye of eyes)
-      eye.scale.y = !paused && time % 4.2 > 4.05 ? 0.08 : 1;
-    ring.visible = role === star;
-    code.visible = role === coder;
-    mouse.visible = role === operator;
-    folder.visible = role === organizer;
+      eye.scale.y = !paused && time % 4.2 > 4.105 ? 0.08 : 1;
     ring.rotation.z = 0.32 + 0.1 * bounce;
     burst = Math.max(0, burst - dt * 1.2);
     pearls.forEach((pearl, i) => {
@@ -422,6 +397,7 @@ export function mountJelly(
       const r = 1.08 + 0.13 * Math.sin(i * 13 + time * 1.45) + burst * 0.12;
       pearl.position.set(Math.cos(a) * r, Math.sin(a) * r, Math.sin(i) * 0.6);
     });
+    if (split > 0.01 && !mini.length) mini = splitTeam();
     mini.forEach((part, i) => {
       const a = (i * Math.PI * 2) / 3 + time * 0.22;
       part.visible = split > 0.01;
@@ -429,16 +405,7 @@ export function mountJelly(
       part.position.set(Math.cos(a) * split, Math.sin(a) * split, 0.2);
       part.rotation.z = 0.18 * Math.sin(a);
     });
-    flight = paused ? 1 : Math.min(1, flight + dt * 0.82);
-    twin.visible = flight < 1;
-    const arc = Math.sin(Math.PI * flight);
-    twin.scale.setScalar(0.26 * arc);
-    twin.position.set(
-      launch.x * arc * 1.14,
-      launch.y * arc * 0.96 + 0.24 * Math.sin(flight * Math.PI * 2),
-      0.55,
-    );
-    twin.rotation.z = flight * Math.PI * 2;
+    if (!paused && canvas.dataset.ready) thumbnails?.draw();
     renderer.render(scene, camera);
     if (!canvas.dataset.ready) canvas.dataset.ready = "true";
   }
@@ -454,6 +421,9 @@ export function mountJelly(
         node.material.dispose();
       }
     });
+    thumbnails?.dispose();
+    smallMaterials.forEach((material) => material.dispose());
+    molder?.dispose();
     renderer.dispose();
   };
 }
