@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import Head from "next/head";
 import {
   ArrowDown,
   ArrowLeft,
@@ -315,6 +316,9 @@ export default function Home() {
           if (sound) pop();
         }}
       />
+      <Head>
+        <link rel="preload" as="image" href="/jelly-cast.webp" />
+      </Head>
       <SEO />
       <Header
         streamlined
