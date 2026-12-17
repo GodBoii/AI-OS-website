@@ -74,9 +74,15 @@ export default function StarStage({
       node.style.transform = `translate3d(${x}px,${y}px,0) translate(-50%,-50%) scale(${size / 600})`;
       node.style.visibility =
         y + size / 2 < 0 || y - size / 2 > innerHeight ? "hidden" : "visible";
-      reel?.style.setProperty("--origin-y", y - reelY + "px");
-      if (reel) reel.inert = spread < 0.55;
-      reel?.style.setProperty("--spread", spread.toFixed(4));
+      if (reel) {
+        const value = spread.toFixed(4);
+        // Once open, the origin's coefficient in the CSS translation is zero.
+        if (value !== "1.0000")
+          reel.style.setProperty("--origin-y", y - reelY + "px");
+        if (reel.inert !== (spread < 0.55)) reel.inert = spread < 0.55;
+        if (reel.style.getPropertyValue("--spread") !== value)
+          reel.style.setProperty("--spread", value);
+      }
       if (moving && !paused) glide = requestAnimationFrame(follow);
     }
     function position() {
@@ -139,12 +145,18 @@ export default function StarStage({
         : 0;
       if (review && review.dataset.step !== String(step))
         review.dataset.step = String(step);
-      Object.assign(state.current, {
-        role,
-        paused,
-        pulse,
-        split: spot.anchor.closest("#review") !== null && step === 1,
-      });
+      const split = step === 1 && spot.anchor.closest("#review") !== null;
+      const prev = state.current;
+      if (
+        prev.role !== role ||
+        prev.paused !== paused ||
+        prev.pulse !== pulse ||
+        prev.split !== split
+      ) {
+        const wake = paused || prev.paused;
+        Object.assign(prev, { role, paused, pulse, split });
+        if (wake) canvas.current?.dispatchEvent(new Event("jellychange"));
+      }
       if (root.dataset.role !== role.name) {
         root.dataset.role = role.name;
         setFallback(role);
@@ -160,12 +172,13 @@ export default function StarStage({
         root.style.setProperty("--berry", role.ink);
         root.style.setProperty("--juice", role.color);
       }
-      if (canvas.current)
-        canvas.current.dataset.section = spot.anchor.closest("#roles")
-          ? "roles"
-          : spot.anchor.closest("#be")
-            ? "hero"
-            : "story";
+      const section = spot.anchor.closest("#roles")
+        ? "roles"
+        : spot.anchor.closest("#be")
+          ? "hero"
+          : "story";
+      if (canvas.current && canvas.current.dataset.section !== section)
+        canvas.current.dataset.section = section;
       const chapter =
         spot.anchor.closest("[data-chapter]")?.id ??
         (spot.anchor.closest("#roles")
@@ -174,8 +187,10 @@ export default function StarStage({
             ? "review"
             : undefined);
       links.forEach((link) => {
-        if (link.hash === "#" + chapter)
-          link.setAttribute("aria-current", "location");
+        const active = link.hash === "#" + chapter;
+        if (link.getAttribute("aria-current") === (active ? "location" : null))
+          return;
+        if (active) link.setAttribute("aria-current", "location");
         else link.removeAttribute("aria-current");
       });
     }
