@@ -1,4 +1,5 @@
 html:has(.playground) {
+  scroll-padding-top:0;
   scroll-behavior: smooth;
 }
 .site-root {
@@ -146,6 +147,7 @@ html:has(.playground) {
 .playground :is(section, article) {
   scroll-margin-top: 84px;
 }
+.playground #workspaces,
 .playground #be {
   scroll-margin-top: 0;
 }
@@ -384,7 +386,7 @@ html:has(.playground) {
   justify-items: center;
   text-align: center;
   gap: 22px;
-  padding: 12svh 4vw 8svh;
+  padding: max(106px, 13svh) 4vw 0;
 }
 .playground .roles,
 .playground .take {
@@ -445,6 +447,10 @@ html:has(.playground) {
   min-height: 96svh;
   padding: 10svh 0;
 }
+.workspace .story-row:first-of-type {
+  min-height: 74svh;
+  padding-block: 0 4svh;
+}
 .story-row:nth-of-type(even) .illustration {
   order: 2;
 }
@@ -458,7 +464,7 @@ html:has(.playground) {
 .illustration > span:not([data-star]) {
   font-size: min(16vw, 250px);
   white-space: nowrap;
-  top: 31%;
+  top: 13%;
 }
 .illustration [data-star] {
   width: min(50vw, 77svh, 730px);
