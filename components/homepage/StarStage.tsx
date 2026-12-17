@@ -67,9 +67,11 @@ export default function StarStage({
           : a === b
             ? 0
             : Math.max(0, Math.min(1, (center - a.y) / (b.y - a.y)));
-      const smooth = paused ? Math.round(t) : t * t * (3 - 2 * t);
+      // Finish the move before the next illustration's caption comes into view.
+      const travel = Math.max(0, Math.min(1, (t - 0.22) / 0.56));
+      const smooth = paused ? Math.round(t) : travel * travel * (3 - 2 * travel);
       const spot = t < 0.5 ? a : b;
-      const between = next > 0 && !paused ? Math.sin(t * Math.PI) ** 4 : 0;
+      const between = next > 0 && !paused ? Math.sin(travel * Math.PI) ** 4 : 0;
       const x = a.x + (b.x - a.x) * smooth;
       const y =
         next < 0 || next === 0 || paused || innerWidth <= 720
