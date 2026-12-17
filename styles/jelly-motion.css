@@ -1,14 +1,15 @@
 .color-wave {
   position: fixed;
   inset: 0;
-  clip-path: circle(0);
+  opacity: 0;
+  border-radius: 47% 53% 59% 41% / 45% 51% 49% 55%;
   pointer-events: none;
 }
 .playground {
   isolation: isolate;
   transition:
-    color 0.32s,
-    background-color 0.63s;
+    color 0.72s,
+    background-color 0.3s 0.84s;
 }
 .playground #roles {
   scroll-margin-top: 0;
@@ -93,8 +94,8 @@
   opacity: 1;
   user-select: none;
 }
-.reel button svg,
-.jelly-piece svg {
+.reel button .jelly-pose,
+.jelly-piece .jelly-pose {
   pointer-events: none;
   width: 100%;
   filter: drop-shadow(0 10px 15px #3f145524);
@@ -131,7 +132,7 @@
 .site-root .playground button.jelly-piece:active {
   cursor: grabbing;
 }
-.jelly-piece span {
+.jelly-piece span:not(.jelly-pose) {
   position: absolute;
   top: 88%;
   left: 50%;
@@ -141,7 +142,7 @@
   font: 400 clamp(14px, 1.25vw, 22px)/1.2 var(--bubble);
   background: var(--cream);
 }
-.jelly-piece[aria-pressed="true"] span {
+.jelly-piece[aria-pressed="true"] span:not(.jelly-pose) {
   color: var(--cream);
   background: var(--berry);
 }
@@ -184,10 +185,11 @@
     pointer-events: none;
     background: #faf7ff;
     overflow: hidden;
-    animation: lift-curtain 0.36s 3.17s both;
+    animation: lift-curtain 0.48s 4.01s both;
   }
   .playground[data-intro-active="true"] .site-header {
-    animation: header-drop 0.62s 3.29s cubic-bezier(0.23, 1.3, 0.5, 1) both;
+    backdrop-filter: none;
+    animation: header-drop 0.82s 4.15s cubic-bezier(0.23, 1.3, 0.5, 1) both;
   }
 
   .playground[data-intro-active="true"] .opening h1 span {
@@ -196,26 +198,26 @@
     animation: head-arc 0.48s cubic-bezier(0.17, 1.6, 0.36, 1) both;
   }
   .playground[data-intro-active="true"] :is(.console-row, .opening p, .knobs) {
-    animation: rise-in 0.48s 3.48s ease-out both;
+    animation: rise-in 0.69s 4.38s ease-out both;
   }
   .playground[data-intro-active="true"] .poster span {
-    animation: word-open 0.59s 3.34s cubic-bezier(0.2, 1.2, 0.4, 1) both;
+    animation: word-open 0.86s 4.19s cubic-bezier(0.2, 1.2, 0.4, 1) both;
   }
   .playground[data-intro-active="true"] .star-stage {
     z-index: 101;
-    animation: stage-center 3.65s cubic-bezier(0.38, 0.1, 0.44, 1) both;
+    animation: stage-center 4.86s cubic-bezier(0.38, 0.1, 0.44, 1) both;
   }
-  .playground[data-intro-active="true"] .star-stage :is(canvas, svg) {
-    animation: star-landing 3.65s ease-in-out both;
+  .playground[data-intro-active="true"] .star-stage :is(canvas, .jelly-pose) {
+    animation: star-landing 4.86s ease-in-out both;
   }
   @keyframes stage-center {
     0%,
-    84% {
+    78% {
       transform: translate3d(50vw, 50svh, 0) translate(-50%, -50%)
         scale(var(--intro-size, 0.8));
     }
-    96% {
-      transform: translate3d(50vw, 59svh, 0) translate(-50%, -50%)
+    91% {
+      transform: translate3d(50vw, 61svh, 0) translate(-50%, -50%)
         scale(var(--intro-size, 0.8));
     }
   }
@@ -226,7 +228,7 @@
   .playground[data-intro-active="false"][data-paused="false"]
     .poster
     span:not([data-home="true"]) {
-    animation: word-open 0.45s ease-out;
+    animation: word-open 0.98s cubic-bezier(0.36, 0, 0.25, 1);
   }
 
   .jelly-opening .splash {
@@ -234,13 +236,13 @@
     height: 150vmax;
     border-radius: 50%;
     background: var(--sky);
-    animation: bloom 0.46s 2.91s cubic-bezier(0.28, 0.65, 0.4, 1) both;
+    animation: bloom 0.8s 3.73s cubic-bezier(0.28, 0.65, 0.4, 1) both;
   }
 
   .orbit-cast {
-    width: min(93vw, 144svh);
+    width: min(90vw, 133svh);
     aspect-ratio: 1;
-    animation: cast 3.08s ease-in-out both;
+    animation: cast 4.44s ease-in-out both;
   }
   .orbit-arm {
     position: absolute;
@@ -257,27 +259,43 @@
     left: 78%;
     translate: -50% -50%;
     aspect-ratio: 1;
-    animation: guest 3.1s both;
+    animation: guest 4.44s both;
   }
   .orbit-guest > div {
     position: absolute;
     inset: 0;
   }
-  .orbit-guest svg {
+  .orbit-guest .jelly-pose {
     position: absolute;
     inset: 0;
     width: 100%;
-    filter: drop-shadow(0 10px 22px #2e0e4e20);
-    animation: first-cast 3.1s both;
+    will-change: transform;
+    animation: first-cast 4.44s both;
   }
-  .orbit-guest svg + svg {
-    animation: second-cast 3.1s both;
+  .orbit-guest .jelly-pose + .jelly-pose {
+    animation: second-cast 4.44s both;
   }
   .orbit-link {
     position: absolute;
     left: 0;
     width: 79%;
-    height: min(4vh, 5vw);
+    height: min(10vh, 9vw);
+    clip-path: polygon(
+      0 0,
+      25% 12%,
+      42% 31%,
+      56% 36%,
+      68% 31%,
+      87% 5%,
+      100% 0,
+      100% 100%,
+      87% 95%,
+      68% 69%,
+      56% 64%,
+      42% 69%,
+      25% 88%,
+      0 100%
+    );
     translate: 0 -50%;
     border-radius: 100px;
     background: linear-gradient(
@@ -287,11 +305,12 @@
       #7632ee 85%,
       #b291ff
     );
-    animation: tug 3.08s both;
+    animation: tug 4.44s both;
   }
-  .playground[data-paused="false"] .jelly-piece svg {
+  .playground[data-paused="false"] .jelly-piece .jelly-pose {
+    transition: scale 0.5s cubic-bezier(0.23, 1.55, 0.42, 1);
     animation:
-      piece-in 0.43s cubic-bezier(0.28, 1.5, 0.43, 1) both,
+      piece-in 0.65s cubic-bezier(0.28, 1.5, 0.43, 1) both,
       bobble 3.3s 0.45s ease-in-out infinite;
   }
   @keyframes bobble {
@@ -303,15 +322,15 @@
       transform: translateY(-6%) rotate(5deg);
     }
   }
-  .playground[data-paused="false"] .jelly-piece:active svg {
-    animation: none;
-    transform: scale(1.05, 0.96);
+  .playground[data-paused="false"] .jelly-piece:active .jelly-pose {
+    animation-play-state: running, paused;
+    scale: 1.06 0.94;
   }
-  .playground[data-paused="false"] .reel svg {
-    animation: piece-in 0.5s cubic-bezier(0.28, 1.4, 0.43, 1) both;
+  .playground[data-paused="false"] .reel .jelly-pose {
+    animation: piece-in 0.78s cubic-bezier(0.22, 1.2, 0.42, 1) both;
   }
   .playground[data-paused="false"] .reel-word {
-    animation: word-open 0.45s both;
+    animation: word-open 0.98s both;
   }
 }
 @keyframes lift-curtain {
@@ -363,39 +382,42 @@
 }
 @keyframes star-landing {
   0% {
-    scale: 0.075;
+    scale: 0.025;
   }
-  15% {
-    scale: 0.84 0.92;
-    translate: 0 -6vh;
+  11% {
+    scale: 0.82 0.86;
+    translate: 0 -2vh;
+  }
+  18% {
+    scale: 0.75 0.68;
+    translate: 0 1vh;
   }
   23% {
-    scale: 0.61 0.5;
-    translate: 0 2vh;
-  }
-  34% {
-    scale: 0.51 0.62;
+    scale: 0.84 0.8;
     translate: 0 -1vh;
   }
-  54% {
+  36% {
+    scale: 0.53 0.6;
+    rotate: -5deg;
+  }
+  56% {
     scale: 0.56;
-    rotate: 9deg;
+    rotate: 6deg;
   }
-  78% {
-    scale: 0.58;
-    rotate: -6deg;
+  72% {
+    scale: 0.56 0.51;
+    translate: 0 -2vh;
   }
-  86% {
-    scale: 0.76 0.63;
+  81% {
+    scale: 0.65 0.92;
     translate: 0 0;
   }
-  91% {
-    scale: 0.85 1.04;
-    translate: 0 -4vh;
+  92% {
+    scale: 1.05 0.88;
+    translate: 0 2vh;
   }
-  96% {
-    scale: 1.04 0.92;
-    translate: 0 1vh;
+  97% {
+    scale: 0.98 1.04;
   }
   100% {
     scale: 1;
@@ -404,79 +426,89 @@
 }
 @keyframes cast {
   0%,
-  23% {
+  21% {
     scale: 0;
-    rotate: -12deg;
+    rotate: -14deg;
   }
-  44% {
+  39% {
+    scale: 1.03;
+    rotate: -9deg;
+  }
+  62% {
+    scale: 0.97;
+    rotate: 6deg;
+  }
+  76% {
     scale: 1;
-    rotate: -12deg;
-  }
-  81% {
-    scale: 1;
-    rotate: 17deg;
-  }
-  87% {
-    scale: 1.02;
-    rotate: 23deg;
+    rotate: 11deg;
+    translate: 0 -4vh;
+    animation-timing-function: cubic-bezier(0.47, 0, 0.8, 0.44);
   }
   100% {
-    scale: 0;
-    rotate: 32deg;
+    scale: 0.92 1.12;
+    rotate: 16deg;
+    translate: 0 154vh;
   }
 }
 @keyframes tug {
   0%,
-  31% {
+  27% {
     scale: 1;
   }
-  42%,
-  87% {
-    scale: 1 0;
+  35% {
+    scale: 1 0.48;
+    opacity: 1;
   }
-  94% {
-    scale: 1;
-  }
+  39%,
   100% {
-    scale: 0;
+    scale: 1 0;
+    opacity: 0;
   }
 }
 @keyframes guest {
   0%,
-  22% {
-    scale: 0.2;
+  20% {
+    scale: 0.09;
   }
-  42% {
-    scale: 1.05;
+  30% {
+    scale: 0.84 0.61;
   }
-  62% {
-    scale: 0.94;
+  39% {
+    scale: 1.05 0.92;
   }
-  86% {
+  46% {
+    scale: 0.97 1.04;
+  }
+  60%,
+  77% {
     scale: 1;
   }
   100% {
-    scale: 0.45;
+    scale: 0.95 1.05;
   }
 }
 @keyframes first-cast {
   0%,
-  52% {
-    transform: rotateY(0);
+  45% {
+    transform: rotate(0) scale(1);
+    opacity: 1;
   }
-  61%,
+  58%,
   100% {
-    transform: rotateY(90deg);
+    transform: rotate(21deg) scale(0.5, 1.09);
+    opacity: 0;
   }
 }
 @keyframes second-cast {
   0%,
-  61% {
-    transform: rotateY(-90deg);
+  49% {
+    transform: rotate(-18deg) scale(0.46, 1.07);
+    opacity: 0;
   }
-  70%,
+  62%,
   100% {
-    transform: rotateY(0);
+    transform: rotate(0) scale(1);
+    opacity: 1;
   }
 }
 @keyframes piece-in {
@@ -551,7 +583,7 @@
   .site-root .playground button.jelly-piece.jelly-piece {
     width: 28vw;
   }
-  .jelly-piece span {
+  .jelly-piece span:not(.jelly-pose) {
     font-size: 12px;
   }
 }
@@ -561,9 +593,6 @@
   }
 }
 
-image[data-miniature][href] + g {
-  display: none;
-}
 .playground .swap-area button,
 .playground .knobs button,
 .playground .switcher button {
@@ -576,5 +605,170 @@ image[data-miniature][href] + g {
 @media (hover: none) {
   .site-root .playground button:hover {
     transform: none;
+  }
+}
+.playground .reel {
+  --spread: 0;
+  container-type: inline-size;
+}
+.playground .reel button:nth-of-type(1) {
+  --distance: 43cqw;
+}
+.playground .reel button:nth-of-type(2) {
+  --distance: 27cqw;
+}
+.playground .reel button:nth-of-type(3) {
+  --distance: -27cqw;
+}
+.playground .reel button:nth-of-type(4) {
+  --distance: -43cqw;
+}
+.site-root .playground .reel button {
+  translate: calc(-50% + (1 - var(--spread)) * var(--distance)) -50%;
+  opacity: clamp(0, calc((var(--spread) - 0.12) * 3), 1);
+  scale: calc(0.18 + var(--spread) * 0.82);
+  transition: transform 0.48s ease-out;
+}
+.site-root .playground .reel button:nth-of-type(1),
+.site-root .playground .reel button:nth-of-type(4) {
+  scale: calc(0.1 + var(--spread) * 0.62);
+}
+.reel button span:not(.jelly-pose) {
+  opacity: clamp(0, calc((var(--spread) - 0.65) * 3), 1);
+}
+.reel button::before {
+  content: "";
+  position: absolute;
+  top: 40%;
+  height: 16%;
+  width: 120%;
+  z-index: -1;
+  background: linear-gradient(
+    var(--juice),
+    #fff9 22%,
+    var(--juice) 36%,
+    var(--juice) 66%,
+    #5125826b
+  );
+  border-radius: 50%;
+  opacity: clamp(0, calc((0.82 - var(--spread)) * 4), 1);
+}
+.reel button:nth-of-type(-n + 2)::before {
+  left: 50%;
+}
+.reel button:nth-of-type(n + 3)::before {
+  right: 50%;
+}
+.reel button:focus-visible {
+  opacity: 1;
+  scale: 1;
+}
+@media (max-width: 720px) {
+  .playground .reel button:nth-of-type(2) {
+    --distance: 38cqw;
+  }
+  .playground .reel button:nth-of-type(3) {
+    --distance: -38cqw;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .jelly-bridge g {
+    transition: opacity 0.13s;
+  }
+  .playground[data-intro-active="true"] .star-stage > .jelly-pose {
+    animation: star-landing 4.86s ease-in-out both;
+  }
+  .playground[data-intro-active="true"] .star-stage canvas[data-ready] {
+    transition: opacity 0.35s;
+  }
+  .playground[data-intro-active="true"] .star-stage canvas:not([data-ready]) {
+    opacity: 0;
+  }
+}
+
+.jelly-pose {
+  display: block;
+  aspect-ratio: 1;
+  background-image: url("/jelly-cast.webp");
+  background-size: 500% 400%;
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .playground[data-intro-active="true"]:not([data-playing])
+    :is(
+      .jelly-opening,
+      .jelly-opening *,
+      .star-stage,
+      .star-stage *,
+      .site-header,
+      .opening h1 span,
+      .opening p,
+      .console-row,
+      .knobs,
+      .poster span
+    ) {
+    animation-play-state: paused;
+  }
+  .playground[data-intro-active="true"] .star-stage > .jelly-pose::after {
+    content: "";
+    position: absolute;
+    inset: 41% 36%;
+    background: radial-gradient(ellipse, #8844f8 50%, transparent 71%);
+    animation: reveal-face 0.32s 0.45s both;
+  }
+  .playground[data-intro-active="true"]:not([data-playing])
+    .star-stage
+    > .jelly-pose::after {
+    animation-play-state: paused;
+  }
+  @keyframes reveal-face {
+    to {
+      scale: 1 0;
+      opacity: 0;
+    }
+  }
+  .playground[data-intro-active="true"] .star-stage canvas {
+    filter: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .orbit-arm:nth-child(2n) .orbit-guest .jelly-pose {
+    animation-delay: 0.11s;
+  }
+  .orbit-arm:nth-child(3n) .orbit-guest .jelly-pose {
+    animation-delay: 0.2s;
+  }
+  .orbit-guest > div {
+    animation: plunge 0.97s 3.28s cubic-bezier(0.56, 0.03, 0.84, 0.53) both;
+  }
+  .orbit-arm:nth-child(2n) .orbit-guest > div {
+    animation-delay: 3.5s;
+  }
+  .orbit-arm:nth-child(3n) .orbit-guest > div {
+    animation-delay: 3.36s;
+  }
+  @keyframes plunge {
+    0% {
+      translate: 0 0;
+    }
+    26% {
+      translate: 0 -5vh;
+    }
+    100% {
+      translate: 0 80vh;
+    }
+  }
+  .jelly-piece[data-returning] span:not(.jelly-pose) {
+    opacity: 0;
+  }
+  .jelly-piece span:not(.jelly-pose) {
+    transition: opacity 0.24s;
+  }
+  .playground .reel button .jelly-pose {
+    transition: scale 0.45s;
+  }
+  .playground .reel button:hover .jelly-pose {
+    scale: 1.09;
   }
 }
