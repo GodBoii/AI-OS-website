@@ -420,12 +420,17 @@ export function Opening({ finish }: { finish: () => void }) {
       stable = 0;
     const start = performance.now();
     let last = start;
+    let firstPaint = 0;
     function begin(now: number) {
       stable = now - last < 38 ? stable + 1 : 0;
       last = now;
+      // A cold compositor can spend the entire fallback window before
+      // showing a pixel. Keep the original one-second hard limit.
+      firstPaint ||= performance.getEntriesByType("paint")[0]?.startTime ?? 0;
       if (
         (stable < 4 ||
-          (!root?.querySelector("canvas[data-ready]") && now - start < 360)) &&
+          (!root?.querySelector("canvas[data-ready]") &&
+            now - Math.max(start, firstPaint) < 360)) &&
         now - start < 1000
       ) {
         frame = requestAnimationFrame(begin);
