@@ -80,6 +80,7 @@ function MyApp({ Component, pageProps, router }: AppProps) {
       const surface = root.current;
       if (
         !surface ||
+        router.pathname === "/" ||
         reducedMotion.matches ||
         forcedColors.matches ||
         !navigator.gpu
@@ -102,7 +103,7 @@ function MyApp({ Component, pageProps, router }: AppProps) {
       reducedMotion.removeEventListener("change", syncGlass);
       forcedColors.removeEventListener("change", syncGlass);
     };
-  }, []);
+  }, [router.pathname]);
 
   return (
     <div
