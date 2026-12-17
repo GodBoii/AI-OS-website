@@ -1,3 +1,4 @@
+import HeaderLens from "./HeaderLens";
 import Link from "next/link";
 import { useRouter } from "next/router";
 import { useEffect, useRef, useState } from "react";
@@ -90,6 +91,7 @@ export default function Header({ motionControl, streamlined = false }: HeaderPro
 
   return (
     <header className={`site-header${streamlined ? " " + styles.clear : ""}`} ref={headerRef}>
+      <HeaderLens/>
       <a className="skip-link" href="#main-content">
         Skip to content
       </a>
