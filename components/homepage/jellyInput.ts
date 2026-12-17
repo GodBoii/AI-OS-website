@@ -2,6 +2,7 @@ import type { Role } from "./roles";
 
 type Controls = { role: Role; paused: boolean; split: boolean; pulse: number };
 export type JellyFrame = Controls & {
+  carousel: boolean;
   grab: boolean;
   atX: number;
   atY: number;
@@ -27,6 +28,7 @@ export function mountJelly(canvas: HTMLCanvasElement, control: Controls) {
   const intro = root?.querySelector(".jelly-opening");
   const input: JellyFrame = {
     ...control,
+    carousel: false,
     grab: false,
     atX: 0,
     atY: 0,
@@ -132,6 +134,11 @@ export function mountJelly(canvas: HTMLCanvasElement, control: Controls) {
     last = now;
     dirty = false;
     Object.assign(input, control);
+    input.carousel = canvas.dataset.section === "roles";
+    if (input.carousel || (scrollY > 6 && canvas.dataset.section === "hero")) {
+      input.grab = false;
+      input.pullX = input.pullY = 0;
+    }
     const age = intro?.isConnected
       ? intro.getAnimations()[0]?.currentTime
       : undefined;
