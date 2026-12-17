@@ -249,7 +249,8 @@ export function createScene(canvas: HTMLCanvasElement | OffscreenCanvas) {
       jelly.uniforms.incoming.value.copy(toColor);
     }
     if (progress < 1) {
-      progress = paused ? 1 : Math.min(1, progress + dt * 0.89);
+      progress =
+        paused || control.carousel ? 1 : Math.min(1, progress + dt * 1.58);
       if (displayed !== role && (progress >= 0.5 || paused)) {
         displayed = role;
         show(role);
@@ -263,7 +264,7 @@ export function createScene(canvas: HTMLCanvasElement | OffscreenCanvas) {
     }
     if (pulse !== control.pulse) {
       pulse = control.pulse;
-      velocity.y += 1.45;
+      velocity.y += 1.1;
       burst = 1;
     }
     velocity
@@ -286,19 +287,22 @@ export function createScene(canvas: HTMLCanvasElement | OffscreenCanvas) {
     );
 
     const bounce = Math.sin(time * 1.62) * motion;
+    const hop = motion * Math.sin((1 - burst) * Math.PI * 2) * burst;
     const stretch =
       motion *
       (spring.length() * 0.23 + Math.sin(progress * Math.PI * 2) * 0.12);
     group.scale
       .set(
-        1 + stretch * (Math.abs(spring.x) > 0.3 ? 1 : -0.44),
-        1 + stretch * (Math.abs(spring.y) > 0.3 ? 1 : -0.44),
+        1 + 0.15 * hop + stretch * (Math.abs(spring.x) > 0.3 ? 1 : -0.44),
+        1 - 0.17 * hop + stretch * (Math.abs(spring.y) > 0.3 ? 1 : -0.44),
         1,
       )
       .multiplyScalar(1 - 0.44 * split);
     group.position.set(
       spring.x * 0.13 * motion,
-      bounce * 0.046 + spring.y * 0.13 * motion,
+      bounce * 0.046 +
+        motion * 0.27 * Math.sin((1 - burst) * Math.PI) * burst +
+        spring.y * 0.13 * motion,
       0,
     );
     group.rotation.set(
@@ -321,7 +325,7 @@ export function createScene(canvas: HTMLCanvasElement | OffscreenCanvas) {
     for (const eye of eyes)
       eye.scale.y = (!paused && time % 4.2 > 4.105 ? 0.08 : 1) * control.eyes;
     ring.rotation.z = 0.32 + 0.1 * bounce;
-    burst = Math.max(0, burst - dt * 1.2);
+    burst = Math.max(0, burst - dt * 1.55);
     pearls.forEach((pearl, i) => {
       const a = i * 2.4 + time * 0.09 + 0.49;
       const r = 1.16 + 0.09 * Math.sin(i * 13 + time * 1.45) + burst * 0.09;
