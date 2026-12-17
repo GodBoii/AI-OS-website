@@ -10,7 +10,7 @@ export default function AuthConstellation() {
     if (!art) return;
     let disposed = false;
     let stop: (() => void) | undefined;
-    void import("./homepage/jelly")
+    void import("./homepage/jellyInput")
       .then(({ mountJelly }) => {
         if (!disposed)
           stop = mountJelly(art, {
