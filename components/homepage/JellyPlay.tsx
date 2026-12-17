@@ -1,5 +1,6 @@
+import { ripple } from "./water";
 import { useEffect, useRef, useState, type PointerEvent } from "react";
-import { adjacent, star, forms, type Role } from "./roles";
+import { adjacent, star, type Role } from "./roles";
 import JellyFallback from "./JellyFallback";
 
 export const MINI_LIMIT = 6;
@@ -8,6 +9,7 @@ type Drag = {
   id: number | null;
   x: number;
   y: number;
+  moved: boolean;
   offsetX: number;
   offsetY: number;
 };
@@ -23,13 +25,53 @@ function center() {
     : { x: innerWidth / 2, y: innerHeight / 2, size: 400 };
 }
 
+// Start on the facing shoulder. The broad root thins as the two lobes part.
+function stretch(
+  neck: SVGGElement,
+  from: ReturnType<typeof center>,
+  x: number,
+  y: number,
+  reach: number,
+) {
+  const dx = x - from.x,
+    dy = y - from.y;
+  const length = Math.hypot(dx, dy);
+  const tension = length / (from.size * reach);
+  const start = Math.min(length * 0.55, from.size * 0.19);
+  const thickness = from.size * 0.00195 * Math.max(0, 1 - tension ** 2);
+  neck.style.opacity = String(
+    Math.min(1, thickness * 9, Math.max(0, length / from.size - 0.12) * 10),
+  );
+  neck.setAttribute(
+    "transform",
+    `translate(${from.x} ${from.y}) rotate(${(Math.atan2(dy, dx) * 180) / Math.PI}) translate(${start} 0) scale(${Math.max(0, length - start) / 100} ${thickness})`,
+  );
+}
+
 export function usePieces() {
   const [pieces, setPieces] = useState<Piece[]>([]);
   const [active, focus] = useState<number | null>(null);
   const selected = pieces.find((piece) => piece.id === active);
-  function change(role: Role) {
+  function change(role: Role, id = active) {
+    const node = document.querySelector<HTMLElement>(`[data-piece="${id}"]`);
+    const root = node?.closest<HTMLElement>(".playground");
+    if (node && root?.dataset.paused === "false") {
+      const rect = node.getBoundingClientRect();
+      ripple(root, rect.left + rect.width / 2, rect.top + rect.height / 2);
+      node.dataset.swapped = "true";
+      node.animate(
+        [
+          { transform: "none" },
+          { transform: "translateY(6%) scale(1.14,.78)", offset: 0.15 },
+          { transform: "translateY(-15%) scale(.91,1.13)", offset: 0.44 },
+          { transform: "translateY(2%) scale(1.05,.96)", offset: 0.76 },
+          { transform: "none" },
+        ],
+        { duration: 590, easing: "ease-out" },
+      );
+    }
     setPieces((list) =>
-      list.map((piece) => (piece.id === active ? { ...piece, role } : piece)),
+      list.map((piece) => (piece.id === id ? { ...piece, role } : piece)),
     );
   }
   function merge(id?: number) {
@@ -40,17 +82,20 @@ export function usePieces() {
       stage?.closest("[data-paused=true]") ||
       matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (!still)
-      stage?.animate(
-        [
-          { scale: 1 },
-          { scale: "1.13 .9", offset: 0.66 },
-          { scale: ".95 1.07", offset: 0.82 },
-          { scale: 1 },
-        ],
-        { duration: 950, easing: "ease-in-out" },
-      );
+      stage
+        ?.querySelector("canvas[data-ready],.jelly-pose")
+        ?.animate(
+          [
+            { scale: 1 },
+            { scale: "1.13 .9", offset: 0.66 },
+            { scale: ".95 1.07", offset: 0.82 },
+            { scale: 1 },
+          ],
+          { duration: 780, easing: "ease-in-out" },
+        );
     nodes.forEach((node, i) => {
       if (id !== undefined && node.dataset.piece !== String(id)) return;
+      if (node.dataset.returning) return;
       const box = node.getBoundingClientRect();
       if (!still) {
         node.style.pointerEvents = "none";
@@ -63,7 +108,7 @@ export function usePieces() {
             { translate: "-50% -50%", transform: "none" },
             {
               translate: `calc(-50% + ${dx * 0.62}px) calc(-50% + ${dy * 0.62 - 18}px)`,
-              transform: `rotate(${angle}) scale(1.24,.67) rotate(-${angle})`,
+              transform: `rotate(${angle}) scale(1.24,.67) rotate(${-Math.atan2(dy, dx)}rad)`,
               offset: 0.57,
             },
             {
@@ -72,14 +117,35 @@ export function usePieces() {
             },
           ],
           {
-            duration: 690,
-            delay: id === undefined ? i * 55 : 0,
+            duration: 530,
+            delay: id === undefined ? i * 38 : 0,
             easing: "cubic-bezier(.38,.05,.57,1)",
             fill: "forwards",
           },
         );
         const key = Number(node.dataset.piece);
-        anim.onfinish = () =>
+        const source = document.querySelector<SVGGElement>(".jelly-bridge g");
+        const bridge = source?.cloneNode(true);
+        if (bridge instanceof SVGGElement && source) {
+          source.after(bridge);
+          const follow = () => {
+            if (!node.isConnected || anim.playState !== "running") {
+              bridge.remove();
+              return;
+            }
+            const rect = node.getBoundingClientRect();
+            stretch(
+              bridge,
+              target,
+              rect.left + rect.width / 2,
+              rect.top + rect.height / 2,
+              0.68,
+            );
+            requestAnimationFrame(follow);
+          };
+          requestAnimationFrame(follow);
+        }
+        anim.onfinish = anim.oncancel = () =>
           setPieces((list) => list.filter((p) => p.id !== key));
       } else
         setPieces((list) =>
@@ -106,9 +172,23 @@ export function JellyPlay({
   const serial = useRef(0);
   const drag = useRef<Drag | null>(null);
   const neck = useRef<SVGGElement>(null);
-  const current = useRef({ role, onPop, merge, count: pieces.length });
+  const current = useRef({
+    role,
+    onPop,
+    merge,
+    change: team.change,
+    pieces,
+    count: pieces.length,
+  });
   useEffect(() => {
-    current.current = { role, onPop, merge, count: pieces.length };
+    current.current = {
+      role,
+      onPop,
+      merge,
+      change: team.change,
+      pieces,
+      count: pieces.length,
+    };
   });
   useEffect(() => {
     const canvas =
@@ -116,13 +196,22 @@ export function JellyPlay({
     if (!canvas) return;
     const events = new AbortController();
     const options = { signal: events.signal };
+    function recall() {
+      if (scrollY <= 6) return;
+      drag.current = null;
+      if (neck.current) neck.current.style.opacity = "0";
+      if (document.querySelector(".jelly-piece:not([data-returning])"))
+        current.current.merge();
+    }
+    window.addEventListener("scroll", recall, { ...options, passive: true });
     canvas.addEventListener(
       "pointerdown",
       (e) => {
         if (
           !e.isPrimary ||
           e.button !== 0 ||
-          canvas.dataset.section === "roles"
+          canvas.dataset.section !== "hero" ||
+          scrollY > 6
         )
           return;
         if (current.current.count >= MINI_LIMIT) return;
@@ -131,6 +220,7 @@ export function JellyPlay({
           x: e.clientX,
           y: e.clientY,
           id: null,
+          moved: false,
           offsetX: 0,
           offsetY: 0,
         };
@@ -142,18 +232,14 @@ export function JellyPlay({
       if (!d || !e.isPrimary) return;
       const from = center();
       const distance = Math.hypot(e.clientX - d.x, e.clientY - d.y);
+      if (distance > 8) d.moved = true;
       if (d.id === null) {
         if (distance < Math.min(68, from.size * 0.15)) return;
         const id = ++serial.current;
         d.id = id;
         const copy = {
           id,
-          role:
-            forms.find(
-              (item) =>
-                item.name ===
-                canvas.closest(".playground")?.getAttribute("data-role"),
-            ) ?? current.current.role,
+          role: current.current.role,
           x: e.clientX / innerWidth,
           y: e.clientY / innerHeight,
         };
@@ -180,17 +266,8 @@ export function JellyPlay({
         piece.style.left = x + "px";
         piece.style.top = y + "px";
       }
-      const length = Math.hypot(from.x - x, from.y - y);
-      const reach =
-        from.size * (d.offsetX !== 0 || d.offsetY !== 0 ? 0.59 : 0.88);
-      const strength = Math.max(0, 1 - (length / reach) ** 3);
-      if (neck.current) {
-        neck.current.style.opacity = String(Math.min(1, strength * 5));
-        neck.current.setAttribute(
-          "transform",
-          `translate(${from.x} ${from.y}) rotate(${(Math.atan2(y - from.y, x - from.x) * 180) / Math.PI}) scale(${length / 100} ${(strength * from.size) / 520})`,
-        );
-      }
+      if (neck.current)
+        stretch(neck.current, from, x, y, d.offsetX || d.offsetY ? 0.6 : 0.94);
     };
     function release(e: globalThis.PointerEvent) {
       const d = drag.current;
@@ -201,6 +278,14 @@ export function JellyPlay({
         const piece = document.querySelector<HTMLElement>(
           `[data-piece="${d.id}"]`,
         );
+        if (!d.moved && e.type === "pointerup") {
+          const item = current.current.pieces.find((p) => p.id === d.id);
+          if (item) {
+            current.current.change(adjacent(item.role), item.id);
+            current.current.onPop();
+          }
+          return;
+        }
         if (piece) {
           const x = piece.offsetLeft / innerWidth,
             y = piece.offsetTop / innerHeight;
@@ -231,11 +316,12 @@ export function JellyPlay({
     return () => events.abort();
   }, [focus, setPieces]);
   function pick(e: PointerEvent<HTMLButtonElement>, piece: Piece) {
-    if (!e.isPrimary) return;
+    if (!e.isPrimary || e.button !== 0 || scrollY > 6) return;
     e.currentTarget.setPointerCapture(e.pointerId);
     focus(piece.id);
     drag.current = {
       id: piece.id,
+      moved: false,
       x: e.clientX,
       y: e.clientY,
       offsetX: e.clientX - piece.x * innerWidth,
@@ -247,22 +333,50 @@ export function JellyPlay({
       {!paused && (
         <svg className="jelly-bridge" aria-hidden="true">
           <defs>
+            <linearGradient id="neck-fade">
+              <stop stopColor="white" stopOpacity="0" />
+              <stop offset=".29" stopColor="white" />
+              <stop offset=".84" stopColor="white" />
+              <stop offset="1" stopColor="white" stopOpacity="0" />
+            </linearGradient>
+            <mask
+              id="neck-join"
+              maskUnits="userSpaceOnUse"
+              x="-6"
+              y="-90"
+              width="110"
+              height="180"
+            >
+              <rect
+                x="-6"
+                y="-90"
+                width="110"
+                height="180"
+                fill="url(#neck-fade)"
+              />
+            </mask>
             <linearGradient id="tether" x2="0" y2="1">
               <stop stopColor="var(--juice)" />
               <stop offset=".22" stopColor="var(--juice)" />
               <stop offset=".34" stopColor="#fff9" />
               <stop offset=".39" stopColor="var(--juice)" />
               <stop offset=".56" stopColor="var(--juice)" />
-              <stop offset=".7" stopColor="var(--berry)" />
+              <stop
+                offset=".7"
+                stopColor="color-mix(in srgb, var(--juice) 83%, var(--berry))"
+              />
               <stop offset="1" stopColor="var(--juice)" />
             </linearGradient>
           </defs>
-          <g ref={neck} opacity="0">
+          <g mask="url(#neck-join)" ref={neck} opacity="0">
             <path
               fill="url(#tether)"
-              d="M4 -55 C32 -56 31 -12 55 -12 C80 -12 70 -42 96 -40 L96 40 C70 42 80 12 55 12 C31 12 32 56 4 55Z"
+              d="M0 -80 C30 -76 20 -24 55 -22 S80 -48 100 -46 L100 46 C80 48 90 22 55 22 S30 76 0 80Z"
             />
-            <path fill="#fff9" d="M30 -23 Q55 -2 79 -19 Q58 0 30 -23Z" />
+            <path
+              fill="#fff9"
+              d="M4 -67 C29 -60 22 -11 83 -29 C30 -4 24 -49 4 -67Z"
+            />
           </g>
         </svg>
       )}
@@ -271,13 +385,17 @@ export function JellyPlay({
           type="button"
           key={piece.id}
           data-piece={piece.id}
-          aria-label={"Select mini " + piece.role.name}
+          aria-label={"Change mini role, currently " + piece.role.name}
           aria-pressed={piece.id === active}
           className="jelly-piece"
           style={{ left: piece.x * 100 + "%", top: piece.y * 100 + "%" }}
           onPointerDown={(e) => pick(e, piece)}
           onClick={(e) => {
-            if (!e.detail) focus(piece.id);
+            if (!e.detail) {
+              focus(piece.id);
+              team.change(adjacent(piece.role), piece.id);
+              onPop();
+            }
           }}
           onKeyDown={(e) => {
             if (e.key === "Delete") merge(piece.id);
