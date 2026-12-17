@@ -3,14 +3,17 @@ import { MarchingCubes } from "three/examples/jsm/objects/MarchingCubes.js";
 import { molds } from "./molds";
 import type { Role } from "./roles";
 
-const resolution = 88;
+const resolution = 76;
 const span = 218;
 const unit = span / resolution;
 const plane = resolution * resolution;
 
 // Two chamfer sweeps convert the antialiased outline into an interior distance.
 // The distance controls thickness, so even a narrow handle gets a round edge.
-function distanceField(ctx: CanvasRenderingContext2D, path: string) {
+function distanceField(
+  ctx: CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D,
+  path: string,
+) {
   ctx.clearRect(0, 0, resolution, resolution);
   ctx.save();
   ctx.translate(resolution / 2, resolution / 2);
@@ -52,9 +55,11 @@ function distanceField(ctx: CanvasRenderingContext2D, path: string) {
 
 export function createMolder(material: Material) {
   const grid = new MarchingCubes(resolution, material, false, false, 65000);
-  const ctx = document
-    .createElement("canvas")
-    .getContext("2d", { willReadFrequently: true });
+  const surface =
+    typeof OffscreenCanvas === "function"
+      ? new OffscreenCanvas(resolution, resolution)
+      : document.createElement("canvas");
+  const ctx = surface.getContext("2d", { willReadFrequently: true });
   if (!ctx) throw new Error("Cannot rasterize jelly shapes");
   ctx.canvas.width = ctx.canvas.height = resolution;
   grid.isolation = 0;
