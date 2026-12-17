@@ -27,7 +27,11 @@ export function syrup(hex: string, soft = false) {
     float pin=exp(-distance2*3.8);
     float wobble=sin(5.*q.x+clock*3.)*sin(4.*q.y-clock*2.4);
     float ripple=sin(sqrt(distance2+.001)*11.-clock*12.)*length(pull)*.055;
-    q.xy+=pull*(.12+pin*.72);
+    // Stretch the facing surface toward the drag while leaving the far rim anchored.
+    vec2 axis=pull/max(.001,length(pull));
+    float shoulder=exp(-4.5*pow(abs(dot(q.xy,vec2(-axis.y,axis.x))),2.))
+      *smoothstep(-.08,.52,dot(q.xy,axis));
+    q.xy+=pull*(.06+pin*.39+shoulder*.65);
     q.xy*=1.+.018*wobble+ripple;
     q.z+=.014*wobble-.17*pin*press+ripple;
     return q;
