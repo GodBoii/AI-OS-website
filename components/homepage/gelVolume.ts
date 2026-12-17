@@ -55,6 +55,55 @@ function distanceField(
 
 export function createMolder(material: Material) {
   const grid = new MarchingCubes(resolution, material, false, false, 65000);
+  const scratch = new Float32Array(grid.field.length);
+  const slots = new Int32Array(65536);
+  const bits = new Uint32Array(grid.positionArray.buffer);
+
+  // MarchingCubes emits triangle soup. Compact its temporary buffers in place,
+  // sharing only exact matches. A hash collision just costs an extra vertex.
+  function indexedSurface() {
+    const positions = grid.positionArray;
+    const normals = grid.normalArray;
+    const indices = new Array<number>(grid.count);
+    slots.fill(-1);
+    let end = 0;
+    for (let i = 0; i < grid.count * 3; i += 3) {
+      const hash =
+        Math.imul(bits[i], 73856093) ^
+        Math.imul(bits[i + 1], 19349663) ^
+        Math.imul(bits[i + 2], 83492791);
+      const slot = (hash ^ (hash >>> 16)) & 65535;
+      let j = slots[slot];
+      if (
+        j < 0 ||
+        positions[j] !== positions[i] ||
+        positions[j + 1] !== positions[i + 1] ||
+        positions[j + 2] !== positions[i + 2] ||
+        normals[j] !== normals[i] ||
+        normals[j + 1] !== normals[i + 1] ||
+        normals[j + 2] !== normals[i + 2]
+      ) {
+        slots[slot] = j = end;
+        for (let k = 0; k < 3; k++) {
+          positions[end] = positions[i + k];
+          normals[end++] = normals[i + k];
+        }
+      }
+      indices[i / 3] = j / 3;
+    }
+    const geometry = new BufferGeometry();
+    geometry.setIndex(indices);
+    geometry.setAttribute(
+      "position",
+      new BufferAttribute(positions.slice(0, end), 3),
+    );
+    geometry.setAttribute(
+      "normal",
+      new BufferAttribute(normals.slice(0, end), 3),
+    );
+    geometry.scale(span / 200, span / 200, span / 200);
+    return geometry;
+  }
   const surface =
     typeof OffscreenCanvas === "function"
       ? new OffscreenCanvas(resolution, resolution)
@@ -68,8 +117,11 @@ export function createMolder(material: Material) {
     const cached = cache.get(role);
     if (cached) return cached;
     const { parts, eyes } = molds[role.name];
-    grid.reset();
+    // No vertex colors are used, so the palette never needs resetting.
+    grid.normal_cache.fill(0);
     grid.field.fill(-40);
+    let firstPlane = resolution;
+    let lastPlane = 0;
     parts.forEach((path, index) => {
       const field = distanceField(ctx, path);
       let radius = 1;
@@ -81,23 +133,22 @@ export function createMolder(material: Material) {
         (role.name === "Operator" && index > 0);
       const thickness = relief ? 6 : Math.min(33, 5 + radius * 0.61);
       const offset = relief ? 30 : index * 0.9;
+      const start = Math.max(
+        1,
+        Math.floor((offset - thickness - 9) / unit) + resolution / 2,
+      );
+      const bound = Math.min(
+        resolution - 2,
+        Math.ceil((offset + thickness + 9) / unit) + resolution / 2,
+      );
+      firstPlane = Math.min(firstPlane, start);
+      lastPlane = Math.max(lastPlane, bound);
       for (let i = 0; i < plane; i++) {
         const distance = field[i] * unit;
         if (distance < -10) continue;
         const edge = Math.min(1, (distance + 1.25) / (radius + 1.25));
         const section = edge * (2 - edge);
-        const bound = Math.min(
-          resolution - 2,
-          Math.ceil((offset + thickness + 9) / unit) + resolution / 2,
-        );
-        for (
-          let z = Math.max(
-            1,
-            Math.floor((offset - thickness - 9) / unit) + resolution / 2,
-          );
-          z <= bound;
-          z++
-        ) {
+        for (let z = start; z <= bound; z++) {
           const depth = ((z - resolution / 2) * unit - offset) / thickness;
           const value = (section - depth * depth) * thickness * 0.5;
           const j = i + z * plane;
@@ -109,8 +160,9 @@ export function createMolder(material: Material) {
     });
     // Smooth the field before triangulation, preserving the domes on keys and lenses.
     for (let pass = 0; pass < 2; pass++) {
-      const src = grid.field.slice();
-      for (let i = plane; i < src.length - plane; i++) {
+      const src = scratch;
+      src.set(grid.field);
+      for (let i = firstPlane * plane; i < (lastPlane + 1) * plane; i++) {
         if (src[i] < -8) continue;
         grid.field[i] =
           (src[i] * 4 +
@@ -124,17 +176,7 @@ export function createMolder(material: Material) {
       }
     }
     grid.update();
-    const geometry = new BufferGeometry();
-    const count = grid.count * 3;
-    geometry.setAttribute(
-      "position",
-      new BufferAttribute(grid.positionArray.slice(0, count), 3),
-    );
-    geometry.setAttribute(
-      "normal",
-      new BufferAttribute(grid.normalArray.slice(0, count), 3),
-    );
-    geometry.scale(span / 200, span / 200, span / 200);
+    const geometry = indexedSurface();
     const x = Math.round((eyes[0] - 100) / unit + resolution / 2);
     const y = Math.round((100 - eyes[1]) / unit + resolution / 2);
     let z = resolution - 2;
