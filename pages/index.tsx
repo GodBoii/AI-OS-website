@@ -93,7 +93,7 @@ const questions = [
   ],
   [
     "How do I change the star?",
-    "Tap to cycle through roles, or type a role like designer, analyst, or teacher. Pull a mini out, select it to give it a different role, then drag it back to merge. The preview runs here in your browser.",
+    "Tap to cycle through roles, or type a role like designer, analyst, or teacher. Pull a mini out, tap it to change its role, then drag it back to merge. The preview runs here in your browser.",
   ],
 ];
 
@@ -193,7 +193,74 @@ export default function Home() {
       clearTimeout(timer);
     };
   }, [intro, paused, query, team.pieces.length, pulse]);
-  const swipe = useRef({ start: 0, moved: false });
+  const swipe = useRef<{ x: number; y: number; id: number } | null>(null);
+  const moved = useRef(false);
+  const previous = useRef(selected);
+  useEffect(() => {
+    const old = previous.current;
+    previous.current = selected;
+    const stage = document.querySelector<HTMLElement>(
+      '.star-stage:has(canvas[data-section="roles"])',
+    );
+    const reel = document.querySelector<HTMLElement>(".reel");
+    if (!stage || !reel || paused || selected === old) return;
+    const step = [-2, -1, 1, 2].find((i) => adjacent(old, i) === selected);
+    if (!step) return;
+    const mobile = innerWidth <= 720;
+    const slots = mobile
+      ? [-0.64, -0.38, 0, 0.38, 0.64]
+      : [-0.43, -0.27, 0, 0.27, 0.43];
+    const width = reel.clientWidth;
+    const travel = (node: HTMLElement, index: number) => {
+      const source = index + step;
+      const start = slots[source + 2] ?? Math.sign(source) * 0.62;
+      const ratio =
+        index === 0
+          ? 600 / Math.max(1, stage.getBoundingClientRect().width)
+          : Math.abs(index) === 2
+            ? 1 / 0.72
+            : 1;
+      const dx = (start - slots[index + 2]) * width * ratio;
+      const dy = mobile
+        ? (Number(index === 0) - Number(source === 0)) *
+          ratio *
+          reel.clientHeight *
+          0.15
+        : 0;
+      const scale =
+        index === 0
+          ? 0.54
+          : source === 0
+            ? 1.65
+            : Math.abs(source) > 2
+              ? 0.48
+              : 1;
+      node.animate(
+        [
+          {
+            translate: dx + "px " + dy + "px",
+            scale,
+            rotate: -step * 10 + "deg",
+          },
+          {
+            translate: -dx * 0.045 + "px -3px",
+            scale: 1.04,
+            rotate: step * 3 + "deg",
+            offset: 0.74,
+          },
+          { translate: "0px 0px", scale: 1, rotate: "0deg" },
+        ],
+        { duration: 610, easing: "cubic-bezier(.23,.63,.26,1)" },
+      );
+    };
+    const art =
+      stage.querySelector<HTMLElement>("canvas[data-ready]") ??
+      stage.querySelector<HTMLElement>(".jelly-pose");
+    if (art) travel(art, 0);
+    reel
+      .querySelectorAll<HTMLElement>("button .jelly-pose")
+      .forEach((pose, i) => travel(pose, i < 2 ? i - 2 : i - 1));
+  }, [selected, paused]);
   useEffect(() => {
     const media = matchMedia("(prefers-reduced-motion: reduce)");
     const update = () => setPaused(media.matches);
@@ -239,7 +306,7 @@ export default function Home() {
   return (
     <div className="playground" data-paused={paused} data-intro-active={intro}>
       {intro && <Opening finish={finish} />}
-      <div className="color-wave" aria-hidden="true" />
+
       <JellyPlay
         team={team}
         role={selected}
@@ -393,12 +460,28 @@ export default function Home() {
           <div
             className="reel"
             onPointerDown={(e) => {
-              swipe.current = { start: e.clientX, moved: false };
+              if (!e.isPrimary || e.button !== 0) return;
+              moved.current = false;
+              swipe.current = { x: e.clientX, y: e.clientY, id: e.pointerId };
+              const target =
+                e.target instanceof Element ? e.target.closest("button") : null;
+              (target ?? e.currentTarget).setPointerCapture(e.pointerId);
+            }}
+            onPointerCancel={() => {
+              swipe.current = null;
             }}
             onPointerUp={(e) => {
-              const dx = e.clientX - swipe.current.start;
-              swipe.current.moved = Math.abs(dx) > 45;
-              if (Math.abs(dx) > 45) swap(dx < 0 ? 1 : -1);
+              const down = swipe.current;
+              if (!down || down.id !== e.pointerId) return;
+              swipe.current = null;
+              const dx = e.clientX - down.x;
+              moved.current =
+                Math.abs(dx) > 12 || Math.abs(e.clientY - down.y) > 12;
+              if (
+                Math.abs(dx) > 36 &&
+                Math.abs(dx) > Math.abs(e.clientY - down.y)
+              )
+                swap(dx < 0 ? 1 : -1);
             }}
           >
             <span className="reel-word" key={selected.name} aria-hidden="true">
@@ -406,13 +489,12 @@ export default function Home() {
             </span>
             {[-2, -1, 1, 2]
               .map((offset) => adjacent(selected, offset))
-              .map((role) => (
+              .map((role, slot) => (
                 <button
-                  key={role.name}
+                  key={slot}
                   aria-label={"Show " + role.name}
                   onClick={(event) => {
-                    if (!swipe.current.moved || event.detail === 0)
-                      choose(role);
+                    if (!moved.current || event.detail === 0) choose(role);
                   }}
                 >
                   <JellyFallback role={role} />
