@@ -26,6 +26,7 @@ export function mountJelly(canvas: HTMLCanvasElement, control: Controls) {
   const options = { signal: events.signal };
   const root = canvas.closest(".playground");
   const intro = root?.querySelector(".jelly-opening");
+  let curtain: Animation | undefined;
   const input: JellyFrame = {
     ...control,
     carousel: false,
@@ -138,9 +139,10 @@ export function mountJelly(canvas: HTMLCanvasElement, control: Controls) {
       input.grab = false;
       input.pullX = input.pullY = 0;
     }
-    const age = intro?.isConnected
-      ? intro.getAnimations()[0]?.currentTime
-      : undefined;
+    // Querying the animation list can flush pending style changes. Only the
+    // first 760 ms of the curtain timeline drive the eye reveal.
+    if (intro?.isConnected) curtain ??= intro.getAnimations()[0];
+    const age = intro?.isConnected ? curtain?.currentTime : undefined;
     input.eyes =
       typeof age === "number" ? Math.max(0, Math.min(1, (age - 450) / 310)) : 1;
     if (worker) {
