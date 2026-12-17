@@ -1,3 +1,4 @@
+import { ripple } from "./water";
 import { useEffect, useRef, useState } from "react";
 import JellyFallback from "./JellyFallback";
 import { forms, star, type Role } from "./roles";
@@ -43,6 +44,7 @@ export default function StarStage({
     const review = root.querySelector<HTMLElement>("#review");
     const links = root.querySelectorAll<HTMLAnchorElement>(".desktop-nav a");
     const reel = root.querySelector<HTMLElement>(".reel");
+    let reelY = 0;
     let frame = 0,
       glide = 0,
       last = 0;
@@ -52,6 +54,12 @@ export default function StarStage({
     function follow(now: number) {
       glide = 0;
       if (!node) return;
+      // Keep a stable landing point while the last loose piece is absorbed.
+      if (current && scrollY > 6 && root?.querySelector(".jelly-piece")) {
+        glide = requestAnimationFrame(follow);
+        last = now;
+        return;
+      }
       const k =
         paused || !last ? 1 : 1 - Math.exp(-Math.min(65, now - last) / 155);
       last = now;
@@ -66,6 +74,8 @@ export default function StarStage({
       node.style.transform = `translate3d(${x}px,${y}px,0) translate(-50%,-50%) scale(${size / 600})`;
       node.style.visibility =
         y + size / 2 < 0 || y - size / 2 > innerHeight ? "hidden" : "visible";
+      reel?.style.setProperty("--origin-y", y - reelY + "px");
+      if (reel) reel.inert = spread < 0.55;
       reel?.style.setProperty("--spread", spread.toFixed(4));
       if (moving && !paused) glide = requestAnimationFrame(follow);
     }
@@ -105,10 +115,9 @@ export default function StarStage({
       const size =
         (a.size + (b.size - a.size) * smooth) *
         (1 - between * (innerWidth <= 720 ? 0.56 : 0.23));
-      const reelView = (innerHeight - points[1].y) / innerHeight;
-      const spread = paused
-        ? 1
-        : Math.min(1, Math.max(0, (reelView - 0.15) / 0.31));
+      reelY = points[1].y;
+      const reelView = (innerHeight - reelY) / innerHeight;
+      const spread = reelView > 0.32 || spot.anchor.closest("#roles") ? 1 : 0;
       target = { x, y, size, spread };
       if (!current) node.style.setProperty("--intro-size", String(size / 600));
       if (!glide) glide = requestAnimationFrame(follow);
@@ -139,38 +148,13 @@ export default function StarStage({
       if (root.dataset.role !== role.name) {
         root.dataset.role = role.name;
         setFallback(role);
-        const wave = root.querySelector<HTMLElement>(".color-wave");
-        if (wave && !paused && root.style.getPropertyValue("--sky")) {
-          const r = Math.max(innerWidth, innerHeight) * 1.65;
-          wave.style.width = wave.style.height = r + "px";
-          wave.style.left = x + "px";
-          wave.style.top = y + "px";
-          wave.style.background = `radial-gradient(ellipse at 50% 50%,${role.sky} 0 55%,color-mix(in srgb,${role.sky} 84%,white) 69%,${role.sky} 72%)`;
-          wave.getAnimations().forEach((anim) => anim.cancel());
-          wave.animate(
-            [
-              {
-                transform:
-                  "translate(-50%,-50%) rotate(-35deg) scale(.02,.015)",
-                opacity: 0.85,
-              },
-              {
-                transform: "translate(-50%,-50%) rotate(-14deg) scale(.29,.24)",
-                opacity: 1,
-                offset: 0.38,
-              },
-              {
-                transform: "translate(-50%,-50%) rotate(14deg) scale(.73,.79)",
-                opacity: 1,
-                offset: 0.7,
-              },
-              {
-                transform: "translate(-50%,-50%) rotate(37deg) scale(1.6,1.47)",
-                opacity: 1,
-              },
-            ],
-            { duration: 1240, easing: "cubic-bezier(.36,.04,.38,1)" },
-          );
+        if (!paused && root.style.backgroundColor) {
+          ripple(root, current?.x ?? x, current?.y ?? y, role.sky);
+        } else {
+          root
+            .querySelectorAll(".color-wave")
+            .forEach((w) => w.getAnimations().forEach((a) => a.cancel()));
+          root.style.backgroundColor = role.sky;
         }
         root.style.setProperty("--sky", role.sky);
         root.style.setProperty("--berry", role.ink);
@@ -231,7 +215,50 @@ export default function StarStage({
       meta.content = tint;
     };
   }, [fallback]);
-  const start = useRef({ x: 0, y: 0 });
+  useEffect(() => {
+    const root = stage.current?.parentElement;
+    if (!root || paused) return;
+    let gesture: { id: number; x: number; y: number } | undefined;
+    const events = new AbortController();
+    const options = { signal: events.signal, passive: true };
+    root.addEventListener(
+      "pointerdown",
+      (event) => {
+        if (
+          !event.isPrimary ||
+          event.button !== 0 ||
+          !(event.target instanceof Element)
+        )
+          return;
+        if (!event.target.closest('.reel,canvas[data-section="roles"]')) return;
+        gesture = { id: event.pointerId, x: event.clientX, y: event.clientY };
+      },
+      options,
+    );
+    window.addEventListener(
+      "pointermove",
+      (event) => {
+        if (gesture?.id !== event.pointerId) return;
+        const dx = event.clientX - gesture.x;
+        if (Math.abs(dx) < Math.abs(event.clientY - gesture.y)) return;
+        const travel = 11 * Math.tanh(dx / (innerWidth * 0.18));
+        root.style.setProperty("--swipe", travel + "vw");
+      },
+      options,
+    );
+    function finish(event: PointerEvent) {
+      if (gesture?.id !== event.pointerId) return;
+      gesture = undefined;
+      root?.style.removeProperty("--swipe");
+    }
+    window.addEventListener("pointerup", finish, options);
+    window.addEventListener("pointercancel", finish, options);
+    return () => {
+      events.abort();
+      root.style.removeProperty("--swipe");
+    };
+  }, [paused]);
+  const start = useRef({ x: 0, y: 0, section: "" });
   return (
     <div ref={stage} className="star-stage" aria-hidden="true">
       <canvas
@@ -240,12 +267,25 @@ export default function StarStage({
         ref={canvas}
 
         onPointerDown={(e) => {
-          start.current = { x: e.clientX, y: e.clientY };
+          if (!e.isPrimary || e.button !== 0) return;
+          e.currentTarget.setPointerCapture(e.pointerId);
+          start.current = {
+            x: e.clientX,
+            y: e.clientY,
+            section: e.currentTarget.dataset.section ?? "",
+          };
         }}
         onPointerUp={(e) => {
           if (
+            !e.isPrimary ||
+            e.button !== 0 ||
+            start.current.section !== e.currentTarget.dataset.section
+          )
+            return;
+          if (
             e.currentTarget.dataset.section === "roles" &&
-            Math.abs(e.clientX - start.current.x) > 38
+            Math.abs(e.clientX - start.current.x) >
+              Math.max(38, Math.abs(e.clientY - start.current.y))
           ) {
             onSwap(e.clientX < start.current.x ? 1 : -1);
             return;
