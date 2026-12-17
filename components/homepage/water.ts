@@ -1,3 +1,5 @@
+import { drawWave } from "./waveRenderer";
+
 // Each front carries its own color until it has crossed the furthest corner.
 // Keeping fronts independent lets another tap start during a previous wave.
 export function ripple(root: HTMLElement, x: number, y: number, sky?: string) {
@@ -28,6 +30,7 @@ export function ripple(root: HTMLElement, x: number, y: number, sky?: string) {
     ],
     { duration: 680, easing: "cubic-bezier(.3,.03,.23,1)", fill: "forwards" },
   );
+  drawWave(root, { wave, animation, x, y, size, sky });
   animation.onfinish = () => {
     if (sky) root.style.backgroundColor = sky;
     wave.remove();
