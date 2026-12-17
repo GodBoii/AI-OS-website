@@ -105,7 +105,7 @@ export function mountJelly(canvas: HTMLCanvasElement, control: Controls) {
   function ready() {
     waiting = false;
     if (!canvas.dataset.ready) canvas.dataset.ready = "true";
-    if (dirty) start();
+    if (visible && (dirty || !control.paused)) start();
   }
   function fail() {
     worker?.terminate();
@@ -116,21 +116,24 @@ export function mountJelly(canvas: HTMLCanvasElement, control: Controls) {
   function start() {
     if (!frame && !events.signal.aborted) frame = requestAnimationFrame(tick);
   }
+  canvas.addEventListener(
+    "jellychange",
+    () => {
+      dirty = true;
+      start();
+    },
+    options,
+  );
   function tick(now: number) {
     frame = 0;
     if (!visible || events.signal.aborted) return;
     if (!worker && !scene) return;
-    if (!control.paused || root) start();
-    if (waiting || now - last < 15) return;
-    if (
-      !dirty &&
-      control.paused &&
-      input.paused &&
-      control.role === input.role &&
-      control.split === input.split &&
-      control.pulse === input.pulse
-    )
+    if (waiting) return;
+    if (control.paused && !dirty) return;
+    if (now - last < 15) {
+      start();
       return;
+    }
     last = now;
     dirty = false;
     Object.assign(input, control);
