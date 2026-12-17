@@ -4,8 +4,8 @@
   "description": "The AI Operating System for autonomous execution and orchestration.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#050505",
-  "theme_color": "#050505",
+  "background_color": "#c4a6ff",
+  "theme_color": "#c4a6ff",
   "icons": [
     {
       "src": "/icon.ico",
