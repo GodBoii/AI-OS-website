@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   ArrowDown,
@@ -15,7 +15,8 @@ import Header from "../components/homepage/Header";
 import Footer from "../components/homepage/Footer";
 import StarStage from "../components/homepage/StarStage";
 import {
-  roles,
+  adjacent,
+  question,
   star,
   writer,
   coder,
@@ -25,6 +26,12 @@ import {
   type Role,
 } from "../components/homepage/roles";
 
+import {
+  Opening,
+  JellyPlay,
+  usePieces,
+} from "../components/homepage/JellyPlay";
+import JellyFallback from "../components/homepage/JellyFallback";
 const day = [
   {
     time: "9 am",
@@ -85,7 +92,7 @@ const questions = [
   ],
   [
     "How do I change the star?",
-    "Tap the star or try a role like coder, organizer, writer, or operator in the box at the top. The preview runs here in your browser.",
+    "Tap to cycle through roles, or type a role like designer, analyst, or teacher. Pull a mini out, select it to give it a different role, then drag it back to merge. The preview runs here in your browser.",
   ],
 ];
 
@@ -130,6 +137,9 @@ export default function Home() {
   const [paused, setPaused] = useState(false);
   const [sound, setSound] = useState(false);
   const audio = useRef<AudioContext | null>(null);
+  const team = usePieces();
+  const [intro, showIntro] = useState(true);
+  const finish = useCallback(() => showIntro(false), []);
   const swipe = useRef({ start: 0, moved: false });
   useEffect(() => {
     const media = matchMedia("(prefers-reduced-motion: reduce)");
@@ -154,21 +164,37 @@ export default function Home() {
     note.stop(ctx.currentTime + 0.19);
   }
   function choose(role: Role) {
+    team.focus(null);
     select(role);
     bump((n) => n + 1);
     setQuery("");
     if (sound) pop();
   }
   function swap(direction = 1) {
-    choose(
-      roles[
-        (roles.indexOf(selected) + direction + roles.length) % roles.length
-      ],
-    );
+    choose(adjacent(selected, direction));
   }
-  const next = roles[(roles.indexOf(selected) + 1) % roles.length];
+  const current = team.selected?.role ?? selected;
+  const next = adjacent(current);
+  const title = current.name;
+  function change() {
+    const role = query.trim() ? matchRole(query) : next;
+    if (!team.selected) return choose(role);
+    team.change(role);
+    setQuery("");
+    if (sound) pop();
+  }
   return (
-    <div className="playground" data-paused={paused}>
+    <div className="playground" data-paused={paused} data-intro-active={intro}>
+      {intro && <Opening finish={finish} />}
+      <div className="color-wave" aria-hidden="true" />
+      <JellyPlay
+        team={team}
+        role={selected}
+        paused={paused}
+        onPop={() => {
+          if (sound) pop();
+        }}
+      />
       <SEO />
       <Header
         streamlined
@@ -178,7 +204,7 @@ export default function Home() {
         selected={selected}
         paused={paused}
         pulse={pulse}
-        onSwap={() => swap()}
+        onSwap={swap}
       />
       <main id="main-content" tabIndex={-1}>
         <section className="meet" id="be" data-chapter>
@@ -201,7 +227,17 @@ export default function Home() {
           </div>
 
           <div className="opening">
-            <h1 id="hero-title">What do you want your AI to be?</h1>
+            <h1 id="hero-title" aria-label="What do you want your AI to be?">
+              {"What do you want your AI to be?".split(" ").map((word, i) => (
+                <span
+                  aria-hidden="true"
+                  key={i}
+                  style={{ animationDelay: 3240 + Math.abs(3 - i) * 54 + "ms" }}
+                >
+                  {word}{" "}
+                </span>
+              ))}
+            </h1>
             <p aria-live="polite">
               {selected === star
                 ? "Aetheria AI brings your chats, code, and desktop tasks into one workspace. Pick a role and watch it change."
@@ -209,8 +245,15 @@ export default function Home() {
             </p>
           </div>
           <div className="poster">
-            <span key={selected.name} aria-hidden="true">
-              {selected.name}
+            <span
+              data-home={current === star}
+              key={title}
+              aria-hidden="true"
+              style={{
+                fontSize: title.length >= 9 ? "min(16vw,30svh)" : undefined,
+              }}
+            >
+              {title}
             </span>
             <div data-star="selected" />
           </div>
@@ -218,26 +261,27 @@ export default function Home() {
             <a className="scroll-cue" href="#roles">
               <ArrowDown size={19} /> Scroll to explore
             </a>
-            <div className="swap-area">
+            <div className="swap-area" data-team={team.pieces.length > 0}>
               <span>
-                {paused
-                  ? "Tap to switch roles."
-                  : selected === star
-                    ? "Tap the star or drag to stretch it."
-                    : "Give it a pull and watch a piece pop off."}
+                {team.selected
+                  ? "Swap its role or drag it back to merge."
+                  : paused
+                    ? "Tap to switch roles."
+                    : selected === star
+                      ? "Pull the star to make a mini jelly."
+                      : "Give it a pull and watch a piece pop off."}
               </span>
               <form
                 className="syrup"
                 onSubmit={(e) => {
                   e.preventDefault();
-                  if (query.trim()) choose(matchRole(query));
-                  else swap();
+                  change();
                 }}
               >
                 <label htmlFor="role">
                   {next === star && !query
                     ? "Back to"
-                    : "Make it " +
+                    : (team.selected ? "Make this " : "Make it ") +
                       (/^[aeiou]/i.test(query.trim() || next.name)
                         ? "an"
                         : "a")}
@@ -253,7 +297,38 @@ export default function Home() {
                   onChange={(e) => setQuery(e.target.value)}
                   aria-label="Preview a role or task"
                 />
-                <button>Swap</button>
+                {team.pieces.length > 0 && (
+                  <button
+                    type="button"
+                    className="merge"
+                    onClick={() => {
+                      team.merge();
+                      if (sound) pop();
+                    }}
+                  >
+                    Merge
+                  </button>
+                )}
+                <button
+                  type="submit"
+                  onPointerUp={(e) => {
+                    if (e.pointerType !== "touch") return;
+                    const button = e.currentTarget;
+                    if (
+                      document.elementFromPoint(e.clientX, e.clientY) === button
+                    )
+                      button.form?.requestSubmit();
+                  }}
+                  onClick={(e) => {
+                    if (
+                      "pointerType" in e.nativeEvent &&
+                      e.nativeEvent.pointerType === "touch"
+                    )
+                      e.preventDefault();
+                  }}
+                >
+                  Swap
+                </button>
               </form>
             </div>
           </div>
@@ -271,19 +346,26 @@ export default function Home() {
               if (Math.abs(dx) > 45) swap(dx < 0 ? 1 : -1);
             }}
           >
-            {roles.map((role) => (
-              <button
-                key={role.name}
-                aria-pressed={selected === role}
-                onClick={(event) => {
-                  if (!swipe.current.moved || event.detail === 0) choose(role);
-                }}
-              >
-                {role.name}
-              </button>
-            ))}
+            <span className="reel-word" key={selected.name} aria-hidden="true">
+              {selected.name}
+            </span>
+            {[-2, -1, 1, 2]
+              .map((offset) => adjacent(selected, offset))
+              .map((role) => (
+                <button
+                  key={role.name}
+                  aria-label={"Show " + role.name}
+                  onClick={(event) => {
+                    if (!swipe.current.moved || event.detail === 0)
+                      choose(role);
+                  }}
+                >
+                  <JellyFallback role={role} />
+                  {role.name}
+                </button>
+              ))}
+            <div data-star="selected" />
           </div>
-          <div data-star="selected" />
           <div className="switcher">
             <button
               className="syrup"
@@ -353,7 +435,7 @@ export default function Home() {
               </div>
               <div className="illustration">
                 <p className="syrup">Organize my launch screenshots.</p>
-                <div data-star={coder.name} />
+                <div data-star={star.name} />
               </div>
             </div>
           </section>
@@ -362,7 +444,7 @@ export default function Home() {
         <section className="questions story-row" id="questions" data-chapter>
           <div className="illustration">
             <h2>Questions?</h2>
-            <div data-star={writer.name} />
+            <div data-star={question.name} />
           </div>
           <div>
             {questions.map(([q, a], i) => (
