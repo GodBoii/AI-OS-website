@@ -15,7 +15,7 @@
 .heroCopy { position: relative; z-index: 1; }
 .heroArt {
   min-width: 0;
-  background: radial-gradient(ellipse, #a68af138, transparent 68%);
+  background: radial-gradient(ellipse, #ff729138, transparent 68%);
   pointer-events: none;
 }
 .heroArt img { width: 100%; height: auto; }
@@ -73,7 +73,7 @@
 
 .feature:first-child, .feature:last-child {
   grid-column: span 2;
-  background: linear-gradient(130deg, #1d1b34, var(--soft));
+  background: linear-gradient(130deg, #ffc4cc, var(--soft));
 }
 
 .feature svg { color: var(--exp-accent); }
