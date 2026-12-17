@@ -37,6 +37,7 @@ const serif = Instrument_Serif({
 
 function MyApp({ Component, pageProps, router }: AppProps) {
   const root = useRef<HTMLDivElement>(null);
+  const glassEnabled = router.pathname !== "/";
 
   useEffect(() => {
     const motion = window.matchMedia("(prefers-reduced-motion: no-preference)");
@@ -80,7 +81,7 @@ function MyApp({ Component, pageProps, router }: AppProps) {
       const surface = root.current;
       if (
         !surface ||
-        router.pathname === "/" ||
+        !glassEnabled ||
         reducedMotion.matches ||
         forcedColors.matches ||
         !navigator.gpu
@@ -88,11 +89,19 @@ function MyApp({ Component, pageProps, router }: AppProps) {
         return;
       controller = new AbortController();
       const { signal } = controller;
-      void import("../lib/liquidGlass")
-        .then(({ mountLiquidGlass }) => {
-          if (!signal.aborted) return mountLiquidGlass(surface, signal);
-        })
-        .catch(() => {});
+      // Keep startup GPU work out of hydration and share the device across
+      // interior routes. Glass listeners are delegated to the persistent root.
+      const frame = requestAnimationFrame(() => {
+        const task = window.setTimeout(() => {
+          void import("../lib/liquidGlass")
+            .then(({ mountLiquidGlass }) => {
+              if (!signal.aborted) return mountLiquidGlass(surface, signal);
+            })
+            .catch((error) => console.warn("Using CSS glass", error));
+        }, 0);
+        signal.addEventListener("abort", () => clearTimeout(task), { once: true });
+      });
+      signal.addEventListener("abort", () => cancelAnimationFrame(frame), { once: true });
     }
 
     syncGlass();
@@ -103,7 +112,7 @@ function MyApp({ Component, pageProps, router }: AppProps) {
       reducedMotion.removeEventListener("change", syncGlass);
       forcedColors.removeEventListener("change", syncGlass);
     };
-  }, [router.pathname]);
+  }, [glassEnabled]);
 
   return (
     <div
