@@ -30,6 +30,7 @@ import {
   Opening,
   JellyPlay,
   usePieces,
+  MINI_LIMIT,
 } from "../components/homepage/JellyPlay";
 import JellyFallback from "../components/homepage/JellyFallback";
 const day = [
@@ -140,6 +141,58 @@ export default function Home() {
   const team = usePieces();
   const [intro, showIntro] = useState(true);
   const finish = useCallback(() => showIntro(false), []);
+  useEffect(() => {
+    if (intro || paused || query || team.pieces.length) return;
+    const events = new AbortController();
+    const signal = events.signal;
+    let timer: number;
+    let pressed = false;
+    function reset() {
+      clearTimeout(timer);
+      timer = window.setTimeout(advance, 4600);
+    }
+    function advance() {
+      const section =
+        document.querySelector<HTMLCanvasElement>(".star-stage canvas")?.dataset
+          .section;
+      if (
+        !document.hidden &&
+        !pressed &&
+        (section === "hero" || section === "roles") &&
+        !document.activeElement?.matches(
+          "input,.reel button,.switcher button",
+        ) &&
+        !document.querySelector(".menu-toggle[aria-expanded=true]")
+      ) {
+        select((current) => adjacent(current));
+      }
+      timer = window.setTimeout(advance, 3400);
+    }
+    window.addEventListener(
+      "pointerdown",
+      () => {
+        pressed = true;
+        reset();
+      },
+      { signal },
+    );
+    for (const event of ["pointerup", "pointercancel"])
+      window.addEventListener(
+        event,
+        () => {
+          pressed = false;
+          reset();
+        },
+        { signal },
+      );
+    for (const event of ["scroll", "keydown", "visibilitychange"])
+      document.addEventListener(event, reset, { signal, passive: true });
+    timer = window.setTimeout(advance, 3600);
+    return () => {
+      events.abort();
+      clearTimeout(timer);
+    };
+  }, [intro, paused, query, team.pieces.length, pulse]);
   const swipe = useRef({ start: 0, moved: false });
   useEffect(() => {
     const media = matchMedia("(prefers-reduced-motion: reduce)");
@@ -232,13 +285,13 @@ export default function Home() {
                 <span
                   aria-hidden="true"
                   key={i}
-                  style={{ animationDelay: 3240 + Math.abs(3 - i) * 54 + "ms" }}
+                  style={{ animationDelay: 4230 + Math.abs(3 - i) * 54 + "ms" }}
                 >
                   {word}{" "}
                 </span>
               ))}
             </h1>
-            <p aria-live="polite">
+            <p>
               {selected === star
                 ? "Aetheria AI brings your chats, code, and desktop tasks into one workspace. Pick a role and watch it change."
                 : selected.description}
@@ -263,13 +316,15 @@ export default function Home() {
             </a>
             <div className="swap-area" data-team={team.pieces.length > 0}>
               <span>
-                {team.selected
-                  ? "Swap its role or drag it back to merge."
-                  : paused
-                    ? "Tap to switch roles."
-                    : selected === star
-                      ? "Pull the star to make a mini jelly."
-                      : "Give it a pull and watch a piece pop off."}
+                {team.pieces.length >= MINI_LIMIT
+                  ? "Six minis are out. Drag one back to make room."
+                  : team.selected
+                    ? "Swap its role or drag it back to merge."
+                    : paused
+                      ? "Tap to switch roles."
+                      : selected === star
+                        ? "Pull the star to make a mini jelly."
+                        : "Give it a pull and watch a piece pop off."}
               </span>
               <form
                 className="syrup"
@@ -361,7 +416,7 @@ export default function Home() {
                   }}
                 >
                   <JellyFallback role={role} />
-                  {role.name}
+                  <span>{role.name}</span>
                 </button>
               ))}
             <div data-star="selected" />
@@ -374,7 +429,7 @@ export default function Home() {
             >
               <ArrowLeft />
             </button>
-            <p aria-live="polite">
+            <p>
               <strong>{selected.name}</strong>
               <br /> {selected.description}
             </p>
