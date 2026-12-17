@@ -93,7 +93,11 @@ export async function createLiquidGlassRenderer() {
     const views = { control: textures.control.createView(), brand: textures.brand.createView() };
     const uniformData = new Float32Array(16);
 
+    // The two textures are independent. Keep the transparent control backdrop
+    // until a live scene appears, and clear it once when the scene leaves.
+    let controlIsEmpty = false;
     const capture = (scene: HTMLCanvasElement | null, brand?: BrandBackdrop) => {
+      if (!brand && !scene && controlIsEmpty) return;
       backdropContext.clearRect(0, 0, sceneWidth, sceneHeight);
       const scaleX = sceneWidth / (brand?.rect.width ?? window.innerWidth);
       const scaleY = sceneHeight / (brand?.rect.height ?? window.innerHeight);
@@ -110,6 +114,7 @@ export async function createLiquidGlassRenderer() {
         { texture: brand ? textures.brand : textures.control, premultipliedAlpha: true },
         [sceneWidth, sceneHeight],
       );
+      if (!brand) controlIsEmpty = !scene;
     };
 
     const createSurface = (kind: GlassSurface["kind"] = "control"): GlassSurface | null => {
