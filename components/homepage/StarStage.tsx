@@ -1,4 +1,5 @@
 import { ripple } from "./water";
+import { mountWaves } from "./waveRenderer";
 import { useEffect, useRef, useState } from "react";
 import JellyFallback from "./JellyFallback";
 import { forms, star, type Role } from "./roles";
@@ -18,6 +19,10 @@ export default function StarStage({
   const stage = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const state = useRef({ role: star, paused, split: false, pulse });
+  useEffect(() => {
+    const root = stage.current?.parentElement;
+    if (root && !paused) return mountWaves(root);
+  }, [paused]);
   useEffect(() => {
     const node = stage.current,
       art = canvas.current;
