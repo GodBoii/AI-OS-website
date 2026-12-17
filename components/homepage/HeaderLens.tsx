@@ -1,19 +1,26 @@
 import { useEffect, useId, useRef } from "react";
 
+let lastMap: { width: number; height: number; src: string } | undefined;
+
 // Encode an inward displacement along a capsule's curved shoulder.
 // Neutral gray leaves the central reading area undisturbed.
 function shoulder(width: number, height: number) {
+  if (!width || !height) return;
+  if (lastMap?.width === width && lastMap.height === height) return lastMap.src;
   const map = document.createElement("canvas");
   map.width = width;
   map.height = height;
-  const ctx = map.getContext("2d");
+  const ctx = map.getContext("2d", { willReadFrequently: true });
   if (!ctx) return;
   const pixels = ctx.createImageData(width, height);
+  const rgba = new Uint32Array(pixels.data.buffer);
   const radius = height / 2;
+  const left = Math.ceil(radius);
+  const right = Math.floor(width - radius);
   for (let y = 0; y < height; y++) {
+    const dy = y - radius;
     for (let x = 0; x < width; x++) {
       const dx = x - Math.max(radius, Math.min(x, width - radius));
-      const dy = y - radius;
       const distance = Math.max(0.01, Math.hypot(dx, dy));
       const t = Math.min(1, Math.max(0, (radius - distance) / 15));
       const power = 120 * (1 - t) ** 2 * Math.sqrt(t * (2 - t)) * 2;
@@ -21,10 +28,17 @@ function shoulder(width: number, height: number) {
       pixels.data[i] = 128 - (power * dx) / distance;
       pixels.data[i + 1] = 128 - (power * dy) / distance;
       pixels.data[i + 3] = 255;
+      // Every pixel along the straight part of a row has the same displacement.
+      if (x === left && right > left) {
+        rgba.fill(rgba[i / 4], i / 4 + 1, y * width + right + 1);
+        x = right;
+      }
     }
   }
   ctx.putImageData(pixels, 0, 0);
-  return map.toDataURL();
+  const src = map.toDataURL();
+  lastMap = { width, height, src };
+  return src;
 }
 export default function HeaderLens() {
   const id = "lens" + useId().replace(/:/g, "");
