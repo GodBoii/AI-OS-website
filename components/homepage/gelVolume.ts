@@ -1,0 +1,152 @@
+import { BufferAttribute, BufferGeometry, Material } from "three";
+import { MarchingCubes } from "three/examples/jsm/objects/MarchingCubes.js";
+import { molds } from "./molds";
+import type { Role } from "./roles";
+
+const resolution = 88;
+const span = 218;
+const unit = span / resolution;
+const plane = resolution * resolution;
+
+// Two chamfer sweeps convert the antialiased outline into an interior distance.
+// The distance controls thickness, so even a narrow handle gets a round edge.
+function distanceField(ctx: CanvasRenderingContext2D, path: string) {
+  ctx.clearRect(0, 0, resolution, resolution);
+  ctx.save();
+  ctx.translate(resolution / 2, resolution / 2);
+  ctx.scale(1 / unit, -1 / unit);
+  ctx.translate(-100, -100);
+  ctx.fill(new Path2D(path));
+  ctx.restore();
+  const pixels = ctx.getImageData(0, 0, resolution, resolution).data;
+  const d = new Float32Array(plane);
+  for (let i = 0; i < plane; i++) {
+    const a = pixels[i * 4 + 3] / 255;
+    d[i] = a === 1 ? resolution : a === 0 ? -resolution : a - 0.5;
+  }
+  for (const sign of [1, -1]) {
+    for (const direction of [1, -1]) {
+      const row = resolution * direction;
+      for (let j = resolution + 1; j < plane - resolution - 1; j++) {
+        const i = direction > 0 ? j : plane - j - 1;
+        if (sign * d[i] < 0) continue;
+        const straight =
+          Math.min(
+            Math.max(-0.5, sign * d[i - direction]),
+            Math.max(-0.5, sign * d[i - row]),
+          ) + 1;
+        const diagonal =
+          Math.max(
+            -0.5,
+            Math.min(
+              sign * d[i - row - direction],
+              sign * d[i - row + direction],
+            ),
+          ) + Math.SQRT2;
+        d[i] = sign * Math.min(sign * d[i], straight, diagonal);
+      }
+    }
+  }
+  return d;
+}
+
+export function createMolder(material: Material) {
+  const grid = new MarchingCubes(resolution, material, false, false, 65000);
+  const ctx = document
+    .createElement("canvas")
+    .getContext("2d", { willReadFrequently: true });
+  if (!ctx) throw new Error("Cannot rasterize jelly shapes");
+  ctx.canvas.width = ctx.canvas.height = resolution;
+  grid.isolation = 0;
+  const cache = new Map<Role, { geometry: BufferGeometry; depth: number }>();
+  const mold = (role: Role) => {
+    const cached = cache.get(role);
+    if (cached) return cached;
+    const { parts, eyes } = molds[role.name];
+    grid.reset();
+    grid.field.fill(-40);
+    parts.forEach((path, index) => {
+      const field = distanceField(ctx, path);
+      let radius = 1;
+      for (let i = 0; i < plane; i++)
+        radius = Math.max(radius, field[i] * unit);
+      const relief =
+        (role.name === "Accountant" && index > 0) ||
+        (role.name === "Assistant" && index >= 4) ||
+        (role.name === "Operator" && index > 0);
+      const thickness = relief ? 6 : Math.min(33, 5 + radius * 0.61);
+      const offset = relief ? 30 : index * 0.9;
+      for (let i = 0; i < plane; i++) {
+        const distance = field[i] * unit;
+        if (distance < -10) continue;
+        const edge = Math.min(1, (distance + 1.25) / (radius + 1.25));
+        const section = edge * (2 - edge);
+        const bound = Math.min(
+          resolution - 2,
+          Math.ceil((offset + thickness + 9) / unit) + resolution / 2,
+        );
+        for (
+          let z = Math.max(
+            1,
+            Math.floor((offset - thickness - 9) / unit) + resolution / 2,
+          );
+          z <= bound;
+          z++
+        ) {
+          const depth = ((z - resolution / 2) * unit - offset) / thickness;
+          const value = (section - depth * depth) * thickness * 0.5;
+          const j = i + z * plane;
+          const previous = grid.field[j];
+          const overlap = Math.max(0, 3 - Math.abs(previous - value));
+          grid.field[j] = Math.max(previous, value) + (overlap * overlap) / 12;
+        }
+      }
+    });
+    // Smooth the field before triangulation, preserving the domes on keys and lenses.
+    for (let pass = 0; pass < 2; pass++) {
+      const src = grid.field.slice();
+      for (let i = plane; i < src.length - plane; i++) {
+        if (src[i] < -8) continue;
+        grid.field[i] =
+          (src[i] * 4 +
+            src[i + 1] +
+            src[i - 1] +
+            src[i + resolution] +
+            src[i - resolution] +
+            src[i + plane] +
+            src[i - plane]) /
+          10;
+      }
+    }
+    grid.update();
+    const geometry = new BufferGeometry();
+    const count = grid.count * 3;
+    geometry.setAttribute(
+      "position",
+      new BufferAttribute(grid.positionArray.slice(0, count), 3),
+    );
+    geometry.setAttribute(
+      "normal",
+      new BufferAttribute(grid.normalArray.slice(0, count), 3),
+    );
+    geometry.scale(span / 200, span / 200, span / 200);
+    const x = Math.round((eyes[0] - 100) / unit + resolution / 2);
+    const y = Math.round((100 - eyes[1]) / unit + resolution / 2);
+    let z = resolution - 2;
+    while (z > resolution / 2 && grid.field[x + y * resolution + z * plane] < 0)
+      z--;
+    const result = {
+      geometry,
+      depth: ((z - resolution / 2 + 0.5) * unit) / 100,
+    };
+    cache.set(role, result);
+    return result;
+  };
+  return {
+    mold,
+    dispose: () => {
+      grid.geometry.dispose();
+      cache.forEach(({ geometry }) => geometry.dispose());
+    },
+  };
+}
