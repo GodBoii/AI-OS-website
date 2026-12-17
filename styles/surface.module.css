@@ -674,8 +674,8 @@
 
 .authStage { grid-area: art; display: grid; place-items: center; pointer-events: none; }
 .authMark { width: min(100%, 39rem, 73dvh); aspect-ratio: 1; display:grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
-.authMark :is(canvas,svg) { grid-area:1/1; width:100%;height:100%;color:var(--juice); }
-.authMark canvas[data-ready]+svg { display:none; }
+.authMark :is(canvas,.jelly-pose) { grid-area:1/1; width:100%;height:100%;color:var(--juice); }
+.authMark canvas[data-ready]+.jelly-pose { display:none; }
 @media (max-width: 760px) {
   .authShell[data-account-entry] {
     --auth-light-x: 50%;
