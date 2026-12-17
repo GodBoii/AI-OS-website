@@ -1,5 +1,5 @@
 .page {
-  --hero-surface: #ffe2df;
+  --hero-surface: #eae2ff;
   --panel: var(--soft);
   --accent: var(--exp-accent);
   --reveal-ease: cubic-bezier(0.22, 1, 0.36, 1);
@@ -95,7 +95,7 @@
   padding: .55rem 1rem;
   border: 1px solid #e7dbff;
   border-radius: 999px;
-  background: linear-gradient(170deg, #ffb9bd, transparent) #ffbdc8;
+  background: linear-gradient(170deg, #cab9ff, transparent) #d3bdff;
   color: #211935;
   box-shadow: inset 0 1px 1px #fff9, 0 5px 15px #09071960;
   transition:
@@ -148,13 +148,13 @@
 .heroArtwork::after {
   z-index: -1;
   content: "";
-  background: linear-gradient(90deg, var(--hero-surface), #ffe2dfe0 15%, #ffe2dfee 47%, transparent 79%);
+  background: linear-gradient(90deg, var(--hero-surface), #eae2ffe0 15%, #eae2ffee 47%, transparent 79%);
 }
 
 .orbitBadge,
 .preview {
   border: 1px solid #ede3ff53;
-  background: #fff8ef;
+  background: #f8f5ff;
   box-shadow: inset 0 1px 1px #f5edff38, inset 0 -1px 2px #b9b1f627, 0 15px 36px #080a1b7d;
 }
 
@@ -190,7 +190,7 @@
 
 @supports (backdrop-filter: blur(1px)) {
   .orbitBadge, .preview {
-    background: linear-gradient(145deg, #e8ddff25, transparent 65%), #fff9f6ac;
+    background: linear-gradient(145deg, #e8ddff25, transparent 65%), #faf8ffac;
     backdrop-filter: blur(8px) saturate(115%);
   }
 }
@@ -237,7 +237,7 @@
 .options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .45rem; }
 
 .page .workflow .options .option {
-  --glass-face: #fff5f3;
+  --glass-face: #f9f3ff;
   --glass-ink: var(--ink);
   --glass-edge: var(--line);
   --glass-rim-shadow: inset 0 1px 1px #f0e7ff19;
@@ -256,13 +256,13 @@
 }
 
 .page .workflow .options .option:is(:hover, :focus-visible) {
-  --glass-face: #ffced4;
+  --glass-face: #deceff;
   border-color: #b1a4e285;
   box-shadow: inset 0 1px 1px #f3ecff32;
 }
 
 .page .workflow .options .option[aria-pressed="true"] {
-  --glass-face: #ffb1c0;
+  --glass-face: #cbb1ff;
   border-color: #c1aff095;
 }
 
@@ -273,8 +273,8 @@
   display: grid;
   padding: clamp(.85rem, 2vw, 1.5rem);
   border-top: 1px solid var(--line);
-  background: radial-gradient(ellipse at 88% 15%, #ff859970, transparent 65%),
-    repeating-linear-gradient(135deg, #eee8ff13 0 1px, transparent 1px 10px), #fff4ec;
+  background: radial-gradient(ellipse at 88% 15%, #ad85ff70, transparent 65%),
+    repeating-linear-gradient(135deg, #eee8ff13 0 1px, transparent 1px 10px), #f3efff;
 }
 
 .preview { min-block-size: 13rem; overflow: hidden; border-radius: .95rem; }
@@ -304,7 +304,7 @@
   max-inline-size: 31ch;
   padding: .5rem .7rem;
   border-radius: .7rem .7rem .2rem .7rem;
-  background: #ffb6be;
+  background: #d1b6ff;
   color: #271f3d;
 }
 
@@ -345,7 +345,7 @@
   inline-size: 1.85rem;
   aspect-ratio: 1;
   border-radius: .48rem;
-  background: #ffe9ec;
+  background: #f3e9ff;
 }
 
 .download {
@@ -385,7 +385,7 @@
     margin-top: -.5rem;
   }
   .heroArt { background-position: center 52%; }
-  .heroArtwork::after { background: linear-gradient(var(--hero-surface), #ffe2df42 40%, transparent 74%); }
+  .heroArtwork::after { background: linear-gradient(var(--hero-surface), #eae2ff42 40%, transparent 74%); }
   .appBadge { right: auto; left: 14%; }
   .workflows { grid-template-columns: minmax(0, 1fr); }
   .catalogList, .catalogGroup:nth-child(2) .catalogList { grid-template-columns: repeat(2, minmax(0, 1fr)); }
