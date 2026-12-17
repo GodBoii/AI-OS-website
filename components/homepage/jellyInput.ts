@@ -80,7 +80,6 @@ export function mountJelly(canvas: HTMLCanvasElement, control: Controls) {
   );
   let visible = true,
     frame = 0,
-    last = -100,
     waiting = false,
     dirty = true;
   const observer = new IntersectionObserver(([entry]) => {
@@ -130,11 +129,8 @@ export function mountJelly(canvas: HTMLCanvasElement, control: Controls) {
     if (!worker && !scene) return;
     if (waiting) return;
     if (control.paused && !dirty) return;
-    if (now - last < 15) {
-      start();
-      return;
-    }
-    last = now;
+    // The worker acknowledges each frame before the next display refresh
+    // can submit another. A fixed millisecond gate skips fast displays.
     dirty = false;
     Object.assign(input, control);
     input.carousel = canvas.dataset.section === "roles";
