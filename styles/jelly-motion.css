@@ -49,6 +49,13 @@
 }
 .playground .console-row {
   z-index: 7;
+  pointer-events: none;
+}
+.playground .console-row > * {
+  pointer-events: auto;
+}
+.playground .knobs {
+  z-index: 8;
 }
 @media (prefers-reduced-motion: reduce) {
   .playground,
