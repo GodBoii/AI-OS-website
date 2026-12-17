@@ -1,5 +1,6 @@
 import { ripple } from "./water";
 import { mountWaves } from "./waveRenderer";
+import { mountJelly } from "./jellyInput";
 import { useEffect, useRef, useState } from "react";
 import JellyFallback from "./JellyFallback";
 import { forms, star, type Role } from "./roles";
@@ -21,7 +22,22 @@ export default function StarStage({
   const state = useRef({ role: star, paused, split: false, pulse });
   useEffect(() => {
     const root = stage.current?.parentElement;
-    if (root && !paused) return mountWaves(root);
+    const art = canvas.current;
+    if (!root || !art || paused) return;
+    // The worker starts the GPU off the main thread. Until its first paint
+    // the native CSS wave is already available for early interactions.
+    if (art.dataset.ready) return mountWaves(root);
+    let dispose: (() => void) | undefined;
+    const observer = new MutationObserver(() => {
+      if (!art.dataset.ready) return;
+      observer.disconnect();
+      dispose = mountWaves(root);
+    });
+    observer.observe(art, { attributes: true, attributeFilter: ["data-ready"] });
+    return () => {
+      observer.disconnect();
+      dispose?.();
+    };
   }, [paused]);
   useEffect(() => {
     const node = stage.current,
@@ -29,11 +45,10 @@ export default function StarStage({
     if (!node || !art) return;
     let stop: (() => void) | undefined;
     let disposed = false;
-    void import("./jellyInput")
-      .then(({ mountJelly }) => {
-        if (!disposed) stop = mountJelly(art, state.current);
-      })
-      .catch((error) => console.warn("Using the static Aetheria mark", error));
+    // Let Strict Mode finish its setup/cleanup cycle before transferring the canvas.
+    queueMicrotask(() => {
+      if (!disposed) stop = mountJelly(art, state.current);
+    });
     return () => {
       disposed = true;
       stop?.();
