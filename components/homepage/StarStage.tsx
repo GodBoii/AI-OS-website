@@ -91,9 +91,9 @@ export default function StarStage({
         if (Math.abs(delta) > (key === "spread" ? 0.001 : 0.2)) moving = true;
       }
       const { x, y, size, spread } = current;
+      const hidden = y + size / 2 < 0 || y - size / 2 > innerHeight;
       node.style.transform = `translate3d(${x}px,${y}px,0) translate(-50%,-50%) scale(${size / 600})`;
-      node.style.visibility =
-        y + size / 2 < 0 || y - size / 2 > innerHeight ? "hidden" : "visible";
+      node.style.visibility = hidden ? "hidden" : "visible";
       if (reel) {
         const value = spread.toFixed(4);
         // Once open, the origin's coefficient in the CSS translation is zero.
@@ -145,12 +145,12 @@ export default function StarStage({
       const reelView = (innerHeight - reelY) / innerHeight;
       const spread = reelView > 0.32 || spot.anchor.closest("#roles") ? 1 : 0;
       target = { x, y, size, spread };
+      const track = review?.getBoundingClientRect();
       if (!current) node.style.setProperty("--intro-size", String(size / 600));
       if (!glide) glide = requestAnimationFrame(follow);
       const role =
         forms.find((item) => item.name === spot.anchor.dataset.star) ??
         selected;
-      const track = review?.getBoundingClientRect();
       const step = track
         ? Math.round(
             2 *
