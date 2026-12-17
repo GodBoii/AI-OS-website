@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { adjacent, star, forms, type Role } from "./roles";
 import JellyFallback from "./JellyFallback";
 
+export const MINI_LIMIT = 6;
 type Piece = { id: number; role: Role; x: number; y: number };
 type Drag = {
   id: number | null;
@@ -10,7 +11,7 @@ type Drag = {
   offsetX: number;
   offsetY: number;
 };
-type Point = { x: number; y: number };
+
 function center() {
   const rect = document.querySelector(".star-stage")?.getBoundingClientRect();
   return rect
@@ -34,19 +35,48 @@ export function usePieces() {
   function merge(id?: number) {
     const target = center();
     const nodes = document.querySelectorAll<HTMLElement>(".jelly-piece");
-    nodes.forEach((node) => {
+    const stage = document.querySelector<HTMLElement>(".star-stage");
+    const still =
+      stage?.closest("[data-paused=true]") ||
+      matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!still)
+      stage?.animate(
+        [
+          { scale: 1 },
+          { scale: "1.13 .9", offset: 0.66 },
+          { scale: ".95 1.07", offset: 0.82 },
+          { scale: 1 },
+        ],
+        { duration: 950, easing: "ease-in-out" },
+      );
+    nodes.forEach((node, i) => {
       if (id !== undefined && node.dataset.piece !== String(id)) return;
       const box = node.getBoundingClientRect();
-      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      if (!still) {
+        node.style.pointerEvents = "none";
+        node.dataset.returning = "true";
+        const dx = target.x - box.left - box.width / 2,
+          dy = target.y - box.top - box.height / 2;
+        const angle = Math.atan2(dy, dx) + "rad";
         const anim = node.animate(
           [
-            { translate: "-50% -50%" },
+            { translate: "-50% -50%", transform: "none" },
+            {
+              translate: `calc(-50% + ${dx * 0.62}px) calc(-50% + ${dy * 0.62 - 18}px)`,
+              transform: `rotate(${angle}) scale(1.24,.67) rotate(-${angle})`,
+              offset: 0.57,
+            },
             {
               translate: `calc(-50% + ${target.x - box.left - box.width / 2}px) calc(-50% + ${target.y - box.top - box.height / 2}px)`,
-              scale: 0.05,
+              transform: "scale(.03)",
             },
           ],
-          { duration: 360, easing: "ease-in", fill: "forwards" },
+          {
+            duration: 690,
+            delay: id === undefined ? i * 55 : 0,
+            easing: "cubic-bezier(.38,.05,.57,1)",
+            fill: "forwards",
+          },
         );
         const key = Number(node.dataset.piece);
         anim.onfinish = () =>
@@ -75,10 +105,10 @@ export function JellyPlay({
   const { pieces, setPieces, focus, merge, active } = team;
   const serial = useRef(0);
   const drag = useRef<Drag | null>(null);
-  const [bridge, connect] = useState<{ from: Point; to: Point } | null>(null);
-  const current = useRef({ role, onPop, merge });
+  const neck = useRef<SVGGElement>(null);
+  const current = useRef({ role, onPop, merge, count: pieces.length });
   useEffect(() => {
-    current.current = { role, onPop, merge };
+    current.current = { role, onPop, merge, count: pieces.length };
   });
   useEffect(() => {
     const canvas =
@@ -95,6 +125,7 @@ export function JellyPlay({
           canvas.dataset.section === "roles"
         )
           return;
+        if (current.current.count >= MINI_LIMIT) return;
         focus(null);
         drag.current = {
           x: e.clientX,
@@ -126,7 +157,9 @@ export function JellyPlay({
           x: e.clientX / innerWidth,
           y: e.clientY / innerHeight,
         };
-        setPieces((list) => [...list.slice(-7), copy]);
+        setPieces((list) =>
+          list.length < MINI_LIMIT ? [...list, copy] : list,
+        );
         focus(id);
         current.current.onPop();
       }
@@ -139,27 +172,54 @@ export function JellyPlay({
         75 + pad * 0.85,
         Math.min(innerHeight - 122 - pad * 0.5, e.clientY - d.offsetY),
       );
-      if (distance > 3)
-        setPieces((list) =>
-          list.map((piece) =>
-            piece.id === d.id
-              ? { ...piece, x: x / innerWidth, y: y / innerHeight }
-              : piece,
-          ),
-        );
+      if (distance <= 3) return;
+      const piece = document.querySelector<HTMLElement>(
+        `[data-piece="${d.id}"]`,
+      );
+      if (piece) {
+        piece.style.left = x + "px";
+        piece.style.top = y + "px";
+      }
       const length = Math.hypot(from.x - x, from.y - y);
-      connect(length < from.size * 0.98 ? { from, to: { x, y } } : null);
+      const reach =
+        from.size * (d.offsetX !== 0 || d.offsetY !== 0 ? 0.59 : 0.88);
+      const strength = Math.max(0, 1 - (length / reach) ** 3);
+      if (neck.current) {
+        neck.current.style.opacity = String(Math.min(1, strength * 5));
+        neck.current.setAttribute(
+          "transform",
+          `translate(${from.x} ${from.y}) rotate(${(Math.atan2(y - from.y, x - from.x) * 180) / Math.PI}) scale(${length / 100} ${(strength * from.size) / 520})`,
+        );
+      }
     };
     function release(e: globalThis.PointerEvent) {
       const d = drag.current;
       if (!d || !e.isPrimary) return;
       drag.current = null;
-      connect(null);
+      if (neck.current) neck.current.style.opacity = "0";
+      if (d.id !== null) {
+        const piece = document.querySelector<HTMLElement>(
+          `[data-piece="${d.id}"]`,
+        );
+        if (piece) {
+          const x = piece.offsetLeft / innerWidth,
+            y = piece.offsetTop / innerHeight;
+          piece.style.left = x * 100 + "%";
+          piece.style.top = y * 100 + "%";
+          setPieces((list) =>
+            list.map((item) => (item.id === d.id ? { ...item, x, y } : item)),
+          );
+        }
+      }
       const pos = center();
       if (
         d.id !== null &&
         Math.hypot(e.clientX - d.x, e.clientY - d.y) > 8 &&
-        Math.hypot(e.clientX - pos.x, e.clientY - pos.y) < pos.size * 0.25
+        Math.hypot(
+          e.clientX - d.offsetX - pos.x,
+          e.clientY - d.offsetY - pos.y,
+        ) <
+          pos.size * 0.25
       ) {
         current.current.merge(d.id);
         current.current.onPop();
@@ -184,7 +244,7 @@ export function JellyPlay({
   }
   return (
     <>
-      {bridge && !paused && (
+      {!paused && (
         <svg className="jelly-bridge" aria-hidden="true">
           <defs>
             <linearGradient id="tether" x2="0" y2="1">
@@ -197,14 +257,12 @@ export function JellyPlay({
               <stop offset="1" stopColor="var(--juice)" />
             </linearGradient>
           </defs>
-          <g
-            transform={`translate(${bridge.from.x} ${bridge.from.y}) rotate(${(Math.atan2(bridge.to.y - bridge.from.y, bridge.to.x - bridge.from.x) * 180) / Math.PI}) scale(${Math.hypot(bridge.to.y - bridge.from.y, bridge.to.x - bridge.from.x) / 100} 1)`}
-          >
+          <g ref={neck} opacity="0">
             <path
               fill="url(#tether)"
-              d="M8 -39 C38 -6 75 -6 94 -30 L94 30 C75 6 38 6 8 39Z"
+              d="M4 -55 C32 -56 31 -12 55 -12 C80 -12 70 -42 96 -40 L96 40 C70 42 80 12 55 12 C31 12 32 56 4 55Z"
             />
-            <path fill="#ffffffba" d="M36 -14 Q62 -9 78 -13 Q61 -7 36 -14Z" />
+            <path fill="#fff9" d="M30 -23 Q55 -2 79 -19 Q58 0 30 -23Z" />
           </g>
         </svg>
       )}
@@ -236,7 +294,29 @@ export function JellyPlay({
 
 export function Opening({ finish }: { finish: () => void }) {
   useEffect(() => {
-    const timer = setTimeout(finish, 4020);
+    // Keep the star at its first pose during cold GPU startup and hydration.
+    // Start the whole timeline on one paint, or proceed on a slow device.
+    const root = document.querySelector<HTMLElement>(".playground");
+    let timer = 0,
+      frame = 0,
+      stable = 0;
+    const start = performance.now();
+    let last = start;
+    function begin(now: number) {
+      stable = now - last < 38 ? stable + 1 : 0;
+      last = now;
+      if (
+        (stable < 4 ||
+          (!root?.querySelector("canvas[data-ready]") && now - start < 360)) &&
+        now - start < 1000
+      ) {
+        frame = requestAnimationFrame(begin);
+        return;
+      }
+      root?.setAttribute("data-playing", "");
+      timer = window.setTimeout(finish, 5220);
+    }
+    frame = requestAnimationFrame(begin);
     const controller = new AbortController();
     for (const event of [
       "pointerdown",
@@ -257,6 +337,8 @@ export function Opening({ finish }: { finish: () => void }) {
       finish();
     return () => {
       clearTimeout(timer);
+      cancelAnimationFrame(frame);
+      root?.removeAttribute("data-playing");
       controller.abort();
     };
   }, [finish]);
