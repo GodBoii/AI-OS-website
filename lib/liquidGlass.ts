@@ -6,17 +6,11 @@ const controls = [
   "[role=button]",
   "[data-glass-control]",
   ".primary-cta",
-  ".text-cta",
-  ".small-cta",
-  ".exp-button",
-  ".auth-back",
   ".companion-actions > a",
   ".footer-main-link",
   ".exp-footer-social a",
   ".liquid-glass-items a",
   ".site-header .brand",
-  ".site-header .desktop-nav a",
-  ".site-header .login-link",
 ].join(",");
 
 type Renderer = NonNullable<Awaited<ReturnType<typeof createLiquidGlassRenderer>>>;
