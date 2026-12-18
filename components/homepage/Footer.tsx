@@ -89,17 +89,7 @@ export default function Footer({ compact = false }: { compact?: boolean }) {
       </nav>
       <div className="exp-footer-legal exp-container">
         <span>© {new Date().getFullYear()} Aetheria AI</span>
-        {!compact && <span className="exp-footer-tagline">Human direction. A little mechanical help.</span>}
-        <span className="exp-footer-credit">
-          Inspired by{" "}
-          <a
-            href="https://www.instagram.com/7frames_aryan/#"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            7frames_aryan
-          </a>
-        </span>
+        {!compact && <span>Human direction. A little mechanical help.</span>}
         <div>
           <Link href="/privacy-policy">Privacy Policy</Link>
           <Link href="/terms">Terms of Service</Link>
