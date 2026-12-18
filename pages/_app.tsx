@@ -5,7 +5,6 @@ import "../styles/globals.css";
 import "../styles/studio.css";
 import "../styles/experience.css";
 import "../styles/liquid-glass.css";
-import { MotionConfig } from "framer-motion";
 import Companion from "../components/experience/Companion";
 import CookiePreferences from "../components/CookiePreferences";
 
@@ -90,11 +89,9 @@ function MyApp({ Component, pageProps, router }: AppProps) {
       ref={root}
       className={`${display.variable} ${body.variable} ${serif.variable} site-root`}
     >
-      <MotionConfig reducedMotion="user">
-        <Component {...pageProps} />
-        <Companion />
-        <CookiePreferences />
-      </MotionConfig>
+      <Component {...pageProps} />
+      <Companion />
+      <CookiePreferences />
     </div>
   );
 }
