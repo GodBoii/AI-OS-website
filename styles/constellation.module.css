@@ -19,6 +19,11 @@
   border-color: #393451;
 }
 
+:global(html):has(.intro) {
+  scrollbar-gutter: stable;
+  color-scheme: dark;
+}
+
 .intro {
   position: fixed;
   z-index: 100;
@@ -30,6 +35,10 @@
   display: block;
   width: 100%;
   height: 100%;
+}
+
+.home [data-assembling] :is(:global(.site-header), .chapter, main > :not(.story), footer) {
+  opacity: var(--arrival, 0);
 }
 
 .intro canvas:not([width]) {
