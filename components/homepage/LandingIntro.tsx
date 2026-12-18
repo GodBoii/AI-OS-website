@@ -46,11 +46,15 @@ export default function LandingIntro({
     page.inert = true;
     let frame = 0;
     const startedAt = performance.now();
-    const timeout = window.setTimeout(finish, 4200);
+    const timeout = window.setTimeout(finish, 1500);
+    let lastPaint = -Infinity;
     const tick = (now: number) => {
-      if (intro.draw(now - startedAt, ready.current && document.fonts.status === "loaded")) {
-        finish();
-        return;
+      if (now - lastPaint >= 32) {
+        lastPaint = now;
+        if (intro.draw((now - startedAt) * 3, ready.current && document.fonts.status === "loaded")) {
+          finish();
+          return;
+        }
       }
       frame = requestAnimationFrame(tick);
     };
