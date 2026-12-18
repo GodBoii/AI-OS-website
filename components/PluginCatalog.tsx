@@ -1,6 +1,16 @@
-import { useId, useRef } from "react";
+import { dropIcons } from "../lib/iconGravity";
+import { Orbit, RotateCcw } from "lucide-react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useInView } from "framer-motion";
-import { AppWindow, Code2, FolderLock, Image, Monitor, Presentation, Video } from "lucide-react";
+import {
+  AppWindow,
+  Code2,
+  FolderLock,
+  Image,
+  Monitor,
+  Presentation,
+  Video,
+} from "lucide-react";
 import { FaLinkedinIn } from "react-icons/fa";
 import {
   SiDiscord,
@@ -68,10 +78,35 @@ const marqueeRows = [0, 1, 2, 3].map((offset) => ({
 export function PluginMarquee({ paused }: { paused: boolean }) {
   const marquee = useRef<HTMLDivElement>(null);
   const inView = useInView(marquee, { amount: 0.2 });
+  const arena = useRef<HTMLDivElement>(null);
+  const [dropped, setDropped] = useState(false);
+  useEffect(() => {
+    const box = arena.current;
+    if (!box || !dropped || paused || !inView) return;
+    const motion = matchMedia("(prefers-reduced-motion:reduce)");
+    let cleanup: (() => void) | undefined;
+    const reset = () => {
+      cleanup?.();
+      if (!motion.matches && box.clientHeight && box.clientWidth)
+        cleanup = dropIcons(box);
+    };
+    const size = new ResizeObserver(reset);
+    size.observe(box);
+    motion.addEventListener("change", reset);
+    return () => {
+      size.disconnect();
+      motion.removeEventListener("change", reset);
+      cleanup?.();
+    };
+  }, [dropped, paused, inView]);
 
   return (
-    <div className={styles.plugins}>
-      <ul className={`${styles.pluginList} ${styles.marqueeList}`} role="list" aria-label="Aetheria apps and integrations">
+    <div className={styles.plugins} data-dropped={dropped}>
+      <ul
+        className={`${styles.pluginList} ${styles.marqueeList}`}
+        role="list"
+        aria-label="Aetheria apps and integrations"
+      >
         {plugins.map(({ name, icon: Icon, color }) => (
           <li key={name}>
             <Icon size={18} color={color} aria-hidden="true" />
@@ -79,7 +114,12 @@ export function PluginMarquee({ paused }: { paused: boolean }) {
           </li>
         ))}
       </ul>
-      <div className={styles.marquee} ref={marquee} data-running={inView && !paused} aria-hidden="true">
+      <div
+        className={styles.marquee}
+        ref={marquee}
+        data-running={inView && !paused && !dropped}
+        aria-hidden="true"
+      >
         {marqueeRows.map(({ offset, items }) => (
           <div className={styles.marqueeTrack} key={offset}>
             {[0, 1].map((copy) => (
@@ -95,6 +135,33 @@ export function PluginMarquee({ paused }: { paused: boolean }) {
           </div>
         ))}
       </div>
+      {dropped && (
+        <div className={styles.arena} ref={arena} aria-hidden="true">
+          {plugins.map(({ name, color, icon: Icon }) => (
+            <span key={name} title={name} data-icon style={{ color }}>
+              <Icon />
+            </span>
+          ))}
+        </div>
+      )}
+      <button
+        type="button"
+        className={styles.gravity}
+        disabled={paused && !dropped}
+        onClick={() => setDropped(!dropped)}
+      >
+        {dropped ? (
+          <>
+            <RotateCcw size={16} />
+            Restore rows
+          </>
+        ) : (
+          <>
+            <Orbit size={16} />
+            Drop the icons
+          </>
+        )}
+      </button>
     </div>
   );
 }
@@ -103,10 +170,18 @@ export default function PluginCatalog() {
   const titleId = useId();
 
   return (
-    <section className={catalog.section} id="plugin-catalog" aria-labelledby={titleId}>
+    <section
+      className={catalog.section}
+      id="plugin-catalog"
+      aria-labelledby={titleId}
+    >
       <div className={catalog.sectionHeading}>
-        <h2 id={titleId}>Browse <em>plugins.</em></h2>
-        <p>Explore the tools built into Aetheria and the apps you can connect.</p>
+        <h2 id={titleId}>
+          Browse <em>plugins.</em>
+        </h2>
+        <p>
+          Explore the tools built into Aetheria and the apps you can connect.
+        </p>
       </div>
       <div className={catalog.catalogGroups}>
         {pluginGroups.map(({ title, plugins }) => (
@@ -115,7 +190,9 @@ export default function PluginCatalog() {
             <ul className={catalog.catalogList} role="list" aria-label={title}>
               {plugins.map(({ name, icon: Icon, color }) => (
                 <li key={name}>
-                  <span className={catalog.pluginIcon}><Icon size={18} color={color} aria-hidden="true" /></span>
+                  <span className={catalog.pluginIcon}>
+                    <Icon size={18} color={color} aria-hidden="true" />
+                  </span>
                   <span>{name}</span>
                 </li>
               ))}
