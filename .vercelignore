@@ -1,20 +1,3 @@
-# Retired landing page media kept in Git for reference.
-/public/landing.mp4
-/public/video/landing.mp4
-/public/for you/
-/public/operator-hand.png
-/public/stock1.png
-/public/stock2_github.png
-/public/stock3_rocket.png
-/public/stock4_deployed.png
-/public/stock5_sandbox.png
-/public/account.png
-/public/account-croped.png
-/public/coding-workspace-croped.png
-/public/computer-workspace-croped.png
-/public/integrations.png
-/public/landing_page.png
-
 # Local review output, reference files and desktop installers.
 /.next-review/
 /drive-mail.png
