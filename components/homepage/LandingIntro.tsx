@@ -32,17 +32,23 @@ export default function LandingIntro({
       finish();
       return;
     }
-    const draw = createStarIntro(surface);
-    if (!draw) {
+    // Removing a classic scrollbar changes the width of the fixed canvas.
+    const scrollRoot = document.documentElement;
+    const previousOverflow = scrollRoot.style.overflow;
+    scrollRoot.style.overflow = "hidden";
+    const intro = createStarIntro(surface, page);
+    if (!intro) {
+      scrollRoot.style.overflow = previousOverflow;
       finish();
       return;
     }
 
+    page.inert = true;
     let frame = 0;
     const startedAt = performance.now();
     const timeout = window.setTimeout(finish, 4200);
     const tick = (now: number) => {
-      if (draw(now - startedAt, ready.current && document.fonts.status === "loaded")) {
+      if (intro.draw(now - startedAt, ready.current && document.fonts.status === "loaded")) {
         finish();
         return;
       }
@@ -50,10 +56,6 @@ export default function LandingIntro({
     };
     frame = requestAnimationFrame(tick);
 
-    const scrollRoot = document.documentElement;
-    const previousOverflow = scrollRoot.style.overflow;
-    page.inert = true;
-    scrollRoot.style.overflow = "hidden";
     function onKey(event: KeyboardEvent) {
       if (event.key === "Escape") finish();
     }
@@ -64,6 +66,7 @@ export default function LandingIntro({
     window.addEventListener("hashchange", finish);
     reduced.addEventListener("change", onPreferenceChange);
     return () => {
+      intro.dispose();
       cancelAnimationFrame(frame);
       clearTimeout(timeout);
       page.inert = false;
