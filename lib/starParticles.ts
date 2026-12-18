@@ -17,10 +17,11 @@ export function starSampler(mask: CanvasRenderingContext2D, random: () => number
   return function starPoint(): Point {
     let x: number;
     let y: number;
+    // The four curves lie inside the diamond joining their tips.
     do {
       x = random() * 1.96 - 0.98;
       y = random() * 1.96 - 0.98;
-    } while (!mask.isPointInPath(star, x, y));
+    } while (Math.abs(x) + Math.abs(y) > 0.98 || !mask.isPointInPath(star, x, y));
     const depth = Math.max(0, 1 - Math.hypot(x, y)) * 0.14 + 0.05;
     return [x, y, (random() < 0.72 ? depth : -depth) + (random() + random() + random() - 1.5) * 0.08];
   };
