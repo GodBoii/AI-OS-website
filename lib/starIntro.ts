@@ -20,7 +20,7 @@ export function createStarIntro(canvas: HTMLCanvasElement, page: HTMLElement) {
 
   const sample = starSampler(ctx, Math.random);
   const sprites = PALETTE.map(color => createSprite(color, true));
-  const count = canvas.clientWidth < 700 ? 4400 : 8800;
+  const count = canvas.clientWidth < 700 ? 2600 : 4800;
   const particles = Array.from({ length: count }, () => {
     const [x, y, z] = sample();
     return {
@@ -62,6 +62,7 @@ export function createStarIntro(canvas: HTMLCanvasElement, page: HTMLElement) {
     hero.opacity = reveal;
     if (reveal > 0) page.style.setProperty("--arrival", String(reveal));
     const radius = Math.min(w * 0.41, h * 0.29, 280);
+    const rotation = 0.12 * Math.sin(ms / 430);
     ctx.clearRect(0, 0, w, h);
 
     for (let i = 0; i < particles.length; i++) {
@@ -69,7 +70,7 @@ export function createStarIntro(canvas: HTMLCanvasElement, page: HTMLElement) {
       const loose = 1 - smooth((ms - p.phase * 320) / 830);
       const scatter = smooth((elapsed - 230 - p.phase * 370) / 670);
       const settle = smooth((elapsed - 855 - p.phase * 260) / 760);
-      const angle = loose * (1 - loose) * 2 + 0.12 * Math.sin(ms / 430);
+      const angle = loose * (1 - loose) * 2 + rotation;
       const cos = Math.cos(angle);
       const sin = Math.sin(angle);
       const x = (p.x * cos - p.y * sin) * radius;
