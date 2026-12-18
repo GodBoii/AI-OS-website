@@ -1,15 +1,10 @@
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { useGSAP } from "@gsap/react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowDown, ArrowUpRight, Code2, FolderOpen, MonitorCheck, Presentation, ScanSearch, Smartphone } from "lucide-react";
 import { capabilities, products, support } from "../../lib/workspaceComparison";
 import aetheriaStar from "../../public/legal-star.webp";
 import styles from "../../styles/why-aetheria.module.css";
-
-gsap.registerPlugin(useGSAP, ScrollTrigger);
 
 const features = [
   {
@@ -45,33 +40,62 @@ const features = [
 ];
 
 export default function WhyAetheria() {
-  const section = useRef<HTMLElement>(null);
   const heroArt = useRef<HTMLDivElement>(null);
   const comparisonIntro = useRef<HTMLHeadingElement>(null);
 
-  useGSAP(() => {
-    const motion = gsap.matchMedia();
-    motion.add("(prefers-reduced-motion: no-preference)", () => {
-      if (!heroArt.current || !comparisonIntro.current) return;
+  useEffect(() => {
+    const art = heroArt.current;
+    const title = comparisonIntro.current;
+    if (!art || !title) return;
+    const motion = matchMedia("(prefers-reduced-motion: no-preference)");
+    let frame = 0;
+    let reveal: Animation | undefined;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting || !motion.matches) return;
+      observer.disconnect();
+      reveal = title.animate([{ opacity: 0.75, transform: "translateY(12px)" }, {}], {
+        duration: 500, easing: "cubic-bezier(.16,1,.3,1)",
+      });
+    }, { rootMargin: "0px 0px -12% 0px" });
 
-      gsap.fromTo(heroArt.current, { scale: 1 }, {
-        scale: .86,
-        ease: "none",
-        scrollTrigger: { trigger: heroArt.current, start: "top 20%", end: "bottom top", scrub: true },
-      });
-      gsap.from(comparisonIntro.current, {
-        y: 12,
-        opacity: .75,
-        duration: .5,
-        ease: "power3.out",
-        scrollTrigger: { trigger: comparisonIntro.current, start: "top 88%", once: true },
-      });
-    });
-    return () => motion.revert();
-  }, { scope: section });
+    const paint = () => {
+      frame = 0;
+      const bounds = art.getBoundingClientRect();
+      const height = art.offsetHeight;
+      const top = bounds.top + (bounds.height - height) / 2;
+      const start = innerHeight * 0.2;
+      const progress = Math.max(0, Math.min(1, (start - top) / (start + height)));
+      art.style.transform = "scale(" + (1 - progress * 0.14) + ")";
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(paint);
+    };
+    const stop = () => {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      observer.disconnect();
+      reveal?.cancel();
+      art.style.removeProperty("transform");
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+    };
+    const sync = () => {
+      if (!motion.matches) return stop();
+      observer.observe(title);
+      window.addEventListener("scroll", schedule, { passive: true });
+      window.addEventListener("resize", schedule);
+      schedule();
+    };
+    sync();
+    motion.addEventListener("change", sync);
+    return () => {
+      stop();
+      motion.removeEventListener("change", sync);
+    };
+  }, []);
 
   return (
-    <section ref={section} id="why-aetheria" className={styles.section} aria-labelledby="why-aetheria-title">
+    <section id="why-aetheria" className={styles.section} aria-labelledby="why-aetheria-title">
       <header className={styles.hero}>
         <div className={styles.heroCopy}>
           <h1 id="why-aetheria-title" className={styles.title}>Why <em>Aetheria?</em></h1>
