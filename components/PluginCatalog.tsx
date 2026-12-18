@@ -1,7 +1,6 @@
 import { dropIcons } from "../lib/iconGravity";
 import { Orbit, RotateCcw } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
-import { useInView } from "framer-motion";
 import {
   AppWindow,
   Code2,
@@ -77,7 +76,16 @@ const marqueeRows = [0, 1, 2, 3].map((offset) => ({
 
 export function PluginMarquee({ paused }: { paused: boolean }) {
   const marquee = useRef<HTMLDivElement>(null);
-  const inView = useInView(marquee, { amount: 0.2 });
+  const [inView, setInView] = useState(false);
+  useEffect(() => {
+    if (!marquee.current) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setInView(entry.intersectionRatio >= 0.2),
+      { threshold: 0.2 },
+    );
+    observer.observe(marquee.current);
+    return () => observer.disconnect();
+  }, []);
   const arena = useRef<HTMLDivElement>(null);
   const [dropped, setDropped] = useState(false);
   useEffect(() => {
