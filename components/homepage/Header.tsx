@@ -1,4 +1,3 @@
-import HeaderLens from "./HeaderLens";
 import Link from "next/link";
 import { useRouter } from "next/router";
 import { useEffect, useRef, useState } from "react";
@@ -23,15 +22,13 @@ export function BrandMark() {
   );
 }
 const links = [
-  { href: "/#be", label: "Meet Aetheria" },
-  { href: "/#workspaces", label: "What it does" },
-  { href: "/#review", label: "How it works" },
-  { href: "/#questions", label: "Questions" },
+  { href: "/#workspaces", label: "The workspace" },
+  { href: "/why-aetheria", label: "Why Aetheria" },
+  { href: "/download", label: "Downloads" },
+  { href: "/pricing", label: "Pricing" },
 ];
 const dropdownLinks = [
-  ...links,
-  { href: "/why-aetheria", label: "Why Aetheria" },
-  { href: "/pricing", label: "Pricing" },
+  ...links.filter((link) => link.href !== "/download"),
   { href: "/for-you", label: "Plugins" },
 ];
 
@@ -91,14 +88,13 @@ export default function Header({ motionControl, streamlined = false }: HeaderPro
 
   return (
     <header className={`site-header${streamlined ? " " + styles.clear : ""}`} ref={headerRef}>
-      <HeaderLens/>
       <a className="skip-link" href="#main-content">
         Skip to content
       </a>
-      <Link href="/#be" className="brand" aria-label="Aetheria AI home">
+      <Link href="/" className="brand" data-glass-brand aria-label="Aetheria AI home">
         {streamlined ? <StarMark className="brand-icon" /> : <BrandMark />}
         <span data-brand-name>
-          Aetheria
+          aetheria
           <span className="brand-dot" aria-hidden="true">
             ✳
           </span>
@@ -116,9 +112,21 @@ export default function Header({ motionControl, streamlined = false }: HeaderPro
         ))}
       </nav>
       <div className="header-actions">
+        <Link href={user ? "/dashboard" : "/auth/login"} className="login-link">
+          {user ? "Dashboard" : "Log in"}
+        </Link>
+        {user ? (
+          <button type="button" className="small-cta" aria-haspopup="dialog" onClick={(event) => {
+            event.currentTarget.focus();
+            signOutDialog.current?.showModal();
+          }}>
+            Sign out
+          </button>
+        ) : (
           <Link className="small-cta" href="/download">
             Get Aetheria
           </Link>
+        )}
       </div>
       <div className={streamlined ? styles.menuArea : styles.legacyMenu} ref={hoverArea}
         onPointerEnter={() => window.clearTimeout(hoverTimer.current)}
