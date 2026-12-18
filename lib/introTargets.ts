@@ -59,7 +59,7 @@ export function pagePoints(page: HTMLElement, width: number, height: number, lim
   if (!ctx) return { mask, points: [] };
   const hero = "section[aria-labelledby='hero-title']";
   const labels = page.querySelectorAll(
-    `header .brand, header nav a, header .header-actions > :is(a,button), ${hero} h1, ${hero} p, ${hero} a, ${hero} button:not([data-sculpture])`,
+    `header .brand, ${hero} h1, ${hero} p, ${hero} a, ${hero} button:not([data-sculpture])`,
   );
   for (const label of Array.from(labels)) {
     if (label.getBoundingClientRect().width) paintText(ctx, label);
