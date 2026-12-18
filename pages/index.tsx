@@ -26,7 +26,7 @@ export default function Home() {
       />
       <LandingIntro content={content} artReady={artReady} />
       <div ref={content}>
-        <Header streamlined motionControl={{ paused: motionPaused, toggle: () => setMotionPaused((paused) => !paused) }} />
+        <Header motionControl={{ paused: motionPaused, toggle: () => setMotionPaused((paused) => !paused) }} />
         <main id="main-content">
           <ConstellationStory paused={motionPaused} onReady={onArtReady} />
           <ProductShowcase paused={motionPaused} />
