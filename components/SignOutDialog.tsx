@@ -1,7 +1,6 @@
 import { useId, useState, type RefObject } from "react";
 import Link from "next/link";
 import { LogOut } from "lucide-react";
-import { signOutCurrentSession } from "../lib/supabaseClient";
 import styles from "../styles/surface.module.css";
 
 type State = "confirm" | "pending" | "complete" | "error";
@@ -17,6 +16,7 @@ export default function SignOutDialog({ dialogRef }: { dialogRef: RefObject<HTML
     if (pending) return;
     setState("pending");
     try {
+      const { signOutCurrentSession } = await import("../lib/supabaseClient");
       await signOutCurrentSession();
       setState("complete");
     } catch {
