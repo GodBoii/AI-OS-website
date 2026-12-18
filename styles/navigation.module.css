@@ -1,5 +1,3 @@
-.legacyMenu { display: contents; }
-
 :global(.site-root) .clear:global(.site-header) {
   --nav-gutter: clamp(1rem, 4.5vw, 5rem);
   position: fixed;
@@ -16,9 +14,6 @@
 .clear .menuArea { pointer-events: auto; }
 .clear :global(.brand) { text-shadow: 0 2px 12px #060713, 0 1px 3px #060713; }
 .clear :global(.brand-icon) { color: var(--exp-accent); }
-
-.clear :global(.desktop-nav),
-.clear :global(.header-actions) { display: none; }
 
 .menuArea { position: relative; margin-inline-start: auto; }
 .clear :global(.menu-toggle) {
