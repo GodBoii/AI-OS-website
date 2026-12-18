@@ -2,8 +2,8 @@ import { useEffect, useRef } from "react";
 import type { RefObject } from "react";
 import styles from "../../styles/constellation.module.css";
 
-const nativePointer = "input, textarea, select, iframe, video[controls], [contenteditable]:not([contenteditable='false']), [data-intro]";
-const interactive = "a[href], button:not(:disabled), summary, [role='button']";
+const nativePointer = "input, textarea, select, [data-sketchpad], iframe, video[controls], [contenteditable]:not([contenteditable='false']), [data-intro]";
+const interactive = "a[href], button:not(:disabled, [data-sculpture]), summary, [role='button']";
 
 export default function StarCursor({ page }: { page: RefObject<HTMLDivElement> }) {
   const cursor = useRef<HTMLDivElement>(null);
