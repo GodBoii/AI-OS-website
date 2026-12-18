@@ -22,7 +22,7 @@ export default function AuthFrame({ children, mode }: {
 
   return (
     <>
-      <Header streamlined />
+      <Header />
       <main id="main-content" tabIndex={-1} className={styles.authShell} data-account-entry={account || undefined}>
         <div className={styles.authBody}>
           {account && <AuthConstellation />}
