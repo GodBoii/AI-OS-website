@@ -1,7 +1,7 @@
 import { createLiquidGlassRenderer, type GlassSurface } from "./liquidGlassRenderer";
 
 const controls = [
-  "button",
+  "button:not([data-sculpture])",
   "summary",
   "[role=button]",
   "[data-glass-control]",
