@@ -1,27 +1,14 @@
 import React, { useEffect, useRef } from "react";
 import { AppProps } from "next/app";
-import {
-  Bagel_Fat_One,
-  Outfit,
-  DM_Sans,
-  Instrument_Serif,
-} from "next/font/google";
+import { Outfit, DM_Sans, Instrument_Serif } from "next/font/google";
 import "../styles/globals.css";
 import "../styles/studio.css";
 import "../styles/experience.css";
 import "../styles/liquid-glass.css";
-import "../styles/jelly.css";
-import "../styles/jelly-motion.css";
 import { MotionConfig } from "framer-motion";
 import Companion from "../components/experience/Companion";
 import CookiePreferences from "../components/CookiePreferences";
 
-const bubble = Bagel_Fat_One({
-  subsets: ["latin"],
-  weight: "400",
-  adjustFontFallback: false,
-  variable: "--bubble",
-});
 const display = Outfit({
   subsets: ["latin"],
   variable: "--font-display",
@@ -37,7 +24,6 @@ const serif = Instrument_Serif({
 
 function MyApp({ Component, pageProps, router }: AppProps) {
   const root = useRef<HTMLDivElement>(null);
-  const glassEnabled = router.pathname !== "/";
 
   useEffect(() => {
     const motion = window.matchMedia("(prefers-reduced-motion: no-preference)");
@@ -79,29 +65,14 @@ function MyApp({ Component, pageProps, router }: AppProps) {
     function syncGlass() {
       controller?.abort();
       const surface = root.current;
-      if (
-        !surface ||
-        !glassEnabled ||
-        reducedMotion.matches ||
-        forcedColors.matches ||
-        !navigator.gpu
-      )
-        return;
+      if (!surface || reducedMotion.matches || forcedColors.matches || !navigator.gpu) return;
       controller = new AbortController();
       const { signal } = controller;
-      // Keep startup GPU work out of hydration and share the device across
-      // interior routes. Glass listeners are delegated to the persistent root.
-      const frame = requestAnimationFrame(() => {
-        const task = window.setTimeout(() => {
-          void import("../lib/liquidGlass")
-            .then(({ mountLiquidGlass }) => {
-              if (!signal.aborted) return mountLiquidGlass(surface, signal);
-            })
-            .catch((error) => console.warn("Using CSS glass", error));
-        }, 0);
-        signal.addEventListener("abort", () => clearTimeout(task), { once: true });
-      });
-      signal.addEventListener("abort", () => cancelAnimationFrame(frame), { once: true });
+      void import("../lib/liquidGlass")
+        .then(({ mountLiquidGlass }) => {
+          if (!signal.aborted) return mountLiquidGlass(surface, signal);
+        })
+        .catch(() => {});
     }
 
     syncGlass();
@@ -112,12 +83,12 @@ function MyApp({ Component, pageProps, router }: AppProps) {
       reducedMotion.removeEventListener("change", syncGlass);
       forcedColors.removeEventListener("change", syncGlass);
     };
-  }, [glassEnabled]);
+  }, []);
 
   return (
     <div
       ref={root}
-      className={`${bubble.variable} ${display.variable} ${body.variable} ${serif.variable} site-root`}
+      className={`${display.variable} ${body.variable} ${serif.variable} site-root`}
     >
       <MotionConfig reducedMotion="user">
         <Component {...pageProps} />
