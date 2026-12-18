@@ -6,10 +6,17 @@ import SEO from "../components/SEO";
 import Layout from "../components/Layout";
 import SignOutDialog from "../components/SignOutDialog";
 import StarMark from "../components/experience/StarMark";
-import UsageCard, { type ConvexUsageData, type TimePeriod } from "../components/UsageCard";
+import dynamic from "next/dynamic";
+import type { ConvexUsageData, TimePeriod } from "../components/UsageCard";
 import { downloads } from "../lib/downloads";
 import { supabase, type Session } from "../lib/supabaseClient";
 import styles from "../styles/surface.module.css";
+
+const UsageCard = dynamic(() => import("../components/UsageCard"), {
+  loading: ({ error, retry }) => error
+    ? <button onClick={retry} className={styles.textLink}>Retry loading chart</button>
+    : <p role="status" className={styles.empty}>Loading token usage…</p>,
+});
 
 const periods: { id: TimePeriod; label: string }[] = [
   { id: "7days", label: "7 days" },
