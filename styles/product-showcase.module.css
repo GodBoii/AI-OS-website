@@ -111,17 +111,6 @@
   to { transform: translateX(-50%); }
 }
 
-.pluginGroup { margin-top: 1rem; }
-.pluginGroup + .pluginGroup {
-  padding-top: .9rem;
-  border-top: 1px solid #ffffff1e;
-}
-.pluginGroup > p {
-  margin: 0 0 .6rem;
-  color: #c5bbd1;
-  font-size: .83rem;
-  font-weight: 650;
-}
 .pluginList {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 9rem), 1fr));
