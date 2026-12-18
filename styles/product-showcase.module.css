@@ -291,3 +291,13 @@
     clip-path: none;
   }
 }
+
+.plugins {position:relative;gap:18px;grid-template-rows:1fr auto;padding-block:24px 16px}
+.plugins .gravity {display:inline-flex;align-items:center;min-height:44px;justify-self:center;gap:8px;padding:0 16px;font-size:14px}
+.plugins .gravity:focus-visible {outline:2px solid #e7d3ff;outline-offset:2px}
+.plugins .gravity:disabled{display:none}
+.arena {position:absolute;inset:0 0 72px;overflow:hidden;user-select:none}
+.arena span {display:grid;place-items:center;position:absolute;left:0;top:0;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 15%,#ffffff25,transparent 55%),#191922;box-shadow:inset 0 0 0 1px currentColor,inset 0 -3px 8px #070614;touch-action:none;cursor:grab}
+.arena span svg {width:52%;height:52%}
+.plugins[data-dropped="true"] .marquee{visibility:hidden}
+@media(prefers-reduced-motion:reduce){.plugins .gravity,.arena{display:none}}
