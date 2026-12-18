@@ -2,7 +2,7 @@ import { Html, Head, Main, NextScript } from "next/document";
 
 export default function Document() {
   return (
-    <Html lang="en">
+    <Html lang="en" style={{ backgroundColor: "#060713" }}>
       <Head>
         <meta name="theme-color" content="#121411" />
         <link rel="shortcut icon" href="/icon.ico" />
