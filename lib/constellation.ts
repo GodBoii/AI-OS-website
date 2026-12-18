@@ -1,3 +1,4 @@
+import { assembling } from "./introTargets";
 import { PALETTE, createSprite, starSampler } from "./starParticles";
 import { mobileCount, orderPoints, pose, turn, type Pose } from "./morph";
 import { makeForm, type Point, type Form } from "./starForms";
@@ -300,7 +301,9 @@ export function createConstellationRenderer(canvas: HTMLCanvasElement) {
     }
 
     context.globalCompositeOperation = "lighter";
-    if (hero > 0) {
+    const intro = assembling.get(canvas);
+    const opacity = intro?.opacity ?? 1;
+    if (hero > 0 && opacity > 0) {
       const halo = context.createRadialGradient(
         centerX,
         centerY,
@@ -312,7 +315,7 @@ export function createConstellationRenderer(canvas: HTMLCanvasElement) {
       halo.addColorStop(0, "#643bff5e");
       halo.addColorStop(0.55, "#8e3aff22");
       halo.addColorStop(1, "#3614cf00");
-      context.globalAlpha = hero;
+      context.globalAlpha = hero * opacity;
       context.fillStyle = halo;
       context.fillRect(
         centerX - scale * 1.25,
@@ -374,6 +377,16 @@ export function createConstellationRenderer(canvas: HTMLCanvasElement) {
         centerY +
         (rotatedX * rollSin + y * rollCos) * scale * perspective +
         drift * (point.depth - 0.5);
+      if (intro) {
+        const destinationPoint = intro.points[index];
+        if (destinationPoint) {
+          destinationPoint.x = px;
+          destinationPoint.y = py;
+        } else {
+          intro.points.push({ x: px, y: py });
+        }
+        if (!opacity) continue;
+      }
       const band = Math.sin(x * 4.3 - y * 2.7 + rotatedZ * 5 - elapsed * 0.72);
       const light = clamp(0.56 + band * 0.24 + rotatedZ * 0.4);
       const hue =
@@ -390,7 +403,7 @@ export function createConstellationRenderer(canvas: HTMLCanvasElement) {
           point.size * point.size * 2.9 +
           (bright ? 2.4 : 0)) *
         perspective;
-      context.globalAlpha = 0.36 + light * 0.63;
+      context.globalAlpha = opacity * (0.36 + light * 0.63);
       context.drawImage(
         (bright ? sparks : dots)[hue],
         px - dotSize / 2,
