@@ -3,7 +3,6 @@ import type { GetStaticProps } from "next";
 import { useEffect, useState } from "react";
 import SEO from "../components/SEO";
 import Layout from "../components/Layout";
-import SurfaceIntro from "../components/SurfaceIntro";
 import styles from "../styles/surface.module.css";
 
 const releasesUrl = "https://github.com/GodBoii/AI-OS-website/releases";
@@ -118,28 +117,27 @@ export default function Changelog({ initialReleases }: ChangelogProps) {
   }, [attempt, initialReleases]);
   const releases = initialReleases ?? (state.kind === "ready" ? state.releases : null);
   return (
-    <Layout surface>
+    <Layout>
       <SEO
         title="Aetheria AI Changelog | Release Notes and Updates"
         description="Release notes, improvements, and updates from Aetheria AI."
       />
-      <div className={styles.page}>
-        <SurfaceIntro>
+      <div>
+        <header className={styles.intro}>
           <h1>Change<em>log.</em></h1>
           <p>Release notes, improvements, and fixes from Aetheria.</p>
-          <a href={releasesUrl} className={styles.textLink} data-glass-control>
+          <a href={releasesUrl} className={styles.textLink}>
             All releases on GitHub <FaGithub size={16} aria-hidden="true" />
           </a>
-        </SurfaceIntro>
+        </header>
         {initialReleases === null && state.kind === "loading" && (
           <div className={styles.releaseState} role="status">
             <span>Loading releases…</span>
-            <div className={styles.releaseSkeleton} aria-hidden="true" />
           </div>
         )}
         {initialReleases === null && state.kind === "error" && (
           <div className={styles.releaseState}>
-            <h2 className={styles.sectionTitle}>Releases unavailable</h2>
+            <h2>Releases unavailable</h2>
             <p role="alert">{state.message}</p>
             <button
               type="button"
@@ -153,15 +151,15 @@ export default function Changelog({ initialReleases }: ChangelogProps) {
         {releases &&
           (releases.length === 0 ? (
             <div className={styles.releaseState}>
-              <h2 className={styles.sectionTitle}>No releases published yet</h2>
+              <h2>No releases published yet</h2>
               <p>
                 The next release will appear here when it's available on GitHub.
               </p>
             </div>
           ) : (
-            <div className={styles.releaseList}>
+            <div>
               {releases.map((release) => (
-                <article className={styles.releaseRow} key={release.id}>
+                <article key={release.id}>
                   <div className={styles.releaseMeta}>
                     <span>{release.tag_name}</span>
                     <p>
@@ -169,12 +167,12 @@ export default function Changelog({ initialReleases }: ChangelogProps) {
                     </p>
                   </div>
                   <div>
-                    <h2 className={styles.sectionTitle}>{release.name || release.tag_name}</h2>
+                    <h2>{release.name || release.tag_name}</h2>
                     <p className={styles.releaseNotes}>
                       {release.body ||
                         "Full release details are available on GitHub."}
                     </p>
-                    <a href={release.html_url} className={styles.textLink} data-glass-control>
+                    <a href={release.html_url} className={styles.textLink}>
                       View release on GitHub <FaGithub size={17} aria-hidden="true" />
                     </a>
                   </div>

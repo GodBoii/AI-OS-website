@@ -16,6 +16,7 @@ export const getServerSideProps: GetServerSideProps = async ({ res }) => {
     '/privacy-policy',
     '/terms',
     '/why-aetheria',
+    '/workspaces',
   ];
 
   const sitemap = `<?xml version="1.0" encoding="UTF-8"?>

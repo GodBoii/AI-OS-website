@@ -1,9 +1,7 @@
 import type { ReactNode } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import Layout from "./Layout";
 import SEO from "./SEO";
-import legalStar from "../public/legal-star.webp";
 import styles from "../styles/surface.module.css";
 
 type Section = { id: string; title: string; content: ReactNode };
@@ -16,17 +14,17 @@ export default function LegalPage({ title, description, version, related, sectio
   sections: Section[];
 }) {
   return (
-    <Layout surface>
+    <Layout>
       <SEO title={title + " | Aetheria AI"} description={description} />
-      <div className={styles.page}>
-        <header className={`${styles.editorialIntro} ${styles.legalIntro}`}>
+      <div>
+        <header>
           <div className={styles.intro}>
             <h1>{title}</h1>
             <p>{version}</p>
           </div>
-          <Image className={styles.legalArtwork} src={legalStar} alt="" unoptimized />
+
         </header>
-        <div className={styles.legalGrid}>
+        <div>
           <nav aria-label="On this page" className={styles.legalNav}>
             <h2>On this page</h2>
             <ul>

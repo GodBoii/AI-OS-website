@@ -1,48 +1,61 @@
-import { useCallback, useRef, useState } from "react";
-import Link from "next/link";
-import { Package } from "lucide-react";
+import { useEffect, useRef } from "react";
 import SEO from "../components/SEO";
-import Header from "../components/homepage/Header";
-import ConstellationStory from "../components/homepage/ConstellationStory";
-import LandingIntro from "../components/homepage/LandingIntro";
-import StarCursor from "../components/homepage/StarCursor";
-import StarMark from "../components/experience/StarMark";
-import Footer from "../components/homepage/Footer";
-import ProductShowcase from "../components/homepage/ProductShowcase";
-import styles from "../styles/constellation.module.css";
-import surface from "../styles/surface.module.css";
+import PaperHeader from "../components/PaperHeader";
+import { pages, mountPaper } from "../lib/paper";
 
 export default function Home() {
-  const page = useRef<HTMLDivElement>(null);
-  const content = useRef<HTMLDivElement>(null);
-  const [artReady, setArtReady] = useState(false);
-  const [motionPaused, setMotionPaused] = useState(false);
-  const onArtReady = useCallback(() => setArtReady(true), []);
-
+  const root = useRef<HTMLDivElement>(null);
+  useEffect(() => mountPaper(root.current), []);
   return (
-    <div className={`aetheria-home experience-home ${styles.home}`} ref={page}>
-      <SEO
-        description="Aetheria AI is a workspace for chat, coding, and desktop tasks you can review and approve. Download it for Windows, Linux, or Android."
-      />
-      <LandingIntro content={content} artReady={artReady} />
-      <div ref={content}>
-        <Header motionControl={{ paused: motionPaused, toggle: () => setMotionPaused((paused) => !paused) }} />
-        <main id="main-content">
-          <ConstellationStory paused={motionPaused} onReady={onArtReady} />
-          <ProductShowcase paused={motionPaused} />
-          <section id="get-started" className={surface.finale} aria-labelledby="download-finale" data-paused={motionPaused}>
-            <StarMark />
-            <h2 id="download-finale">Download <em>Aetheria</em></h2>
-            <p>Install Aetheria on Windows, Linux, or Android.</p>
-            <div className={surface.finaleActions}>
-              <Link href="/download" className={surface.action} data-glass-control>Choose your platform <Package size={16} aria-hidden="true" /></Link>
-              <Link href="/pricing" className={surface.textLink} data-glass-control>See plans</Link>
-            </div>
+    <>
+      <SEO description="Aetheria AI is a workspace for chat, coding, and desktop tasks you can review and approve. Download it for Windows, Linux, or Android." />
+      <div ref={root} className="paper-home">
+        <PaperHeader />
+        <main id="main-content" tabIndex={-1}>
+          <svg id="sheet" aria-hidden="true">
+            <g id="areas" />
+            <g id="lines" />
+          </svg>
+          <div id="items">
+            {pages.slice(0, 4).map(([title, subtitle, , , url]) => (
+              <a key={title} className="tile" href={url}>
+                <canvas width="900" height="540" aria-hidden="true" />
+                <strong>
+                  <span>{title}</span>
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 20 20"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.5"
+                  >
+                    <path d="M2 18L18 2M3 2H18V17" />
+                  </svg>
+                </strong>
+                <small>{subtitle}</small>
+              </a>
+            ))}
+          </div>
+          <button id="star" aria-label="Show page 2">
+            <svg viewBox="-64 -64 128 128">
+              <circle r="37" />
+              <path d="M0 -64 C5 -18 12 -6 64 0 C13 5 5 17 0 64 C-5 18 -13 5 -64 0 C-13 -5 -5 -18 0 -64Z" />
+            </svg>
+          </button>
+          <section hidden>
+            <button id="back">&larr; &nbsp; All sections</button>
+            <canvas width="900" height="540" aria-hidden="true" />
+            <h1 />
+            <p />
+            <a />
           </section>
         </main>
-        <Footer compact />
+        <footer>
+          <button aria-label="Previous page">&larr;</button>
+          <span aria-live="polite">01</span>
+          <em>/</em>02<button aria-label="Next page">&rarr;</button>
+        </footer>
       </div>
-      <StarCursor page={page} />
-    </div>
+    </>
   );
 }

@@ -13,9 +13,9 @@ ChartJS.register(
 );
 
 const metrics = [
-  { key: "input_tokens", label: "Input", color: "#aebfff" },
-  { key: "output_tokens", label: "Output", color: "#d6adff" },
-  { key: "total_tokens", label: "Total", color: "#f1e8ff" },
+  { key: "input_tokens", label: "Input", color: "#858077" },
+  { key: "output_tokens", label: "Output", color: "#b6b2a8" },
+  { key: "total_tokens", label: "Total", color: "#201f1b" },
 ] as const;
 
 type Tokens = Record<(typeof metrics)[number]["key"], number>;
@@ -41,13 +41,13 @@ const chartOptions: ChartOptions<ChartMode> = {
   animation: false,
   interaction: { mode: "index", intersect: false },
   scales: {
-    x: { grid: { display: false }, ticks: { color: "#bdbbd0", maxTicksLimit: 10 } },
-    y: { beginAtZero: true, grid: { color: "#2a2a42" }, ticks: {
-      color: "#bdbbd0",
+    x: { grid: { display: false }, ticks: { color: "#55534d", maxTicksLimit: 10 } },
+    y: { beginAtZero: true, grid: { color: "#ddd9ce" }, ticks: {
+      color: "#55534d",
       callback: (value) => compactQuantity.format(Number(value)),
     } },
   },
-  plugins: { legend: { labels: { color: "#e2dcef", boxWidth: 9, usePointStyle: true } } },
+  plugins: { legend: { labels: { color: "#201f1b", boxWidth: 9, usePointStyle: true } } },
 };
 
 export default function UsageCard({ usageData, timePeriod }: {
@@ -113,7 +113,7 @@ export default function UsageCard({ usageData, timePeriod }: {
             </table>
           </div>
         </>
-      ) : <p className={styles.empty}>No usage in this period. Activity appears here after you use the Aetheria app.</p>}
+      ) : <p>No usage in this period. Activity appears here after you use the Aetheria app.</p>}
       <dl aria-label="Lifetime totals">
         {metrics.map(({ key, label }) => (
           <div className={styles.metric} key={key}><dt>Lifetime {label.toLowerCase()}</dt><dd>{quantity.format(usageData.lifetime[key])}</dd></div>

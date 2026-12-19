@@ -1,0 +1,440 @@
+.paper-home * {
+  box-sizing: border-box;
+}
+.paper-home {
+  --ink: #201f1b;
+  --paper: #faf9f4;
+  --size: min(16vmin, 11vw);
+  color: var(--ink);
+  background: var(--paper);
+  font:
+    14px Arial,
+    sans-serif;
+}
+.paper-home {
+  margin: 0;
+  overflow: hidden;
+}
+.paper-home:after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 12;
+  background: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' width='180' height='180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.83' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23000' filter='url(%23n)' opacity='1' d='M0 0h180v180H0z'/%3E%3C/svg%3E");
+  opacity: 0.155;
+  mix-blend-mode: multiply;
+}
+.paper-home button,
+.paper-home a {
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  border: 0;
+  background: none;
+  text-decoration: none;
+  padding: 0;
+}
+.paper-home button:focus-visible,
+.paper-home a:focus-visible {
+  outline: 2px dotted;
+  outline-offset: 4px;
+}
+.paper-home header,
+.paper-home footer,
+.paper-home nav {
+  position: fixed;
+  background: #fcfbf6;
+  border: 1px solid #383630;
+  box-shadow: 0 3px 7px #3e352212;
+  z-index: 5;
+}
+.paper-home header,
+.paper-home footer {
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  border-radius: 60px;
+}
+.paper-home header {
+  top: 3vh;
+  height: 54px;
+  padding: 0 13px 0 20px;
+  gap: 28px;
+}
+.paper-home #home {
+  font:
+    26px "Times New Roman",
+    serif;
+  letter-spacing: -1.3px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.paper-home #home svg {
+  width: 30px;
+}
+.paper-home header a {
+  font-size: 13px;
+}
+.paper-home header a:hover,
+.paper-home #back:hover {
+  text-decoration: underline;
+}
+.paper-home #toggle {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+}
+.paper-home i,
+.paper-home i:before,
+.paper-home i:after {
+  display: block;
+  width: 21px;
+  height: 1.4px;
+  background: currentColor;
+  position: relative;
+}
+.paper-home i:before,
+.paper-home i:after {
+  content: "";
+  position: absolute;
+  top: -6px;
+}
+.paper-home i:after {
+  top: 6px;
+}
+.paper-home [aria-expanded="true"] i {
+  transform: rotate(45deg);
+}
+.paper-home [aria-expanded="true"] i:after {
+  transform: rotate(90deg);
+  top: 0;
+}
+.paper-home [aria-expanded="true"] i:before {
+  display: none;
+}
+.paper-home nav {
+  right: 0;
+  top: calc(100% + 8px);
+  width: 100%;
+  padding: 10px;
+  border-radius: 18px;
+}
+.paper-home nav a[data-section],
+.paper-home nav button {
+  font-size: 14px;
+  display: block;
+  text-align: left;
+  padding: min(1.4vh, 11px) 14px;
+  width: 100%;
+  border-radius: 10px;
+}
+.paper-home nav button:hover,
+.paper-home #toggle:hover,
+.paper-home footer button:hover {
+  background: #edece5;
+}
+.paper-home #toggle,
+.paper-home footer button {
+  border-radius: 50%;
+}
+.paper-home main,
+.paper-home #sheet {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.paper-home #areas path {
+  fill: transparent;
+  cursor: pointer;
+  transition: fill 0.4s;
+}
+.paper-home #areas .lit {
+  fill: #49371008;
+}
+.paper-home #lines {
+  stroke: #24221e;
+  stroke-width: 1.2;
+  fill: none;
+  pointer-events: none;
+}
+.paper-home .tile,
+.paper-home section,
+.paper-home #star {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  text-align: center;
+}
+.paper-home .tile {
+  width: 40%;
+  transition: opacity 0.25s;
+}
+.paper-home canvas {
+  display: block;
+  margin: auto;
+  width: min(28vh, 23vw, 320px);
+  height: auto;
+  transition: transform 0.5s;
+}
+.paper-home .tile.lit canvas {
+  transform: translateY(-5px) rotate(-3deg) scale(1.06);
+}
+.paper-home strong,
+.paper-home h1 {
+  font:
+    normal clamp(30px, min(6vh, 4vw), 84px)/1.04 "Times New Roman",
+    serif;
+  letter-spacing: -0.052em;
+}
+.paper-home strong {
+  position: relative;
+  display: inline-block;
+  margin: 1.1vh auto 1.25vh;
+}
+.paper-home strong svg {
+  width: 0.39em;
+  position: absolute;
+  left: calc(100% + 0.23em);
+  top: 0.23em;
+  transition: transform 0.3s;
+}
+.paper-home .lit strong svg {
+  transform: translate(3px, -3px);
+}
+.paper-home small,
+.paper-home p {
+  display: block;
+  font-size: clamp(13px, 1.08vw, 19px);
+  color: #58564f;
+  line-height: 1.5;
+}
+.paper-home #star {
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+}
+.paper-home #star svg {
+  width: 100%;
+  fill: var(--ink);
+  transition: transform 0.45s;
+}
+.paper-home #star circle {
+  fill: var(--paper);
+  stroke: var(--ink);
+  stroke-width: 1;
+}
+.paper-home #star:hover svg {
+  transform: rotate(90deg);
+}
+.paper-home footer {
+  bottom: 3vh;
+  font:
+    italic 16px Georgia,
+    serif;
+  gap: 9px;
+  padding: 2px 5px;
+  color: #79766e;
+  border-color: #aaa79d;
+}
+.paper-home footer span,
+.paper-home footer button {
+  color: var(--ink);
+}
+.paper-home footer button {
+  height: 33px;
+  width: 33px;
+  font: 19px Arial;
+}
+.paper-home section {
+  left: 50%;
+  top: 51%;
+  width: min(58vw, 600px);
+}
+.paper-home section canvas {
+  width: min(42vh, 40vw);
+}
+.paper-home h1 {
+  font-size: min(9vh, 7vw);
+  margin: 1vh 0;
+}
+.paper-home p {
+  font-size: clamp(16px, 1.35vw, 21px);
+  margin: 2vh auto 3vh;
+  max-width: 44ch;
+}
+.paper-home section a {
+  display: inline-block;
+  background: var(--ink);
+  color: var(--paper);
+  padding: 15px 24px;
+  border-radius: 30px;
+}
+.paper-home #back {
+  display: block;
+  margin: 0 auto 3vh;
+}
+.paper-home [hidden] {
+  display: none;
+}
+@media (max-aspect-ratio: 1/1) {
+  .paper-home {
+    --size: 17vw;
+  }
+  .paper-home header {
+    height: 46px;
+    gap: 18px;
+  }
+  .paper-home #home {
+    font-size: 23px;
+  }
+  .paper-home canvas {
+    width: 37vw;
+  }
+  .paper-home .tile {
+    width: 44%;
+  }
+  .paper-home strong {
+    font-size: 5.7vw;
+  }
+  .paper-home small {
+    font-size: clamp(12px, 2.3vw, 16px);
+    max-width: 19ch;
+    margin: auto;
+    text-wrap: balance;
+  }
+  .paper-home section {
+    width: 70vw;
+  }
+  .paper-home section canvas {
+    width: 60vw;
+  }
+  .paper-home h1 {
+    font-size: 10vw;
+  }
+}
+@media (max-height: 550px) {
+  .paper-home header,
+  .paper-home footer {
+    transform: translateX(-50%) scale(0.8);
+  }
+  .paper-home header {
+    top: 0;
+  }
+  .paper-home footer {
+    bottom: 0;
+  }
+  .paper-home small {
+    display: none;
+  }
+  .paper-home section canvas {
+    width: 27vh;
+  }
+  .paper-home #back,
+  .paper-home p {
+    margin: 1vh auto;
+  }
+  .paper-home section a {
+    padding: 9px 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .paper-home * {
+    transition: none !important;
+  }
+}
+@media (max-height: 720px) {
+  .paper-home section canvas {
+    width: min(29vh, 48vw);
+  }
+  .paper-home section p {
+    font-size: 14px;
+    line-height: 1.35;
+    margin: 1.5vh auto;
+  }
+  .paper-home #back {
+    margin-bottom: 1vh;
+  }
+  .paper-home section a {
+    padding: 11px 18px;
+  }
+}
+@media (max-height: 460px) {
+  .paper-home section canvas {
+    display: none;
+  }
+  .paper-home nav:not([hidden]) {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-aspect-ratio: 1/1) {
+  .paper-home canvas {
+    width: min(37vw, 25vh);
+  }
+  .paper-home strong {
+    font-size: min(5.7vw, 4.5vh);
+  }
+}
+
+.paper-home {
+  position: fixed;
+  inset: 0;
+  isolation: isolate;
+  color-scheme: light;
+}
+.paper-home svg {
+  display: inline-block;
+  vertical-align: baseline;
+}
+.paper-home #home svg {
+  height: 30px;
+}
+.paper-home nav {
+  max-height: calc(100dvh - 105px);
+  overflow-y: auto;
+}
+.paper-home nav a {
+  display: block;
+  padding: 10px 14px;
+  border-radius: 10px;
+}
+.paper-home nav a:hover {
+  background: #edece5;
+}
+.paper-home section {
+  max-height: 74dvh;
+  overflow: auto;
+  padding: 6px;
+}
+.paper-home .tile:nth-child(odd) {
+  left: 25%;
+}
+.paper-home .tile:nth-child(even) {
+  left: 75%;
+}
+.paper-home .tile:nth-child(1) {
+  top: 27%;
+}
+.paper-home .tile:nth-child(2) {
+  top: 26%;
+}
+.paper-home .tile:nth-child(3) {
+  top: 74%;
+}
+.paper-home .tile:nth-child(4) {
+  top: 73%;
+}
+.paper-home #star {
+  left: 50%;
+  top: 50%;
+}
+
+@media (max-height: 550px) {
+  .paper-home nav {
+    max-height: calc(125dvh - 80px);
+  }
+}

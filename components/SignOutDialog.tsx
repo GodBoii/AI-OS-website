@@ -50,7 +50,7 @@ export default function SignOutDialog({ dialogRef }: { dialogRef: RefObject<HTML
           {complete ? "Close" : "Cancel"}
         </button>
         {complete ? (
-          <Link href="/auth/login" className={styles.action} data-glass-control>Log in</Link>
+          <Link href="/auth/login" className={styles.action}>Log in</Link>
         ) : (
           <button type="button" className={styles.action} aria-disabled={pending} onClick={() => void confirmSignOut()}>
             {pending ? "Signing out…" : "Sign out"} <LogOut size={16} aria-hidden="true" />

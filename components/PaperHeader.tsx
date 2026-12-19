@@ -1,0 +1,104 @@
+import { useEffect, useRef, useState } from "react";
+import SignOutDialog from "./SignOutDialog";
+import { COOKIE_SETTINGS_EVENT } from "./CookiePreferences";
+import { pages } from "../lib/paper";
+
+export default function PaperHeader() {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [signedIn, setSignedIn] = useState(false);
+  useEffect(() => {
+    if (
+      !process.env.NEXT_PUBLIC_SUPABASE_URL ||
+      !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+    )
+      return;
+    let disposed = false;
+    let unsubscribe: (() => void) | undefined;
+    void import("../lib/supabaseClient")
+      .then(({ supabase }) => {
+        if (disposed) return;
+        const { data } = supabase.auth.onAuthStateChange((_, session) =>
+          setSignedIn(Boolean(session?.user)),
+        );
+        unsubscribe = () => data.subscription.unsubscribe();
+      })
+      .catch((error) =>
+        console.error("Could not load navigation session", error),
+      );
+    return () => {
+      disposed = true;
+      unsubscribe?.();
+    };
+  }, []);
+  const header = useRef<HTMLElement>(null);
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    if (!open) return;
+    function outside(e: MouseEvent) {
+      if (!header.current?.contains(e.target as Node)) setOpen(false);
+    }
+    function escape(e: KeyboardEvent) {
+      if (e.key === "Escape" && !document.querySelector("dialog[open]")) {
+        setOpen(false);
+        header.current?.querySelector<HTMLButtonElement>("#toggle")?.focus();
+      }
+    }
+    document.addEventListener("click", outside);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("click", outside);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [open]);
+  return (
+    <>
+        <header ref={header}>
+          <a href="/" id="home" aria-label="Aetheria home">
+            <svg viewBox="-50 -50 100 100">
+              <circle
+                r="30"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="3"
+              />
+              <path d="M0 -50 Q3 -3 50 0 Q3 3 0 50 Q-3 3 -50 0 Q-3 -3 0 -50" />
+            </svg>
+            Aetheria
+          </a>
+          <a href="/pricing">Pricing</a>
+          <button
+            id="toggle"
+            aria-label="Menu"
+            aria-expanded={open} onClick={() => setOpen(!open)}
+            aria-controls="menu"
+          >
+            <i />
+          </button>
+          <nav id="menu" hidden={!open} onClick={() => setOpen(false)}>
+            {pages.map(([title], i) => (
+              <a data-section key={title} href={pages[i][4]}>
+                0{i + 1} &nbsp; {title}
+              </a>
+            ))}
+            <a href={signedIn ? "/dashboard" : "/auth/login"}>
+              {signedIn ? "Dashboard" : "Log in"}
+            </a>
+            {signedIn && (
+              <button onClick={() => dialog.current?.showModal()}>
+                Sign out
+              </button>
+            )}
+            <a href="/terms">Terms</a>
+            <button
+              onClick={() =>
+                window.dispatchEvent(new Event(COOKIE_SETTINGS_EVENT))
+              }
+            >
+              Cookie settings
+            </button>
+          </nav>
+        </header>
+      <SignOutDialog dialogRef={dialog} />
+    </>
+  );
+}

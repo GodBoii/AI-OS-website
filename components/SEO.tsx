@@ -26,7 +26,7 @@ const SEO: React.FC<SEOProps> = ({
   const defaultTitle = `${SITE_NAME} | AI Workspace for Chat, Code & Desktop Tasks`;
   const defaultDescription =
     "A workspace for conversation, code, and computer tasks. Bring project context and connected tools into one place.";
-  const defaultOgImage = `${SITE_ORIGIN}/og-experience.png`;
+  const defaultOgImage = `${SITE_ORIGIN}/paper-home.png`;
 
   const metaTitle = title ? title : defaultTitle;
   const metaDescription = description ? description : defaultDescription;

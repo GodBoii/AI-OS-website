@@ -5,7 +5,7 @@ import { LogOut, Package, RefreshCw } from "lucide-react";
 import SEO from "../components/SEO";
 import Layout from "../components/Layout";
 import SignOutDialog from "../components/SignOutDialog";
-import StarMark from "../components/experience/StarMark";
+import StarMark from "../components/StarMark";
 import dynamic from "next/dynamic";
 import type { ConvexUsageData, TimePeriod } from "../components/UsageCard";
 import { downloads } from "../lib/downloads";
@@ -15,7 +15,7 @@ import styles from "../styles/surface.module.css";
 const UsageCard = dynamic(() => import("../components/UsageCard"), {
   loading: ({ error, retry }) => error
     ? <button onClick={retry} className={styles.textLink}>Retry loading chart</button>
-    : <p role="status" className={styles.empty}>Loading token usage…</p>,
+    : <p role="status">Loading token usage…</p>,
 });
 
 const periods: { id: TimePeriod; label: string }[] = [
@@ -107,9 +107,9 @@ export default function Dashboard() {
   const name = user?.user_metadata?.name || user?.email?.split("@")[0];
 
   return (
-    <Layout surface>
+    <Layout>
       <SEO title="Dashboard | Aetheria AI" description="View Aetheria usage, your plan, and client downloads." noIndex />
-      <div className={`${styles.page} ${styles.dashboard}`}>
+      <div>
         <header className={styles.dashboardHeader}>
           <div className={styles.intro}>
             <p className={styles.surfaceLabel}><StarMark /> Aetheria account</p>
@@ -127,7 +127,7 @@ export default function Dashboard() {
             <p role="status">Checking your session…</p>
           </div>
         ) : (
-          <div className={styles.accountGrid}>
+          <div>
             <section className={styles.panel} aria-labelledby="usage-heading">
               <div className={styles.panelHeader}>
                 <h2 id="usage-heading">Token usage</h2>
@@ -141,20 +141,20 @@ export default function Dashboard() {
                 </div>
               </div>
               {usage.kind === "ready" && <UsageCard usageData={usage.data} timePeriod={period} />}
-              {usage.kind === "loading" && <p role="status" className={styles.empty}>Loading token usage…</p>}
+              {usage.kind === "loading" && <p role="status">Loading token usage…</p>}
               {usage.kind === "signInRequired" && (
-                <div><p role="alert" className={styles.error}>Log in again to view your token usage.</p><Link href="/auth/login" className={styles.textLink} data-glass-control>Log in</Link></div>
+                <div><p role="alert">Log in again to view your token usage.</p><Link href="/auth/login" className={styles.textLink}>Log in</Link></div>
               )}
               {usage.kind === "error" && (
-                <div><p role="alert" className={styles.error}>Token usage is temporarily unavailable.</p><button type="button" className={styles.textLink} onClick={refreshUsage}>Try again</button></div>
+                <div><p role="alert">Token usage is temporarily unavailable.</p><button type="button" className={styles.textLink} onClick={refreshUsage}>Try again</button></div>
               )}
             </section>
-            <div className={styles.accountRail}>
-              <section className={`${styles.panel} ${styles.planPanel}`} aria-labelledby="plan-heading">
+            <div>
+              <section className={styles.panel} aria-labelledby="plan-heading">
                 <h2 id="plan-heading">Current plan</h2>
                 {plan.kind === "ready" ? <p><strong>{allowances[plan.data].name}</strong><br />{allowances[plan.data].allowance}</p> :
                   <p role="status">{plan.kind === "loading" ? "Loading plan…" : "Plan information is unavailable."}</p>}
-                <Link href="/pricing" className={styles.textLink} data-glass-control>Compare plans</Link>
+                <Link href="/pricing" className={styles.textLink}>Compare plans</Link>
               </section>
               <section className={styles.panel} aria-labelledby="account-heading">
                 <h2 id="account-heading">Account</h2>
@@ -166,9 +166,9 @@ export default function Dashboard() {
               <section className={styles.panel} aria-labelledby="client-heading">
                 <h2 id="client-heading">Install Aetheria</h2>
                 <div className={styles.clientLinks}>
-                  {downloads.map((platform) => <a href={platform.href} key={platform.id} data-glass-control>{platform.name} <Package size={15} aria-hidden="true" /></a>)}
+                  {downloads.map((platform) => <a href={platform.href} key={platform.id}>{platform.name} <Package size={15} aria-hidden="true" /></a>)}
                 </div>
-                <Link href="/download" className={styles.textLink} data-glass-control>Installation details</Link>
+                <Link href="/download" className={styles.textLink}>Installation details</Link>
               </section>
             </div>
           </div>

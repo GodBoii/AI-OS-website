@@ -1,11 +1,10 @@
-import { useEffect, useRef, useState } from "react";
 import type { IconType } from "react-icons";
 import { SiGithub, SiGmail, SiGoogledrive, SiGooglesheets, SiSupabase, SiVercel, SiWhatsapp } from "react-icons/si";
-import { ArrowDown, ArrowUpRight, Check } from "lucide-react";
+import { useState } from "react";
 import Link from "next/link";
-import StarMark from "./experience/StarMark";
+
 import PluginCatalog from "./PluginCatalog";
-import styles from "../styles/for-you.module.css";
+
 
 type Integration = {
   name: string;
@@ -70,116 +69,25 @@ const everydayTools: [Integration, ...Integration[]] = [
   },
 ];
 
-function Workflow({ title, items }: { title: string; items: [Integration, ...Integration[]] }) {
-  const [selected, setSelected] = useState(items[0]);
-  const SelectedIcon = selected.icon;
-
-  return (
-    <article className={styles.workflow}>
-      <div className={styles.workflowControls}>
-        <h3>{title}</h3>
-        <div className={styles.options} role="group" aria-label={`${title} workflow examples`}>
-          {items.map((item) => (
-            <button
-              key={item.name}
-              type="button"
-              className={styles.option}
-              aria-pressed={selected === item}
-              onClick={() => setSelected(item)}
-            >
-              <item.icon size={19} aria-hidden="true" />
-              <span>{item.name}</span>
-              <Check className={styles.selection} size={16} aria-hidden="true" />
-            </button>
-          ))}
-        </div>
-      </div>
-      <div className={styles.stage} aria-live="polite" aria-atomic="true">
-        <div className={styles.preview} key={selected.name}>
-          <div className={styles.previewHeading}>
-            <SelectedIcon size={17} aria-hidden="true" />
-            <span>{selected.task}</span>
-          </div>
-          <div className={styles.conversation}>
-            <p className={styles.prompt}>“{selected.prompt}”</p>
-            <div className={styles.result}>
-              <StarMark />
-              <div>
-                <span>Example result</span>
-                <p>{selected.result}</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </article>
-  );
-}
+const examples = [...developerTools, ...everydayTools];
 
 export default function ForYouSection() {
-  const page = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!page.current || typeof IntersectionObserver === "undefined") return;
-    const observer = new IntersectionObserver((entries) => {
-      for (const { target, isIntersecting } of entries) {
-        if (!isIntersecting) continue;
-        target.setAttribute("data-entered", "");
-        observer.unobserve(target);
-      }
-    }, { rootMargin: "0px 0px -12% 0px" });
-    page.current.querySelectorAll("section[id]").forEach((section) => observer.observe(section));
-    return () => observer.disconnect();
-  }, []);
-
-  return (
-    <div className={styles.page} ref={page}>
-      <div className={styles.container}>
-        <section className={styles.hero} aria-labelledby="plugins-title">
-          <div className={styles.heroArtwork} aria-hidden="true">
-            <div className={styles.heroArt} />
-            <div className={`${styles.orbitBadge} ${styles.brandBadge}`}><StarMark /></div>
-            <div className={`${styles.orbitBadge} ${styles.appBadge}`}>
-              <SiGithub /> <SiGmail /> <SiGoogledrive />
-            </div>
-          </div>
-          <div className={styles.heroCopy}>
-            <p className={styles.kicker}>Aetheria plugins</p>
-            <h1 id="plugins-title" className={styles.title}>Your apps.<br /><em>One conversation.</em></h1>
-            <p className={styles.intro}>Bring the tools you work in every day into Aetheria. Draft from your inbox, review a pull request, or find a file without breaking the thread.</p>
-            <div className={styles.heroActions}>
-              <a className={styles.primaryLink} href="#plugin-catalog">Browse plugins <ArrowDown size={16} aria-hidden="true" /></a>
-              <a className={`${styles.textLink} ${styles["t-learn"]}`} href="#workflow-examples">
-                See workflows
-                <span className={styles["t-learn-chevron"]} aria-hidden="true">
-                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
-                    <path className={`${styles["t-learn-arm"]} ${styles["t-learn-arm-top"]}`} d="M6 4L10 8" />
-                    <path className={`${styles["t-learn-arm"]} ${styles["t-learn-arm-bot"]}`} d="M10 8L6 12" />
-                  </svg>
-                </span>
-              </a>
-            </div>
-          </div>
-        </section>
-
-        <section className={styles.section} id="workflow-examples" aria-labelledby="workflow-title">
-          <div className={styles.sectionHeading}>
-            <h2 id="workflow-title">See the tools <em>in action.</em></h2>
-            <p>Choose an app to see what you could ask Aetheria to do.</p>
-          </div>
-          <div className={styles.workflows}>
-            <Workflow title="Build and ship" items={developerTools} />
-            <Workflow title="Everyday work" items={everydayTools} />
-          </div>
-        </section>
-
-        <PluginCatalog />
-
-        <div className={styles.download}>
-          <p>Connect your accounts in the Aetheria app.</p>
-          <Link className={styles.textLink} href="/download">Get Aetheria <ArrowUpRight size={17} aria-hidden="true" /></Link>
-        </div>
-      </div>
-    </div>
-  );
+  const [selected, setSelected] = useState(examples[0]);
+  return <>
+    <h1>Your apps, <em>one conversation.</em></h1>
+    <p>Choose an app to try an example, or <a href="#plugin-catalog">browse all plugins</a>.</p>
+    <section id="workflow-examples">
+      <div className="options">{examples.map(item =>
+        <button key={item.name} aria-pressed={item === selected} onClick={() => setSelected(item)}>
+          <item.icon size={16}/>{item.name}
+        </button>)}</div>
+      <article aria-live="polite">
+        <h2>{selected.task}</h2>
+        <blockquote>&ldquo;{selected.prompt}&rdquo;</blockquote>
+        <p>{selected.result}</p>
+      </article>
+    </section>
+    <PluginCatalog />
+    <Link className="primary-cta" href="/download">Get Aetheria &nearr;</Link>
+  </>;
 }
