@@ -159,7 +159,7 @@ export default function Changelog({ initialReleases }: ChangelogProps) {
           ) : (
             <div>
               {releases.map((release) => (
-                <article key={release.id}>
+                <article className="timeline-entry" key={release.id}>
                   <div className={styles.releaseMeta}>
                     <span>{release.tag_name}</span>
                     <p>
