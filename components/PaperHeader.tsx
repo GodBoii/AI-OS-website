@@ -92,7 +92,7 @@ export default function PaperHeader() {
             aria-label="Menu"
             aria-expanded={open}
             onClick={() => {
-              playPaperSound(open ? "fold" : "sketch");
+              playPaperSound(open ? "menuClose" : "menuOpen", 240);
               setOpen(!open);
             }}
             aria-controls="menu"
