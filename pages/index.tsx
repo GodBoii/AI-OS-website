@@ -9,7 +9,7 @@ export default function Home() {
   return (
     <>
       <SEO description="Aetheria AI is a workspace for chat, coding, and desktop tasks you can review and approve. Download it for Windows, Linux, or Android." />
-      <div ref={root} className="paper-home">
+      <div ref={root} className="paper-home" data-intro="logo">
         <PaperHeader />
         <main id="main-content" tabIndex={-1}>
           <svg id="sheet" aria-hidden="true">
@@ -22,15 +22,6 @@ export default function Home() {
                 <canvas width="900" height="540" aria-hidden="true" />
                 <strong>
                   <span>{title}</span>
-                  <svg
-                    aria-hidden="true"
-                    viewBox="0 0 20 20"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.5"
-                  >
-                    <path d="M2 18L18 2M3 2H18V17" />
-                  </svg>
                 </strong>
                 <small>{subtitle}</small>
               </a>
@@ -43,7 +34,7 @@ export default function Home() {
             </svg>
           </button>
           <section hidden>
-            <button id="back">&larr; &nbsp; All sections</button>
+            <button id="back">All sections</button>
             <canvas width="900" height="540" aria-hidden="true" />
             <h1 />
             <p />
@@ -51,9 +42,9 @@ export default function Home() {
           </section>
         </main>
         <footer>
-          <button aria-label="Previous page">&larr;</button>
-          <span aria-live="polite">01</span>
-          <em>/</em>02<button aria-label="Next page">&rarr;</button>
+          <button aria-label="Page 1" aria-pressed="true">01</button>
+          <em aria-hidden="true">/</em>
+          <button aria-label="Page 2" aria-pressed="false">02</button>
         </footer>
       </div>
     </>
