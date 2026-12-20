@@ -18,7 +18,7 @@ export default function Contact() {
         </header>
         <div>
           <section aria-labelledby="contact-heading">
-            <h2 id="contact-heading">Get in touch</h2>
+            <h2 className="sr-only" id="contact-heading">Get in touch</h2>
             <div className={styles.contactMethods}>
               <a href="mailto:aetheria.ai28@gmail.com">
                 <Mail aria-hidden="true" />
@@ -33,7 +33,7 @@ export default function Contact() {
             </div>
           </section>
           <figure className={styles.contactFounder}>
-            <Image src="/Prajwal.jpg" alt="" width={72} height={72} />
+            <Image src="/Prajwal.jpg" alt="" width={96} height={96} />
             <figcaption><strong>Prajwal Ghadge</strong><span>Founder &amp; developer</span></figcaption>
           </figure>
         </div>
