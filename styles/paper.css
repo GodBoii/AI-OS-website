@@ -80,7 +80,7 @@
 }
 .paper-home header a:hover,
 .paper-home #back:hover {
-  text-decoration: underline;
+  color: #686358;
 }
 .paper-home #toggle {
   width: 38px;
@@ -195,16 +195,6 @@
   display: inline-block;
   margin: 1.1vh auto 1.25vh;
 }
-.paper-home strong svg {
-  width: 0.39em;
-  position: absolute;
-  left: calc(100% + 0.23em);
-  top: 0.23em;
-  transition: transform 0.3s;
-}
-.paper-home .lit strong svg {
-  transform: translate(3px, -3px);
-}
 .paper-home small,
 .paper-home p {
   display: block;
@@ -240,14 +230,13 @@
   color: #79766e;
   border-color: #aaa79d;
 }
-.paper-home footer span,
-.paper-home footer button {
+.paper-home footer button[aria-pressed="true"] {
   color: var(--ink);
 }
 .paper-home footer button {
   height: 33px;
   width: 33px;
-  font: 19px Arial;
+  font: inherit;
 }
 .paper-home section {
   left: 50%;
@@ -255,15 +244,15 @@
   width: min(58vw, 600px);
 }
 .paper-home section canvas {
-  width: min(42vh, 40vw);
+  width: min(36vh, 40vw);
 }
 .paper-home h1 {
-  font-size: min(9vh, 7vw);
+  font-size: min(8vh, 7vw);
   margin: 1vh 0;
 }
 .paper-home p {
   font-size: clamp(16px, 1.35vw, 21px);
-  margin: 2vh auto 3vh;
+  margin: 1.5vh auto 2vh;
   max-width: 44ch;
 }
 .paper-home section a {
@@ -275,7 +264,7 @@
 }
 .paper-home #back {
   display: block;
-  margin: 0 auto 3vh;
+  margin: 0 auto 1.5vh;
 }
 .paper-home [hidden] {
   display: none;
@@ -343,7 +332,6 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .paper-home .tile:is(.lit, :focus-visible) canvas,
-  .paper-home .lit strong svg,
   .paper-home #star:hover svg {
     transform: none;
   }
@@ -413,7 +401,14 @@
 .paper-home section {
   max-height: 74dvh;
   overflow: auto;
+  scrollbar-width: none;
   padding: 6px;
+}
+.paper-home section::-webkit-scrollbar {
+  display: none;
+}
+.paper-home section.moving {
+  overflow: clip;
 }
 .paper-home .tile:nth-child(odd) {
   left: 25%;
@@ -445,11 +440,32 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .paper-home #lines path {
-    animation: draw-seam 760ms cubic-bezier(.2,.7,.25,1) backwards;
+  .paper-home[data-intro="logo"] #lines path {
+    stroke-dasharray: 1;
   }
-  .paper-home header {
-    animation: paper-arrive 420ms ease-out backwards;
+  .paper-home[data-intro="logo"] #lines path:not([stroke-dashoffset]) {
+    stroke-dashoffset: 1;
+  }
+  .paper-home[data-intro="logo"] :is(header, footer, #items),
+  .paper-home[data-intro="logo"] ~ [aria-labelledby="cookie-notice-heading"] {
+    visibility: hidden;
+  }
+  .paper-home[data-intro="logo"] #areas {
+    pointer-events: none;
+  }
+  .paper-home[data-intro="logo"] #star svg {
+    animation: ink-star 550ms cubic-bezier(.2,.7,.25,1) backwards;
+  }
+  .paper-home[data-intro="sketch"] :is(header, footer),
+  .paper-home[data-intro="sketch"] ~ [aria-labelledby="cookie-notice-heading"] {
+    animation: paper-arrive 850ms cubic-bezier(.2,.7,.25,1) backwards;
+  }
+  .paper-home[data-intro="sketch"] .tile strong,
+  .paper-home[data-intro="sketch"] .tile small {
+    animation: ink-label 750ms 420ms ease-out backwards;
+  }
+  .paper-home[data-intro="sketch"] .tile small {
+    animation-delay: 670ms;
   }
   .paper-home #toggle i,
   .paper-home #toggle i::after {
@@ -489,9 +505,15 @@
   }
   .reader .leaves { animation-delay: 65ms }
 }
-@keyframes draw-seam {
-  from { stroke-dasharray: 1; stroke-dashoffset: 1 }
-  to { stroke-dasharray: 1; stroke-dashoffset: 0 }
+@keyframes ink-star {
+  from { opacity: .25; transform: rotate(-25deg) scale(.74) }
+}
+@keyframes ink-label {
+  from { opacity: 0; clip-path: inset(0 100% 0 0); translate: 0 5px }
+  to { opacity: 1; clip-path: inset(0 -3px -4px -3px); translate: 0 0 }
+}
+@media (scripting: none) {
+  .paper-home[data-intro="logo"] :is(header, footer, #items) { visibility: visible }
 }
 @keyframes paper-arrive {
   from { opacity: 0; translate: 0 10px }
