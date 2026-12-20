@@ -1,3 +1,4 @@
+import { allowance, isPaidPlan, plans, type Plan } from "../lib/plans";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/router";
@@ -25,12 +26,6 @@ const periods: { id: TimePeriod; label: string }[] = [
   { id: "all", label: "All loaded" },
 ];
 
-const allowances = {
-  free: { name: "Core", allowance: "50,000 tokens per day" },
-  pro: { name: "Pro", allowance: "5 million tokens per month" },
-  elite: { name: "Elite", allowance: "50 million tokens per month" },
-};
-type Plan = keyof typeof allowances;
 type Resource<T> = { kind: "loading" } | { kind: "ready"; data: T } | { kind: "error" };
 type Usage = Resource<ConvexUsageData> | { kind: "signInRequired" };
 
@@ -70,7 +65,7 @@ export default function Dashboard() {
         throw new Error("Invalid profile");
       }
       const value = profile.plan_type ?? "free";
-      if (value !== "free" && value !== "pro" && value !== "elite") throw new Error("Unknown plan");
+      if (value !== "free" && !isPaidPlan(value)) throw new Error("Unknown plan");
       if (!controller.signal.aborted) setPlan({ kind: "ready", data: value });
     }).catch(() => {
       if (!controller.signal.aborted) setPlan({ kind: "error" });
@@ -152,7 +147,7 @@ export default function Dashboard() {
             <div>
               <section className={styles.panel} aria-labelledby="plan-heading">
                 <h2 id="plan-heading">Current plan</h2>
-                {plan.kind === "ready" ? <p><strong>{allowances[plan.data].name}</strong><br />{allowances[plan.data].allowance}</p> :
+                {plan.kind === "ready" ? <p><strong>{plans[plan.data].name}</strong><br />{allowance(plan.data)}</p> :
                   <p role="status">{plan.kind === "loading" ? "Loading plan…" : "Plan information is unavailable."}</p>}
                 <Link href="/pricing" className={styles.textLink}>Compare plans</Link>
               </section>
