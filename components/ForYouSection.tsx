@@ -11,7 +11,7 @@ type Integration = {
   icon: IconType;
   task: string;
   prompt: string;
-  result: string;
+  result: React.ReactNode;
 };
 
 const developerTools: [Integration, ...Integration[]] = [
@@ -20,21 +20,21 @@ const developerTools: [Integration, ...Integration[]] = [
     icon: SiGithub,
     task: "Review a pull request",
     prompt: "Review the open pull request and explain what changed.",
-    result: "A summary of the diff, with the files and changes worth a closer look.",
+    result: <code>theme.css &nbsp; <span className="plus">+12</span> <span className="minus">−4</span></code>,
   },
   {
     name: "Vercel",
     icon: SiVercel,
     task: "Deploy a project",
     prompt: "Deploy this project and show me the build logs.",
-    result: "The deployment status and build logs together, so you can see what shipped or what needs fixing.",
+    result: <code>✓ Build &nbsp; → &nbsp; ✓ Deploy &nbsp; → &nbsp; Live</code>,
   },
   {
     name: "Supabase",
     icon: SiSupabase,
     task: "Explore a database",
     prompt: "Show me how the tables in this project fit together.",
-    result: "An overview of the schema, with key tables and their relationships explained.",
+    result: <code>users.id &nbsp; ⟵ &nbsp; posts.author_id</code>,
   },
 ];
 
@@ -44,28 +44,28 @@ const everydayTools: [Integration, ...Integration[]] = [
     icon: SiGmail,
     task: "Draft an email reply",
     prompt: "Summarize this thread and draft a short reply.",
-    result: "The decisions from the thread and a draft reply you can review before sending.",
+    result: <div>Draft · Friday works for me. I’ll bring the launch brief.</div>,
   },
   {
     name: "Google Drive",
     icon: SiGoogledrive,
     task: "Find project files",
     prompt: "Find the project notes we were working on last week.",
-    result: "A shortlist of relevant documents, so you can reopen the notes and pick up where you left off.",
+    result: <div>📄 Launch notes.docx &nbsp; · &nbsp; 📄 Brief.pdf</div>,
   },
   {
     name: "Google Sheets",
     icon: SiGooglesheets,
     task: "Summarize a spreadsheet",
     prompt: "Look through this spreadsheet and summarize the changes.",
-    result: "A summary of what changed in the sheet and the numbers that deserve your attention.",
+    result: <div className="slide">Orders ↑ 24% <span><i style={{height:25}}/><i style={{height:31}}/></span></div>,
   },
   {
     name: "WhatsApp Business",
     icon: SiWhatsapp,
     task: "Collect open questions",
     prompt: "Collect the open questions from my business messages.",
-    result: "A list of unanswered questions gathered from the conversations you’re working through.",
+    result: <div>01 &nbsp; Is pickup available? <br/>02 &nbsp; When will orders ship?</div>,
   },
 ];
 
@@ -75,17 +75,16 @@ export default function ForYouSection() {
   const [selected, setSelected] = useState(examples[0]);
   return <>
     <h1>Your apps, <em>one conversation.</em></h1>
-    <p>Choose an app to try an example, or <a href="#plugin-catalog">browse all plugins</a>.</p>
+    <p><a href="#plugin-catalog">Browse all plugins &rarr;</a></p>
     <section id="workflow-examples">
       <div className="options">{examples.map(item =>
-        <button key={item.name} aria-pressed={item === selected} onClick={() => setSelected(item)}>
-          <item.icon size={16}/>{item.name}
+        <button title={item.name} aria-label={item.name} key={item.name} aria-pressed={item === selected} onClick={() => setSelected(item)}>
+          <item.icon size={16}/><span>{item.name}</span>
         </button>)}</div>
-      <article aria-live="polite">
-        <h2>{selected.task}</h2>
-        <blockquote>&ldquo;{selected.prompt}&rdquo;</blockquote>
-        <p>{selected.result}</p>
-      </article>
+      <figure className="sample scene" key={selected.name} aria-live="polite">
+        <figcaption><selected.icon />{selected.task}<small>Example</small></figcaption>
+        <div><q>{selected.prompt}</q>{selected.result}</div>
+      </figure>
     </section>
     <PluginCatalog />
     <Link className="primary-cta" href="/download">Get Aetheria &nearr;</Link>
