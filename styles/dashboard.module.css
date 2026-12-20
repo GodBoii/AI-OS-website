@@ -59,7 +59,10 @@
 }
 .metrics div + div { border-left:1px solid var(--line); padding-left:clamp(10px,2vw,30px) }
 .metrics dt,.account dt { color:var(--muted); font-size:13px }
-.metrics dt { display:flex; align-items:center; gap:7px }
+.metrics dt button { display:flex; align-items:center; gap:7px; padding:6px 0; margin:-6px 0 }
+.metrics dt button:hover { text-decoration:underline }
+.metrics dt button[aria-pressed=false] { text-decoration:line-through }
+.metrics dt button[aria-pressed=false] i { opacity:.25 }
 .metrics i { width:9px; height:9px; border-radius:50% }
 .metrics dd { font:clamp(24px,2.7vw,38px)/1.2 Georgia,serif; letter-spacing:-.04em; margin-top:6px; font-variant-numeric:tabular-nums }
 .chart { position:relative; height:clamp(215px,29vh,315px); margin-bottom:18px }
@@ -103,4 +106,14 @@
   .metrics { padding-block:14px }
   .panelHeader { margin-bottom:14px }
   .tableBox th,.tableBox td { padding:8px 4px; font-size:12px }
+}
+@media(max-width:370px) {
+  .filters button { padding:0 5px }
+  .filters .refresh { margin-left:0; width:32px }
+}
+@media(max-width:620px) {
+  .largeTotals { display:block }
+  .largeTotals div { display:flex; align-items:center; justify-content:space-between }
+  .largeTotals div + div { border:0; padding:0; margin-top:5px }
+  .largeTotals dd { margin:0; font-size:20px }
 }
