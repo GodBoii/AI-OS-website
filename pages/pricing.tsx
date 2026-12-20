@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Mail } from "lucide-react";
+import { Mail, Layers } from "lucide-react";
 import SEO from "../components/SEO";
 import Layout from "../components/Layout";
 import styles from "../styles/surface.module.css";
@@ -22,8 +22,8 @@ export default function Pricing() {
         <section aria-label="Aetheria plans">
           {plans.map((plan) => (
             <article className={styles.plan} key={plan.name}>
-              <h2>{plan.name}</h2>
-              <p>{plan.summary}</p>
+              <h2><Layers size={21} aria-hidden /> {plan.name}</h2>
+
               <div className={styles.price}>₹{plan.price}<small>/ month</small></div>
               <div className={styles.allowance}>{plan.allowance}</div>
               {plan.name === "Core" ? (
