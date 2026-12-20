@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { useRouter } from "next/router";
 import SEO from "../components/SEO";
 import PaperHeader from "../components/PaperHeader";
+import { Volume2 } from "lucide-react";
 import { pages, mountPaper } from "../lib/paper";
 
 export default function Home() {
@@ -40,6 +41,9 @@ export default function Home() {
       <SEO description="Aetheria AI is a workspace for chat, coding, and desktop tasks you can review and approve. Download it for Windows, Linux, or Android." />
       <div ref={root} className="paper-home" data-intro="logo">
         <PaperHeader />
+        <button id="hear-sketch" hidden>
+          <Volume2 size={16} aria-hidden="true" /> Hear sketch
+        </button>
         <main id="main-content" tabIndex={-1}>
           <svg id="sheet" aria-hidden="true">
             <g id="areas" />
