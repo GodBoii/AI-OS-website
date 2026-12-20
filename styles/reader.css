@@ -73,3 +73,70 @@ input:not([type=checkbox]) { display:block; background:transparent; width:100%; 
   .leaves article { padding-block:14px }
   .leaves h1 { font-size:min(4.3vw,6.5vh) }
 }
+
+/* The pen drawing and masthead remain separate from the turning sheet. */
+@media (prefers-reduced-motion:no-preference) {
+  .paper-home section:not([hidden]) canvas,.plate canvas { view-transition-name:ink-drawing }
+  .paper-home header { view-transition-name:masthead }
+  ::view-transition-group(ink-drawing) { animation-duration:700ms; animation-timing-function:cubic-bezier(.22,.8,.22,1) }
+  ::view-transition-old(root) { animation:sheet-away 340ms ease-in both }
+  ::view-transition-new(root) { animation:sheet-in 610ms 80ms cubic-bezier(.2,.8,.25,1) both }
+  ::view-transition-group(masthead) { z-index:2 }
+  /* Capture fully painted leaves. Keep animation clocks running to avoid a second entrance. */
+  :root:active-view-transition .reader :is(.plate,.leaves,.scene) { animation-delay:-1s }
+  .seal svg { animation:turn-seal 780ms cubic-bezier(.2,.8,.25,1) }
+}
+@keyframes sheet-away { to { opacity:0; transform:translateX(-4%) } }
+@keyframes sheet-in { from { opacity:0; clip-path:polygon(0 0,30% 0,16% 100%,0 100%) }
+  to { opacity:1; clip-path:polygon(0 0,120% 0,100% 100%,0 100%) } }
+
+@keyframes turn-seal { from { transform:rotate(-135deg) } }
+
+.examples,.sample,.privacy-flow { break-inside:avoid }
+.examples .options,#workflow-examples .options { gap:5px; margin:10px 0 14px }
+.examples button,#workflow-examples button { padding:6px 10px; font-size:13px }
+.sample { margin:0 0 18px; border:1px solid var(--rule); border-radius:10px; overflow:hidden; background:#fffef9; box-shadow:0 4px 0 #eae7dc }
+.sample figcaption,.sample > div > div,.privacy-flow div { display:flex; align-items:center; gap:10px }
+.sample figcaption { background:#efede4; border-bottom:1px solid var(--rule); padding:9px 14px; font:14px Georgia,serif }
+.sample small { margin-left:auto; font:10px monospace; text-transform:uppercase; letter-spacing:.1em }
+.sample > div { padding:14px; display:grid; gap:8px; min-height:105px; align-content:center; font-size:14px }
+.sample svg,.privacy-flow svg { width:18px; height:18px; flex:none }
+.sample q { font:italic 19px/1.3 Georgia,serif; margin-bottom:5px }
+.sources { color:#36645b; font:bold 12px monospace }
+.minus,.plus { padding:3px 8px }
+.minus { color:#893c2e; background:#fbe9e2 }
+.plus { color:#235343; background:#e2f0e5 }
+.slide { font:italic 22px Georgia,serif; justify-content:space-around }
+.slide span { display:flex; align-items:flex-end; gap:5px; border-bottom:1px solid }
+.slide i { width:14px; background:#497568 }
+.slide i:last-child { background:#be613e }
+.circled { border:2px solid #b55331; border-radius:50%; padding:7px; transform:rotate(-6deg) }
+.support-dot { display:inline-block; width:10px; height:10px; border:1px solid; border-radius:50% }
+.support-dot.builtIn { background:#497568 }
+.support-dot.related { background:linear-gradient(90deg,#bd673a 50%,transparent 50%) }
+.leaves .timeline-entry { border-left:1px solid var(--rule); padding-left:20px; position:relative; margin-left:7px }
+.timeline-entry:before { content:""; position:absolute; left:-6px; top:20px; width:11px; height:11px; border-radius:50%; background:var(--ink) }
+.privacy-flow { margin:14px 0; font-size:14px }
+.privacy-flow div { padding:10px; background:#e2eee6 }
+.privacy-flow div+div { background:#f1e8da }
+.privacy-flow strong { margin-left:auto }
+@media(prefers-reduced-motion:no-preference) {
+ .scene { animation:sample-in .38s ease-out both }
+ .slide i { animation:grow-bar .5s ease-out both; transform-origin:bottom }
+}
+@keyframes sample-in { from { opacity:0; translate:0 9px } }
+@keyframes grow-bar { from { transform:scaleY(0) } }
+@media(max-height:700px),(max-width:550px) {
+ .examples { break-inside:auto }
+ .sample > div { padding:10px; min-height:80px }
+ .sample { margin-bottom:12px }
+ .scene h2 { font-size:23px }
+}
+#comparison,#plugin-catalog { break-before:column }
+@media(max-height:760px) and (max-width:900px) {
+ #workflow-examples button span { display:none }
+ #workflow-examples button { padding:0; width:12%; aspect-ratio:1; justify-content:center }
+ #workflow-examples .options { gap:0; justify-content:space-between }
+ #workflow-examples .sample q { font-size:16px }
+ #workflow-examples .sample > div { font-size:13px }
+}
