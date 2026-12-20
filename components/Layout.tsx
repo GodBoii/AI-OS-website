@@ -104,7 +104,7 @@ export default function Layout({ children }: { children: ReactNode }) {
       <aside className="plate">
         <canvas ref={art} width="900" height="540" aria-hidden="true" />
         <div>{title}</div>
-        <a href="/">← All sections</a>
+        <a href="/">All sections</a>
       </aside>
       <svg className="seam" viewBox="0 0 100 800" preserveAspectRatio="none" aria-hidden="true">
         <path d="M33 -1 C190 148 -48 229 50 400 C132 548 -90 672 62 801" />
@@ -113,9 +113,9 @@ export default function Layout({ children }: { children: ReactNode }) {
       <main id="main-content" tabIndex={-1}>
         <div ref={viewport} className="leaves">{children}</div>
         {count > 1 && <nav className="turn" aria-label="Page controls">
-          <button disabled={!current} onClick={() => turn(-1)} aria-label="Previous page">←</button>
+          <button disabled={!current} onClick={() => turn(-1)} aria-label="Previous page">Prev</button>
           <span aria-live="polite">{current + 1} / {count}</span>
-          <button disabled={current >= count - 1} onClick={() => turn(1)} aria-label="Next page">→</button>
+          <button disabled={current >= count - 1} onClick={() => turn(1)} aria-label="Next page">Next</button>
         </nav>}
       </main>
     </div>
