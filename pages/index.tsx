@@ -1,9 +1,38 @@
 import { useEffect, useRef } from "react";
+import { useRouter } from "next/router";
 import SEO from "../components/SEO";
 import PaperHeader from "../components/PaperHeader";
 import { pages, mountPaper } from "../lib/paper";
 
 export default function Home() {
+  const router = useRouter();
+  const entering = useRef(false);
+
+  async function openDetail(event: React.MouseEvent<HTMLAnchorElement>) {
+    if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    if (entering.current) return;
+    entering.current = true;
+    const path = event.currentTarget.pathname;
+    const navigate = async () => {
+      if (await router.push(path)) {
+        document.getElementById("main-content")?.focus({ preventScroll: true });
+      }
+    };
+    try {
+      if (typeof document.startViewTransition === "function" &&
+          !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        await document.startViewTransition(navigate).finished;
+      } else {
+        await navigate();
+      }
+    } catch (error) {
+      if (!(error as { cancelled?: boolean }).cancelled) location.assign(path);
+    } finally {
+      entering.current = false;
+    }
+  }
+
   const root = useRef<HTMLDivElement>(null);
   useEffect(() => mountPaper(root.current), []);
   return (
@@ -38,7 +67,9 @@ export default function Home() {
             <canvas width="900" height="540" aria-hidden="true" />
             <h1 />
             <p />
-            <a />
+            <a onClick={openDetail}
+              onMouseEnter={e => void router.prefetch(e.currentTarget.pathname)}
+              onFocus={e => void router.prefetch(e.currentTarget.pathname)} />
           </section>
         </main>
         <footer>
