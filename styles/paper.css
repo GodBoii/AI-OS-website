@@ -171,15 +171,15 @@
 }
 .paper-home .tile {
   width: 40%;
-  transition: opacity 0.25s;
 }
 .paper-home canvas {
   display: block;
   margin: auto;
   width: min(28vh, 23vw, 320px);
   height: auto;
-  transition: transform 0.5s;
+  transition: transform 420ms cubic-bezier(.2,.75,.22,1);
 }
+.paper-home .tile:focus-visible canvas,
 .paper-home .tile.lit canvas {
   transform: translateY(-5px) rotate(-3deg) scale(1.06);
 }
@@ -342,6 +342,11 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .paper-home .tile:is(.lit, :focus-visible) canvas,
+  .paper-home .lit strong svg,
+  .paper-home #star:hover svg {
+    transform: none;
+  }
   .paper-home * {
     transition: none !important;
   }
@@ -437,4 +442,57 @@
   .paper-home nav {
     max-height: calc(125dvh - 80px);
   }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .paper-home #lines path {
+    animation: draw-seam 760ms cubic-bezier(.2,.7,.25,1) backwards;
+  }
+  .paper-home header {
+    animation: paper-arrive 420ms ease-out backwards;
+  }
+  .paper-home #toggle i,
+  .paper-home #toggle i::after {
+    transition: transform 260ms ease, top 200ms ease;
+  }
+  .paper-home nav {
+    transform-origin: top right;
+    transition: opacity 160ms ease, transform 240ms cubic-bezier(.2,.8,.3,1),
+      display 240ms allow-discrete;
+  }
+  .paper-home nav[hidden] {
+    opacity: 0;
+    transform: translateY(-6px) scale(.96);
+    pointer-events: none;
+  }
+  @starting-style {
+    .paper-home nav:not([hidden]) {
+      opacity: 0;
+      transform: translateY(-6px) scale(.96);
+    }
+  }
+  .paper-home :is(nav a, button, section a),
+  .reader :is(.turn button, .options button, .primary-cta, .auth-submit, .google-button) {
+    transition: background-color 180ms, color 180ms, scale 180ms, box-shadow 220ms;
+  }
+  .paper-home :is(button, section a):active,
+  .reader :is(button:enabled, .primary-cta):active {
+    scale: .96;
+  }
+  .paper-home section a:hover,
+  .reader :is(.primary-cta, .auth-submit):hover {
+    scale: 1.035;
+    box-shadow: 0 5px 12px #372d221f;
+  }
+  .reader .plate, .reader .leaves {
+    animation: paper-arrive 460ms cubic-bezier(.2,.75,.22,1) backwards;
+  }
+  .reader .leaves { animation-delay: 65ms }
+}
+@keyframes draw-seam {
+  from { stroke-dasharray: 1; stroke-dashoffset: 1 }
+  to { stroke-dasharray: 1; stroke-dashoffset: 0 }
+}
+@keyframes paper-arrive {
+  from { opacity: 0; translate: 0 10px }
 }
