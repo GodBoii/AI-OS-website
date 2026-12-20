@@ -14,7 +14,7 @@
 .support details[open] svg { transform:rotate(180deg) }
 .platforms,.legalNav ul { list-style:none; padding:0 }
 .platforms li { display:grid; grid-template-columns:32px 1fr auto; align-items:center; gap:6px 14px; break-inside:avoid }
-.platformIcon svg { width:26px; height:26px }
+.platformIcon svg { width:30px; height:30px }
 .platforms p,.version,.releaseMeta,.contactMethods small,.contactFounder span { font-size:14px; color:var(--muted); margin:0 }
 .version { grid-column:2 }
 .version strong { margin-right:8px }
@@ -70,7 +70,9 @@
  .plan .action { padding:9px 11px }
  .platforms li { grid-template-columns:1fr auto; gap:6px }
  .platforms .action { grid-column:2; padding:9px 12px }
- .platformIcon { display:none }
+ .platformIcon { grid-area:1/1; align-self:start }
+ .platforms li > div { grid-area:1/1; padding-left:34px }
+ .platformIcon svg { width:24px; height:24px }
  .version { grid-column:1 }
  .cookies { padding:15px }
 }
