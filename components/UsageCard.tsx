@@ -1,21 +1,22 @@
 import { useState } from "react";
 import {
-  BarController, BarElement, CategoryScale, Chart as ChartJS, Legend,
+  BarController, BarElement, CategoryScale, Chart as ChartJS,
   LinearScale, LineController, LineElement, PointElement, Tooltip,
   type ChartData, type ChartOptions,
 } from "chart.js";
 import { Chart } from "react-chartjs-2";
-import styles from "../styles/surface.module.css";
+import { ChevronDown } from "lucide-react";
+import styles from "../styles/dashboard.module.css";
 
 ChartJS.register(
-  BarController, BarElement, CategoryScale, Legend, LinearScale,
+  BarController, BarElement, CategoryScale, LinearScale,
   LineController, LineElement, PointElement, Tooltip,
 );
 
 const metrics = [
-  { key: "input_tokens", label: "Input", color: "#858077" },
-  { key: "output_tokens", label: "Output", color: "#b6b2a8" },
   { key: "total_tokens", label: "Total", color: "#201f1b" },
+  { key: "input_tokens", label: "Input", color: "#327566" },
+  { key: "output_tokens", label: "Output", color: "#bc5735" },
 ] as const;
 
 type Tokens = Record<(typeof metrics)[number]["key"], number>;
@@ -41,20 +42,56 @@ const chartOptions: ChartOptions<ChartMode> = {
   animation: false,
   interaction: { mode: "index", intersect: false },
   scales: {
-    x: { grid: { display: false }, ticks: { color: "#55534d", maxTicksLimit: 10 } },
+    x: { grid: { display: false }, ticks: { color: "#55534d", maxTicksLimit: 7, maxRotation: 0, autoSkipPadding: 18 } },
     y: { beginAtZero: true, grid: { color: "#ddd9ce" }, ticks: {
-      color: "#55534d",
+      color: "#55534d", maxTicksLimit: 6, precision: 0,
       callback: (value) => compactQuantity.format(Number(value)),
     } },
   },
-  plugins: { legend: { labels: { color: "#201f1b", boxWidth: 9, usePointStyle: true } } },
+  plugins: { legend: { display: false } },
 };
+
+type Series = keyof Tokens;
+type Legend = { hidden: Series[]; toggle: (key: Series) => void };
+
+function Totals({ tokens, legend, lifetime = false }: {
+  tokens: Tokens;
+  legend?: Legend;
+  lifetime?: boolean;
+}) {
+  const large = quantity.format(tokens.total_tokens).length > 8;
+  return (
+    <dl className={`${styles.metrics} ${lifetime ? styles.lifetime : ""} ${large ? styles.largeTotals : ""}`}
+      aria-label={lifetime ? "Lifetime totals" : "Selected period totals"}>
+      {metrics.map(({ key, label, color }) => (
+        <div key={key}>
+          <dt>
+            {legend ? (
+              <button type="button" aria-pressed={!legend.hidden.includes(key)}
+                aria-label={`Show ${label.toLowerCase()} on chart`} onClick={() => legend.toggle(key)}>
+                <i style={{ backgroundColor: color }} />{label}
+              </button>
+            ) : label}
+          </dt>
+          <dd>{quantity.format(tokens[key])}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
 
 export default function UsageCard({ usageData, timePeriod }: {
   usageData: ConvexUsageData;
   timePeriod: TimePeriod;
 }) {
-  const [mode, setMode] = useState<ChartMode>("bar");
+  const [mode, setMode] = useState<ChartMode>("line");
+  const [hidden, setHidden] = useState<Series[]>([]);
+  function toggle(key: Series) {
+    setHidden((keys) => {
+      if (keys.includes(key)) return keys.filter((item) => item !== key);
+      return keys.length === metrics.length - 1 ? [] : [...keys, key];
+    });
+  }
   const cutoff = new Date();
   const days = timePeriod === "7days" ? 7 : timePeriod === "30days" ? 30 : 90;
   cutoff.setUTCDate(cutoff.getUTCDate() - (days - 1));
@@ -71,23 +108,20 @@ export default function UsageCard({ usageData, timePeriod }: {
     labels: rows.map((row) => formatDay(row.day_key)),
     datasets: metrics.map(({ key, label, color }) => ({
       label,
+      hidden: hidden.includes(key),
       data: rows.map((row) => row[key]),
       borderColor: color,
-      backgroundColor: color + "50",
+      backgroundColor: color,
       borderWidth: 2,
-      tension: .25,
-      pointRadius: rows.length > 30 ? 0 : 2,
+      cubicInterpolationMode: "monotone",
+      pointRadius: rows.length > 14 ? 0 : 2,
     })),
   };
 
   return (
-    <div className={styles.metrics}>
+    <div>
       {usageData._error && <p role="status">Some usage data is unavailable.</p>}
-      <dl aria-label="Selected period totals">
-        {metrics.map(({ key, label }) => (
-          <div className={styles.metric} key={key}><dt>{label} in period</dt><dd>{quantity.format(totals[key])}</dd></div>
-        ))}
-      </dl>
+      <Totals tokens={totals} legend={rows.length ? { hidden, toggle } : undefined} />
       {rows.length ? (
         <>
           <div className={styles.panelHeader}>
@@ -100,25 +134,25 @@ export default function UsageCard({ usageData, timePeriod }: {
           <div className={styles.chart}>
             <Chart type={mode} data={chart} options={chartOptions} role="img" aria-label="Daily input, output, and total token usage. See the daily breakdown below." />
           </div>
-          <div className={styles.tableBox} tabIndex={0} role="region" aria-label="Daily token breakdown">
-            <table>
-              <caption className="sr-only">Daily token breakdown</caption>
-              <thead><tr><th scope="col">Date</th>{metrics.map(({ key, label }) => <th scope="col" key={key}>{label}</th>)}</tr></thead>
-              <tbody>{rows.slice().reverse().map((row) => (
-                <tr key={row._id}>
-                  <th scope="row"><time dateTime={row.day_key}>{formatDay(row.day_key)}</time></th>
-                  {metrics.map(({ key }) => <td key={key}>{quantity.format(row[key])}</td>)}
-                </tr>
-              ))}</tbody>
-            </table>
-          </div>
+          <details className={styles.breakdown}>
+            <summary>Daily breakdown <ChevronDown size={17} aria-hidden="true" /></summary>
+            <div className={styles.tableBox} tabIndex={0} role="region" aria-label="Daily token breakdown">
+              <table>
+                <caption className="sr-only">Daily token breakdown</caption>
+                <thead><tr><th scope="col">Date</th>{metrics.map(({ key, label }) => <th scope="col" key={key}>{label}</th>)}</tr></thead>
+                <tbody>{rows.slice().reverse().map((row) => (
+                  <tr key={row._id}>
+                    <th scope="row"><time dateTime={row.day_key}>{formatDay(row.day_key)}</time></th>
+                    {metrics.map(({ key }) => <td key={key}>{quantity.format(row[key])}</td>)}
+                  </tr>
+                ))}</tbody>
+              </table>
+            </div>
+          </details>
         </>
-      ) : <p>No usage in this period. Activity appears here after you use the Aetheria app.</p>}
-      <dl aria-label="Lifetime totals">
-        {metrics.map(({ key, label }) => (
-          <div className={styles.metric} key={key}><dt>Lifetime {label.toLowerCase()}</dt><dd>{quantity.format(usageData.lifetime[key])}</dd></div>
-        ))}
-      </dl>
+      ) : <p className={styles.status}>No usage in this period. Activity appears here after you use the Aetheria app.</p>}
+      <h3>Lifetime usage</h3>
+      <Totals tokens={usageData.lifetime} lifetime />
     </div>
   );
 }
