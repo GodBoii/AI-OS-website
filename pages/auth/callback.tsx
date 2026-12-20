@@ -1,3 +1,4 @@
+import { afterLogin } from "../../lib/plans";
 import Link from "next/link";
 import AuthFrame from "../../components/AuthFrame";
 import styles from "../../styles/surface.module.css";
@@ -54,7 +55,7 @@ export default function AuthCallback() {
             return;
           }
           if (data.session) {
-            router.replace("/dashboard");
+            router.replace(afterLogin(router.query.plan));
             return;
           }
         }
@@ -65,7 +66,7 @@ export default function AuthCallback() {
           data: { session },
         } = await supabase.auth.getSession();
         if (session) {
-          router.replace("/dashboard");
+          router.replace(afterLogin(router.query.plan));
           return;
         }
 
@@ -74,7 +75,9 @@ export default function AuthCallback() {
           data: { subscription },
         } = supabase.auth.onAuthStateChange(async (event, session) => {
           if (event === "SIGNED_IN" && session) {
-            router.replace("/dashboard");
+            clearTimeout(timeout);
+            subscription.unsubscribe();
+            router.replace(afterLogin(router.query.plan));
           }
         });
 
