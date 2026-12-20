@@ -21,7 +21,7 @@ p { color:var(--muted); margin-bottom:16px }
 .plate canvas { width:min(78%,48vh); display:block; margin:auto }
 .plate div { font:normal min(5vw,10vh)/1.2 'Times New Roman',serif; letter-spacing:-.056em; margin:1vh 0 3vh }
 .plate a { text-decoration:none; font-size:14px }
-.plate a:hover { text-decoration:underline }
+.plate a:hover { color:var(--muted) }
 .seam { position:absolute; top:0; left:36%; width:9%; height:100%; fill:none; stroke:var(--ink) }
 .seam path { vector-effect:non-scaling-stroke }
 .seal { position:absolute; left:40.5%; top:50%; width:min(6.6vw,13vh); transform:translate(-50%,-50%); border-radius:50%; transition:transform .45s }
@@ -33,7 +33,7 @@ p { color:var(--muted); margin-bottom:16px }
 .leaves article p:last-child { margin:0 }
 .leaves :focus-visible { outline-offset:-2px }
 .turn { position:absolute; top:calc(100% + 12px); left:50%; transform:translateX(-50%); display:flex; align-items:center; gap:12px; border:1px solid var(--rule); border-radius:30px; background:var(--paper); font:italic 16px Georgia,serif; white-space:nowrap }
-.turn button { width:40px; height:40px; border-radius:50%; font:19px Arial }
+.turn button { padding:0 13px; height:40px; border-radius:22px; font:14px Arial }
 .turn button:enabled:hover,.options button:hover { background:#eceae2 }
 .options { display:flex; gap:7px; flex-wrap:wrap; margin:16px 0 24px }
 .options button,.google-button { display:inline-flex; align-items:center; justify-content:center; gap:7px; border:1px solid var(--rule); padding:8px 14px; border-radius:30px; font-size:14px }
