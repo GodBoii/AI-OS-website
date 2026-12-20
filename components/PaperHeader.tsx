@@ -8,8 +8,31 @@ import { playPaperSound, readPaperMuted, releasePaperAudio, setPaperMuted } from
 export default function PaperHeader() {
   const dialog = useRef<HTMLDialogElement>(null);
   const [signedIn, setSignedIn] = useState(false);
+  const [checkSession, setCheckSession] = useState(false);
+  useEffect(() => {
+    // Restore existing sessions immediately. Visitors without a saved session
+    // only need the auth client when they approach the account menu.
+    const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    if (!url || checkSession) return;
+    const key = `sb-${new URL(url).hostname.split(".")[0]}-auth-token`;
+    try {
+      if (localStorage.getItem(key)) {
+        setCheckSession(true);
+        return;
+      }
+    } catch {
+      setCheckSession(true);
+      return;
+    }
+    function onStorage(event: StorageEvent) {
+      if (event.key === key && event.newValue) setCheckSession(true);
+    }
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, [checkSession]);
   useEffect(() => {
     if (
+      !checkSession ||
       !process.env.NEXT_PUBLIC_SUPABASE_URL ||
       !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
     )
@@ -31,7 +54,7 @@ export default function PaperHeader() {
       disposed = true;
       unsubscribe?.();
     };
-  }, []);
+  }, [checkSession]);
   const header = useRef<HTMLElement>(null);
   const [open, setOpen] = useState(false);
   const [muted, setMuted] = useState<boolean | null>(null);
@@ -91,7 +114,10 @@ export default function PaperHeader() {
             id="toggle"
             aria-label="Menu"
             aria-expanded={open}
+            onPointerEnter={() => setCheckSession(true)}
+            onFocus={() => setCheckSession(true)}
             onClick={() => {
+              setCheckSession(true);
               playPaperSound(open ? "menuClose" : "menuOpen", 240);
               setOpen(!open);
             }}
