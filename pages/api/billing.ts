@@ -58,7 +58,7 @@ export default async function billing(req: NextApiRequest, res: NextApiResponse)
   try {
     if (action === "cleanup") {
       await call("cleanup", { subscription_id: subscriptionId });
-      return res.status(204).end();
+      return res.json({ ok: true });
     }
     if (action === "verify") {
       const result = await call("verify", {
