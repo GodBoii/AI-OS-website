@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/router";
 import PaperHeader from "./PaperHeader";
 import StarMark from "./StarMark";
@@ -14,7 +14,10 @@ export default function Layout({ children }: { children: ReactNode }) {
   const { pathname } = useRouter();
   const index = pages.findIndex(entry => entry[4] === pathname);
   const [title, drawing] = index >= 0 ? [pages[index][0], index] : extra[pathname] ?? ["Account", 0];
-  const art = useRef<HTMLCanvasElement>(null);
+  // Paint during commit so the incoming transition snapshot includes the ink.
+  const paint = useCallback((node: HTMLCanvasElement | null) => {
+    if (node) illustrate(node, drawing);
+  }, [drawing]);
   const viewport = useRef<HTMLDivElement>(null);
   const [current, setCurrent] = useState(0);
   const [count, setCount] = useState(1);
@@ -33,10 +36,6 @@ export default function Layout({ children }: { children: ReactNode }) {
       behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
     });
   }
-
-  useEffect(() => {
-    illustrate(art.current, drawing);
-  }, [drawing]);
 
   // Each printed column is one viewport wide. Keep links, focus and fragment
   // navigation on their corresponding sheet when the reader changes size.
@@ -102,7 +101,7 @@ export default function Layout({ children }: { children: ReactNode }) {
     <div className="reader">
       <div className="paper-home bar"><PaperHeader /></div>
       <aside className="plate">
-        <canvas ref={art} width="900" height="540" aria-hidden="true" />
+        <canvas ref={paint} width="900" height="540" aria-hidden="true" />
         <div>{title}</div>
         <a href="/">All sections</a>
       </aside>
