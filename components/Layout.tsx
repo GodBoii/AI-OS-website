@@ -4,6 +4,7 @@ import PaperHeader from "./PaperHeader";
 import StarMark from "./StarMark";
 import { pages } from "../lib/paper";
 import { illustrate } from "../lib/paperInk";
+import { playPaperSound } from "../lib/paperSounds";
 
 const extra: Record<string, [string, number]> = {
   "/terms": ["Terms", 4], "/dashboard": ["Dashboard", 1],
@@ -30,6 +31,7 @@ export default function Layout({ children }: { children: ReactNode }) {
     const from = turnTarget.current ?? Math.round(box.scrollLeft / stride);
     const next = Math.min(last, Math.max(0, from + direction));
     if (from === next) return;
+    playPaperSound("turn");
     turnTarget.current = next;
     box.scrollTo({
       left: next * stride,
