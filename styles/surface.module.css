@@ -19,12 +19,24 @@
 .version { grid-column:2 }
 .version strong { margin-right:8px }
 .platforms .action { grid-area:1/3/3/4 }
-.plan { display:grid; grid-template-columns:1fr auto; align-items:center; gap:6px 16px }
-.plan h2,.plan p { margin:0 }
-.plan p,.allowance { grid-column:1; font-size:14px }
-.price { grid-area:1/2; font:26px 'Times New Roman',serif }
+.plan { display:grid; grid-template-columns:1fr auto; align-items:center; gap:4px 12px }
+:global(.leaves) article.plan { padding-block:clamp(9px,1.25vh,18px) }
+.plan h2 { display:flex; align-items:center; gap:9px; margin:0 }
+.plan h2 svg { flex-shrink:0 }
+.allowance { grid-column:1; color:var(--muted); font-size:14px }
+.price { grid-area:1/2; text-align:right; font:26px 'Times New Roman',serif }
 .price small { font:13px Arial; margin-left:5px }
-.plan a { grid-area:2/2/4/3; justify-self:start }
+.plan .textLink,.plan .action,.plan .current { grid-area:2/2; justify-self:end; font-size:14px }
+.plan .action { padding:7px 15px }
+.plan .current { display:flex; gap:5px; align-items:center; font-weight:bold }
+.plan:target h2 { font-style:italic }
+.plan .notice { grid-column:1/-1; font-size:14px; margin:6px 0 0 }
+.notice button { text-decoration:underline; text-underline-offset:3px }
+@media(max-width:420px) {
+ .allowance { font-size:13px; max-width:17ch }
+ .price { font-size:23px }
+}
+
 .contactMethods a,.contactFounder,.cookieHeading,.surfaceLabel,.cookieOptions>* { display:flex; align-items:center; gap:16px; break-inside:avoid }
 .contactMethods a { text-decoration:none }
 .contactMethods small,.contactFounder span,.cookieOptions span span { display:block }
