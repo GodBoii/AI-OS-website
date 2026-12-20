@@ -19,6 +19,21 @@ export default function Layout({ children }: { children: ReactNode }) {
   const [current, setCurrent] = useState(0);
   const [count, setCount] = useState(1);
 
+  const turnTarget = useRef<number | null>(null);
+  function turn(direction: number) {
+    const box = viewport.current!;
+    const stride = box.getBoundingClientRect().width + 40;
+    const last = Math.round((box.scrollWidth - box.clientWidth) / stride);
+    const from = turnTarget.current ?? Math.round(box.scrollLeft / stride);
+    const next = Math.min(last, Math.max(0, from + direction));
+    if (from === next) return;
+    turnTarget.current = next;
+    box.scrollTo({
+      left: next * stride,
+      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+    });
+  }
+
   useEffect(() => {
     illustrate(art.current, drawing);
   }, [drawing]);
@@ -32,10 +47,13 @@ export default function Layout({ children }: { children: ReactNode }) {
     const number = () => Math.round(box.scrollLeft / stride());
     const sync = () => {
       setCount(Math.max(1, Math.round((box.scrollWidth + 40) / stride())));
+      if (turnTarget.current !== null && Math.abs(box.scrollLeft - turnTarget.current * stride()) < 1)
+        turnTarget.current = null;
       setCurrent(number());
     };
     function show(target: Element) {
       const left = (target.getClientRects()[0] ?? target.getBoundingClientRect()).left - box.getBoundingClientRect().left + box.scrollLeft;
+      turnTarget.current = null;
       box.scrollLeft = Math.floor((left + 2) / stride()) * stride();
       sync();
     }
@@ -48,14 +66,14 @@ export default function Layout({ children }: { children: ReactNode }) {
     }
     function update() {
       cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => { box.scrollLeft = number() * stride(); sync(); });
+      frame = requestAnimationFrame(() => { turnTarget.current = null; box.scrollLeft = number() * stride(); sync(); });
     }
     function key(e: KeyboardEvent) {
       if (e.altKey || e.metaKey || e.ctrlKey || document.querySelector("dialog[open], #menu:not([hidden])") ||
           (e.target instanceof Element && e.target.closest("input,textarea,select"))) return;
       if (["ArrowRight","ArrowLeft","PageUp","PageDown"].includes(e.key)) {
         e.preventDefault();
-        box.scrollLeft += (["ArrowLeft","PageUp"].includes(e.key) ? -1 : 1) * stride();
+        turn(["ArrowLeft","PageUp"].includes(e.key) ? -1 : 1);
       }
     }
     const observer = new ResizeObserver(update);
@@ -79,12 +97,6 @@ export default function Layout({ children }: { children: ReactNode }) {
     };
   }, [pathname]);
 
-  function turn(direction: number) {
-    const box = viewport.current!;
-    box.scrollLeft = (current + direction) * (box.getBoundingClientRect().width + 40);
-    if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
-      box.animate([{opacity: .35, transform: "translateX(" + direction * 12 + "px)"}, {}], {duration: 290});
-  }
 
   return (
     <div className="reader">
