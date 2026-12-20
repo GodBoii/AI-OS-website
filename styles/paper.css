@@ -82,7 +82,12 @@
 .paper-home #back:hover {
   color: #686358;
 }
+.paper-home #paper-sound {
+  margin-right: -18px;
+}
+.paper-home #paper-sound,
 .paper-home #toggle {
+  flex-shrink: 0;
   width: 38px;
   height: 38px;
   display: grid;
@@ -133,10 +138,12 @@
   border-radius: 10px;
 }
 .paper-home nav button:hover,
+.paper-home #paper-sound:hover,
 .paper-home #toggle:hover,
 .paper-home footer button:hover {
   background: #edece5;
 }
+.paper-home #paper-sound,
 .paper-home #toggle,
 .paper-home footer button {
   border-radius: 50%;
@@ -303,6 +310,15 @@
   }
   .paper-home h1 {
     font-size: 10vw;
+  }
+}
+@media (max-width: 370px) {
+  .paper-home header {
+    gap: 10px;
+    padding: 0 7px 0 12px;
+  }
+  .paper-home #paper-sound {
+    margin-right: -8px;
   }
 }
 @media (max-height: 550px) {
