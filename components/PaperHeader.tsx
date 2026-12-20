@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import SignOutDialog from "./SignOutDialog";
 import { COOKIE_SETTINGS_EVENT } from "./CookiePreferences";
 import { pages } from "../lib/paper";
+import { Volume2, VolumeX } from "lucide-react";
+import { playPaperSound, readPaperMuted, releasePaperAudio, setPaperMuted } from "../lib/paperSounds";
 
 export default function PaperHeader() {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -32,6 +34,11 @@ export default function PaperHeader() {
   }, []);
   const header = useRef<HTMLElement>(null);
   const [open, setOpen] = useState(false);
+  const [muted, setMuted] = useState<boolean | null>(null);
+  useEffect(() => {
+    if (window.AudioContext) setMuted(readPaperMuted());
+    return releasePaperAudio;
+  }, []);
   useEffect(() => {
     if (!open) return;
     function outside(e: MouseEvent) {
@@ -66,10 +73,28 @@ export default function PaperHeader() {
             Aetheria
           </a>
           <a href="/pricing">Pricing</a>
+          {muted !== null && (
+            <button
+              id="paper-sound"
+              aria-label="Paper sounds"
+              aria-pressed={!muted}
+              title={muted ? "Enable paper sounds" : "Mute paper sounds"}
+              onClick={() => {
+                setPaperMuted(!muted);
+                setMuted(!muted);
+              }}
+            >
+              {muted ? <VolumeX size={19} /> : <Volume2 size={19} />}
+            </button>
+          )}
           <button
             id="toggle"
             aria-label="Menu"
-            aria-expanded={open} onClick={() => setOpen(!open)}
+            aria-expanded={open}
+            onClick={() => {
+              playPaperSound(open ? "fold" : "sketch");
+              setOpen(!open);
+            }}
             aria-controls="menu"
           >
             <i />
