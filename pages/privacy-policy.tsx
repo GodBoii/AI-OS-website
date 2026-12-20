@@ -1,3 +1,4 @@
+import { Cloud, Smartphone } from "lucide-react";
 import { COOKIE_SETTINGS_EVENT } from "../components/CookiePreferences";
 import LegalPage, { LegalContact } from "../components/LegalPage";
 import styles from "../styles/surface.module.css";
@@ -7,6 +8,10 @@ const sections = [
     id: "data-sovereignty",
     title: "Scope and processing",
     content: <>
+      <figure className="privacy-flow">
+        <div><Smartphone /> Offline model <strong>On device</strong></div>
+        <div><Cloud /> Cloud features <strong>May send data</strong></div>
+      </figure>
       <p>This policy explains how Prajwal Ghadge operates Aetheria AI and handles personal data across the website, desktop and mobile apps, and hosted services. Features and permissions vary by platform, version, and settings.</p>
       <p className={styles.legalCallout}>Offline inference runs on your device when you select a supported downloaded model. Cloud chat, screen analysis, connected plugins, and cloud workspaces can send the information needed for the feature to Aetheria and its providers.</p>
     </>,
