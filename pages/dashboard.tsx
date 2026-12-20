@@ -2,20 +2,24 @@ import { allowance, isPaidPlan, plans, type Plan } from "../lib/plans";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/router";
-import { LogOut, Package, RefreshCw } from "lucide-react";
+import { ArrowUpRight, Download, LogOut, Monitor, RefreshCw, Smartphone, Terminal } from "lucide-react";
 import SEO from "../components/SEO";
-import Layout from "../components/Layout";
+import PaperHeader from "../components/PaperHeader";
+import { illustrate } from "../lib/paperInk";
 import SignOutDialog from "../components/SignOutDialog";
-import StarMark from "../components/StarMark";
 import dynamic from "next/dynamic";
 import type { ConvexUsageData, TimePeriod } from "../components/UsageCard";
 import { downloads } from "../lib/downloads";
 import { supabase, type Session } from "../lib/supabaseClient";
-import styles from "../styles/surface.module.css";
+import styles from "../styles/dashboard.module.css";
+
+function drawPlan(canvas: HTMLCanvasElement | null) {
+  if (canvas) illustrate(canvas, 0);
+}
 
 const UsageCard = dynamic(() => import("../components/UsageCard"), {
   loading: ({ error, retry }) => error
-    ? <button onClick={retry} className={styles.textLink}>Retry loading chart</button>
+    ? <button onClick={retry} className={styles.link}>Retry loading chart</button>
     : <p role="status">Loading token usage…</p>,
 });
 
@@ -102,16 +106,16 @@ export default function Dashboard() {
   const name = user?.user_metadata?.name || user?.email?.split("@")[0];
 
   return (
-    <Layout>
+    <div className={styles.page}>
+      <div className="paper-home bar"><PaperHeader /></div>
       <SEO title="Dashboard | Aetheria AI" description="View Aetheria usage, your plan, and client downloads." noIndex />
-      <div>
-        <header className={styles.dashboardHeader}>
-          <div className={styles.intro}>
-            <p className={styles.surfaceLabel}><StarMark /> Aetheria account</p>
+      <main id="main-content" tabIndex={-1}>
+        <header className={styles.heading}>
+          <div>
             <h1>Dashboard</h1>
             {name && <p>Welcome back, {name}.</p>}
           </div>
-          {user && <button type="button" className={styles.textLink} aria-haspopup="dialog" onClick={(event) => {
+          {user && <button type="button" className={styles.signOut} aria-haspopup="dialog" onClick={(event) => {
             event.currentTarget.focus();
             signOutDialog.current?.showModal();
           }}>Sign out <LogOut size={17} aria-hidden="true" /></button>}
@@ -122,7 +126,7 @@ export default function Dashboard() {
             <p role="status">Checking your session…</p>
           </div>
         ) : (
-          <div>
+          <div className={styles.grid}>
             <section className={styles.panel} aria-labelledby="usage-heading">
               <div className={styles.panelHeader}>
                 <h2 id="usage-heading">Token usage</h2>
@@ -130,45 +134,55 @@ export default function Dashboard() {
                   {periods.map(({ id, label }) => (
                     <button type="button" key={id} aria-pressed={period === id} onClick={() => setPeriod(id)}>{label}</button>
                   ))}
-                  <button type="button" onClick={refreshUsage} disabled={usage.kind === "loading" || usage.kind === "signInRequired"} aria-label="Refresh token usage">
+                  <button type="button" className={styles.refresh} onClick={refreshUsage} disabled={usage.kind === "loading" || usage.kind === "signInRequired"} aria-label="Refresh token usage">
                     <RefreshCw size={15} aria-hidden="true" />
                   </button>
                 </div>
               </div>
               {usage.kind === "ready" && <UsageCard usageData={usage.data} timePeriod={period} />}
-              {usage.kind === "loading" && <p role="status">Loading token usage…</p>}
+              {usage.kind === "loading" && <p className={styles.status} role="status">Loading token usage…</p>}
               {usage.kind === "signInRequired" && (
-                <div><p role="alert">Log in again to view your token usage.</p><Link href="/auth/login" className={styles.textLink}>Log in</Link></div>
+                <div className={styles.status}><p role="alert">Log in again to view your token usage.</p><Link href="/auth/login" className={styles.link}>Log in</Link></div>
               )}
               {usage.kind === "error" && (
-                <div><p role="alert">Token usage is temporarily unavailable.</p><button type="button" className={styles.textLink} onClick={refreshUsage}>Try again</button></div>
+                <div className={styles.status}><p role="alert">Token usage is temporarily unavailable.</p><button type="button" className={styles.link} onClick={refreshUsage}>Try again</button></div>
               )}
             </section>
-            <div>
-              <section className={styles.panel} aria-labelledby="plan-heading">
+            <aside className={styles.sidebar}>
+              <section className={`${styles.panel} ${styles.plan}`} aria-labelledby="plan-heading">
                 <h2 id="plan-heading">Current plan</h2>
-                {plan.kind === "ready" ? <p><strong>{plans[plan.data].name}</strong><br />{allowance(plan.data)}</p> :
+                <canvas ref={drawPlan} width="600" height="360" aria-hidden="true" />
+                {plan.kind === "ready" ? <p><strong>{plans[plan.data].name}</strong>{allowance(plan.data)}</p> :
                   <p role="status">{plan.kind === "loading" ? "Loading plan…" : "Plan information is unavailable."}</p>}
-                <Link href="/pricing" className={styles.textLink}>Compare plans</Link>
+                <Link href="/pricing" className={styles.link}>Compare plans <ArrowUpRight size={16} aria-hidden="true" /></Link>
+              </section>
+              <section className={styles.panel} aria-labelledby="client-heading">
+                <h2 id="client-heading">Install Aetheria</h2>
+                <div className={styles.downloads}>
+                  {downloads.map((platform) => {
+                    const Icon = platform.id === "windows" ? Monitor : platform.id === "android" ? Smartphone : Terminal;
+                    return (
+                      <a href={platform.href} key={platform.id}>
+                        <Icon size={17} aria-hidden="true" />
+                        {platform.name} <small>{platform.version}</small>
+                        <Download size={16} aria-hidden="true" />
+                      </a>
+                    );
+                  })}
+                </div>
+                <Link href="/download" className={styles.link}>Installation details <ArrowUpRight size={16} aria-hidden="true" /></Link>
               </section>
               <section className={styles.panel} aria-labelledby="account-heading">
                 <h2 id="account-heading">Account</h2>
-                <dl>
+                <dl className={styles.account}>
                   <div><dt>Name</dt><dd>{user?.user_metadata?.name || "Not set"}</dd></div>
                   <div><dt>Email</dt><dd>{user?.email || "Not set"}</dd></div>
                 </dl>
               </section>
-              <section className={styles.panel} aria-labelledby="client-heading">
-                <h2 id="client-heading">Install Aetheria</h2>
-                <div className={styles.clientLinks}>
-                  {downloads.map((platform) => <a href={platform.href} key={platform.id}>{platform.name} <Package size={15} aria-hidden="true" /></a>)}
-                </div>
-                <Link href="/download" className={styles.textLink}>Installation details</Link>
-              </section>
-            </div>
+            </aside>
           </div>
         )}
-      </div>
-    </Layout>
+      </main>
+    </div>
   );
 }
