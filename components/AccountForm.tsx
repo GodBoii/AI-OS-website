@@ -1,3 +1,4 @@
+import { afterLogin, isPaidPlan } from "../lib/plans";
 import { useState } from "react";
 import type { FormEvent } from "react";
 import Link from "next/link";
@@ -9,6 +10,8 @@ import AuthFrame from "./AuthFrame";
 
 export default function AccountForm({ mode }: { mode: "login" | "signup" }) {
   const router = useRouter();
+  const plan = router.query.plan;
+  const query = isPaidPlan(plan) ? `?plan=${plan}` : "";
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -27,7 +30,7 @@ export default function AccountForm({ mode }: { mode: "login" | "signup" }) {
           password,
           options: {
             data: { name: name.trim() },
-            emailRedirectTo: `${window.location.origin}/auth/callback`,
+            emailRedirectTo: `${window.location.origin}/auth/callback${query}`,
           },
         });
         if (error) throw error;
@@ -35,7 +38,7 @@ export default function AccountForm({ mode }: { mode: "login" | "signup" }) {
           throw new Error(
             "Could not start a session. Try logging in to your account.",
           );
-        await router.replace("/dashboard");
+        await router.replace(afterLogin(plan));
       } else {
         const { data, error } = await supabase.auth.signInWithPassword({
           email: email.trim(),
@@ -44,7 +47,7 @@ export default function AccountForm({ mode }: { mode: "login" | "signup" }) {
         if (error) throw error;
         if (!data.session)
           throw new Error("Could not start a session. Try logging in again.");
-        await router.push("/dashboard");
+        await router.push(afterLogin(plan));
       }
     } catch (error: unknown) {
       setError(
@@ -61,7 +64,7 @@ export default function AccountForm({ mode }: { mode: "login" | "signup" }) {
     try {
       const { error } = await supabase.auth.signInWithOAuth({
         provider: "google",
-        options: { redirectTo: `${window.location.origin}/auth/callback` },
+        options: { redirectTo: `${window.location.origin}/auth/callback${query}` },
       });
       if (error) throw error;
     } catch (error: unknown) {
@@ -167,7 +170,7 @@ export default function AccountForm({ mode }: { mode: "login" | "signup" }) {
       </>
       <p className="auth-switch">
         {mode === "login" ? "New to Aetheria? " : "Already have an account? "}
-        <Link href={mode === "login" ? "/auth/signup" : "/auth/login"}>
+        <Link href={(mode === "login" ? "/auth/signup" : "/auth/login") + query}>
           {mode === "login" ? "Create an account" : "Log in"}
         </Link>
       </p>
