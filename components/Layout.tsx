@@ -16,8 +16,19 @@ export default function Layout({ children }: { children: ReactNode }) {
   const index = pages.findIndex(entry => entry[4] === pathname);
   const [title, drawing] = index >= 0 ? [pages[index][0], index] : extra[pathname] ?? ["Account", 0];
   // Paint during commit so the incoming transition snapshot includes the ink.
+  const plate = useRef<HTMLCanvasElement | null>(null);
   const paint = useCallback((node: HTMLCanvasElement | null) => {
-    if (node) illustrate(node, drawing);
+    plate.current = node;
+    if (!node) return;
+    const width = node.clientWidth;
+    if (!width) {
+      node.width = 5;
+      node.height = 3;
+      return;
+    }
+    node.width = Math.min(900, Math.ceil(width * Math.max(1.5, window.devicePixelRatio) / 5) * 5);
+    node.height = node.width * 3 / 5;
+    illustrate(node, drawing);
   }, [drawing]);
   const viewport = useRef<HTMLDivElement>(null);
   const [current, setCurrent] = useState(0);
@@ -44,18 +55,22 @@ export default function Layout({ children }: { children: ReactNode }) {
   useEffect(() => {
     const box = viewport.current!;
     let frame = 0;
-    const stride = () => box.getBoundingClientRect().width + 40;
-    const number = () => Math.round(box.scrollLeft / stride());
+    let stride: number;
+    let page = -1;
     const sync = () => {
-      setCount(Math.max(1, Math.round((box.scrollWidth + 40) / stride())));
-      if (turnTarget.current !== null && Math.abs(box.scrollLeft - turnTarget.current * stride()) < 1)
+      const left = box.scrollLeft;
+      if (turnTarget.current !== null && Math.abs(left - turnTarget.current * stride) < 1)
         turnTarget.current = null;
-      setCurrent(number());
+      const next = Math.round(left / stride);
+      if (next !== page) {
+        page = next;
+        setCurrent(next);
+      }
     };
     function show(target: Element) {
       const left = (target.getClientRects()[0] ?? target.getBoundingClientRect()).left - box.getBoundingClientRect().left + box.scrollLeft;
       turnTarget.current = null;
-      box.scrollLeft = Math.floor((left + 2) / stride()) * stride();
+      box.scrollLeft = Math.floor((left + 2) / stride) * stride;
       sync();
     }
     function jump() {
@@ -65,9 +80,16 @@ export default function Layout({ children }: { children: ReactNode }) {
     function focus(e: FocusEvent) {
       if (e.target instanceof Element && box.contains(e.target)) show(e.target);
     }
+    function measure() {
+      stride = box.getBoundingClientRect().width + 40;
+      setCount(Math.max(1, Math.round((box.scrollWidth + 40) / stride)));
+      turnTarget.current = null;
+      box.scrollLeft = Math.round(box.scrollLeft / stride) * stride;
+      sync();
+    }
     function update() {
       cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => { turnTarget.current = null; box.scrollLeft = number() * stride(); sync(); });
+      frame = requestAnimationFrame(measure);
     }
     function key(e: KeyboardEvent) {
       if (e.altKey || e.metaKey || e.ctrlKey || document.querySelector("dialog[open], #menu:not([hidden])") ||
@@ -78,6 +100,12 @@ export default function Layout({ children }: { children: ReactNode }) {
       }
     }
     const observer = new ResizeObserver(update);
+    const artwork = new ResizeObserver(([entry]) => {
+      const node = plate.current;
+      if (node && entry.contentRect.width * window.devicePixelRatio > node.width + 5 && node.width < 900)
+        paint(node);
+    });
+    if (plate.current) artwork.observe(plate.current);
     const changes = new MutationObserver(update);
     observer.observe(box);
     changes.observe(box, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["open","hidden"] });
@@ -85,10 +113,11 @@ export default function Layout({ children }: { children: ReactNode }) {
     box.addEventListener("scroll", sync);
     window.addEventListener("hashchange", jump);
     window.addEventListener("keydown", key);
-    sync();
+    measure();
     jump();
     return () => {
       observer.disconnect();
+      artwork.disconnect();
       changes.disconnect();
       cancelAnimationFrame(frame);
       box.removeEventListener("focusin", focus);
@@ -96,7 +125,7 @@ export default function Layout({ children }: { children: ReactNode }) {
       window.removeEventListener("hashchange", jump);
       window.removeEventListener("keydown", key);
     };
-  }, [pathname]);
+  }, [pathname, paint]);
 
 
   return (
