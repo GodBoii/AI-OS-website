@@ -31,7 +31,7 @@ export default function Layout({ children }: { children: ReactNode }) {
     const from = turnTarget.current ?? Math.round(box.scrollLeft / stride);
     const next = Math.min(last, Math.max(0, from + direction));
     if (from === next) return;
-    playPaperSound("turn");
+    playPaperSound("turn", 420);
     turnTarget.current = next;
     box.scrollTo({
       left: next * stride,
