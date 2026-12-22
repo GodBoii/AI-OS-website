@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ChevronDown, Package } from "lucide-react";
-import { FaAndroid, FaGithub, FaLinux, FaWindows } from "react-icons/fa6";
+import { FaAndroid, FaApple, FaGithub, FaLinux, FaWindows } from "react-icons/fa6";
 import SEO from "../components/SEO";
 import Layout from "../components/Layout";
 import { androidDownload, downloads } from "../lib/downloads";
@@ -11,13 +11,13 @@ const icons = { Windows: FaWindows, Linux: FaLinux, Android: FaAndroid };
 export default function DownloadPage() {
   return (
     <Layout>
-      <SEO title="Download Aetheria AI" description="Download the native client for Windows, Linux, or Android." />
+      <SEO title="Download Aetheria AI" description="Download Aetheria AI for Windows, Linux, or Android. The macOS app for Apple silicon is coming soon." />
       <div>
         <header className={styles.intro}>
           <h1>Aetheria, <em>on your device.</em></h1>
-          <p>Choose the installer for your platform, then sign in to bring your workspace with you.</p>
+          <p>Choose an installer for your device or check the status of the macOS app.</p>
         </header>
-        <ul className={styles.platforms} aria-label="Available installers">
+        <ul className={styles.platforms} aria-label="Downloads by platform">
           {downloads.map((platform) => {
             const Icon = platform.id === "windows" ? icons.Windows : platform.id === "linux" ? icons.Linux : icons.Android;
             return (
@@ -29,6 +29,12 @@ export default function DownloadPage() {
               </li>
             );
           })}
+          <li>
+            <span className={styles.platformIcon}><FaApple aria-hidden="true" /></span>
+            <div><h2>macOS</h2><p>App startup tested on Apple silicon.</p></div>
+            <span className={styles.version}>Public download pending Developer ID signing and Apple notarization.</span>
+            <span className={styles.platformStatus}>Coming soon</span>
+          </li>
         </ul>
         <section className={styles.support} aria-label="Installation help">
           <details>
