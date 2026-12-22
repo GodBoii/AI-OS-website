@@ -24,10 +24,10 @@ export const downloads = [
   {
     id: "linux",
     name: "Linux",
-    requirement: "Linux desktop · AppImage",
-    version: "v1.2.0",
-    format: ".AppImage",
-    href: "https://github.com/GodBoii/AI-OS-website/releases/download/v1.2.0/Aetheria.AI-1.2.0.AppImage",
+    requirement: "64-bit x86 Linux · Tested on Ubuntu 22.04 (X11)",
+    version: "v1.4.25",
+    format: "Preview · AppImage",
+    href: "https://github.com/GodBoii/AI-OS-website/releases/download/linux-v1.4.25/Aetheria-AI-1.4.25-linux-x64.AppImage",
   },
   androidDownload,
 ];
