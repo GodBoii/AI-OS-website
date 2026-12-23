@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import SignOutDialog from "./SignOutDialog";
 import { COOKIE_SETTINGS_EVENT } from "./CookiePreferences";
@@ -83,7 +84,7 @@ export default function PaperHeader() {
   return (
     <>
         <header ref={header}>
-          <a href="/" id="home" aria-label="Aetheria home">
+          <Link href="/" id="home" aria-label="Aetheria home">
             <svg viewBox="-50 -50 100 100">
               <circle
                 r="30"
@@ -94,8 +95,8 @@ export default function PaperHeader() {
               <path d="M0 -50 Q3 -3 50 0 Q3 3 0 50 Q-3 3 -50 0 Q-3 -3 0 -50" />
             </svg>
             Aetheria
-          </a>
-          <a href="/pricing">Pricing</a>
+          </Link>
+          <Link href="/pricing">Pricing</Link>
           {muted !== null && (
             <button
               id="paper-sound"
@@ -126,20 +127,20 @@ export default function PaperHeader() {
             <i />
           </button>
           <nav id="menu" hidden={!open} onClick={() => setOpen(false)}>
-            {pages.map(([title], i) => (
-              <a data-section key={title} href={pages[i][4]}>
+            {pages.map(([title, , url], i) => (
+              <Link prefetch={false} data-section key={title} href={url}>
                 0{i + 1} &nbsp; {title}
-              </a>
+              </Link>
             ))}
-            <a href={signedIn ? "/dashboard" : "/auth/login"}>
+            <Link href={signedIn ? "/dashboard" : "/auth/login"}>
               {signedIn ? "Dashboard" : "Log in"}
-            </a>
+            </Link>
             {signedIn && (
               <button onClick={() => dialog.current?.showModal()}>
                 Sign out
               </button>
             )}
-            <a href="/terms">Terms</a>
+            <Link href="/terms">Terms</Link>
             <button
               onClick={() =>
                 window.dispatchEvent(new Event(COOKIE_SETTINGS_EVENT))
