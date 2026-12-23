@@ -54,7 +54,19 @@ const chartOptions: ChartOptions<ChartMode> = {
 type Series = keyof Tokens;
 type Legend = { hidden: Series[]; toggle: (key: Series) => void };
 
-function Totals({ tokens, legend, lifetime = false }: {
+function Trend({ rows, series }: { rows: Tokens[]; series: Series }) {
+  if (rows.length < 2) return null;
+  const peak = Math.max(1, ...rows.map(row => row.total_tokens));
+  const points = rows.map((row, i) =>
+    `${100 * i / (rows.length - 1)},${30 - 28 * row[series] / peak}`
+  ).join(" ");
+  return <svg className={styles.trend} viewBox="0 0 100 32" preserveAspectRatio="none" aria-hidden="true">
+    <polyline points={points} fill="none" stroke="currentColor" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+  </svg>;
+}
+
+function Totals({ tokens, legend, rows, lifetime = false }: {
+  rows?: Tokens[];
   tokens: Tokens;
   legend?: Legend;
   lifetime?: boolean;
@@ -73,7 +85,10 @@ function Totals({ tokens, legend, lifetime = false }: {
               </button>
             ) : label}
           </dt>
-          <dd>{quantity.format(tokens[key])}</dd>
+          <dd style={{ color }}>
+            {quantity.format(tokens[key])}
+            {rows && <Trend rows={rows} series={key} />}
+          </dd>
         </div>
       ))}
     </dl>
@@ -121,7 +136,7 @@ export default function UsageCard({ usageData, timePeriod }: {
   return (
     <div>
       {usageData._error && <p role="status">Some usage data is unavailable.</p>}
-      <Totals tokens={totals} legend={rows.length ? { hidden, toggle } : undefined} />
+      <Totals tokens={totals} rows={rows} legend={rows.length ? { hidden, toggle } : undefined} />
       {rows.length ? (
         <>
           <div className={styles.panelHeader}>
