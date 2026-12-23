@@ -23,14 +23,11 @@
 .signOut,.link { width:fit-content; white-space:nowrap; font-size:14px; text-decoration:none; min-height:38px }
 .signOut { border:1px solid var(--rule); border-radius:30px; padding:0 15px }
 .link:hover,.downloads a:hover { text-decoration:underline }
-.grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(285px,29%); gap:24px; align-items:start }
+.grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(285px,29%); gap:clamp(28px,4vw,72px); align-items:start }
 .sidebar { display:grid; gap:20px; min-width:0 }
 .panel {
-  border:1px solid var(--rule);
-  border-radius:16px;
-  padding:24px;
-  background:#fffef9;
-  box-shadow:0 3px 0 #e7e4da;
+  border-top:1px solid var(--ink);
+  padding:20px 0;
   min-width:0;
 }
 .page h2 { font-size:28px; margin:0 }
@@ -77,9 +74,20 @@
 .tableBox thead th { position:sticky; top:0; background:#efede5 }
 .lifetime { margin:12px 0 0; padding:0; border:0 }
 .lifetime dd { font-size:22px }
-.plan { background:#f0efe4 }
+.trend { display:block; width:min(88%,190px); height:32px; margin-top:10px }
+.metrics dt:has([aria-pressed=false]) + dd .trend { opacity:.25 }
+.plan {
+  background:radial-gradient(circle at center, transparent 4px, #edeadd 4.5px) -7px -7px / 14px 14px;
+  border:0;
+  padding:26px;
+  position:relative;
+  isolation:isolate;
+}
+.plan:before { content:""; position:absolute; inset:9px; background:#edeadd; outline:1px solid var(--rule); outline-offset:-5px; z-index:-1 }
+.plan h2 { font:12px monospace; text-transform:uppercase; letter-spacing:.1em }
+.plan strong { color:#a53d1e }
 .plan canvas { width:80%; display:block; margin:0 auto; mix-blend-mode:multiply }
-.plan strong { display:block; font:36px Georgia,serif; letter-spacing:-.05em; color:var(--ink) }
+.plan strong { display:block; font:36px Georgia,serif; letter-spacing:-.05em }
 .plan .link { margin-top:15px; background:var(--ink); color:var(--paper); padding:0 16px; border-radius:22px }
 .plan .link:hover { background:#45433d; text-decoration:none }
 .downloads { margin:14px 0 6px }
@@ -95,7 +103,7 @@
 }
 @media(max-width:620px) {
   .page main { padding-top:96px }
-  .panel { padding:18px 14px }
+  .panel:not(.plan) { padding:18px 0 }
   .sidebar { grid-template-columns:minmax(0,1fr) }
   .heading { margin-bottom:18px }
   .heading p { font-size:16px }
@@ -112,6 +120,7 @@
   .filters .refresh { margin-left:0; width:32px }
 }
 @media(max-width:620px) {
+  .largeTotals .trend { display:none }
   .largeTotals { display:block }
   .largeTotals div { display:flex; align-items:center; justify-content:space-between }
   .largeTotals div + div { border:0; padding:0; margin-top:5px }
