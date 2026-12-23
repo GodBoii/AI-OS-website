@@ -1,152 +1,121 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useState, type ReactNode } from "react";
+import Link from "next/link";
 import { useRouter } from "next/router";
+import { ArrowLeft, ArrowRight, LayoutGrid } from "lucide-react";
 import PaperHeader from "./PaperHeader";
-import StarMark from "./StarMark";
 import { pages } from "../lib/paper";
 import { illustrate } from "../lib/paperInk";
 import { playPaperSound } from "../lib/paperSounds";
 
 const extra: Record<string, [string, number]> = {
-  "/terms": ["Terms", 4], "/dashboard": ["Dashboard", 1],
+  "/terms": ["Terms", 4],
   "/404": ["Page not found", 3],
 };
 
-export default function Layout({ children }: { children: ReactNode }) {
-  const { pathname } = useRouter();
-  const index = pages.findIndex(entry => entry[4] === pathname);
-  const [title, drawing] = index >= 0 ? [pages[index][0], index] : extra[pathname] ?? ["Account", 0];
-  // Paint during commit so the incoming transition snapshot includes the ink.
-  const plate = useRef<HTMLCanvasElement | null>(null);
-  const paint = useCallback((node: HTMLCanvasElement | null) => {
-    plate.current = node;
-    if (!node) return;
-    const width = node.clientWidth;
-    if (!width) {
-      node.width = 5;
-      node.height = 3;
-      return;
-    }
-    node.width = Math.min(900, Math.ceil(width * Math.max(1.5, window.devicePixelRatio) / 5) * 5);
-    node.height = node.width * 3 / 5;
-    illustrate(node, drawing);
-  }, [drawing]);
-  const viewport = useRef<HTMLDivElement>(null);
-  const [current, setCurrent] = useState(0);
-  const [count, setCount] = useState(1);
+function SectionDial({ index, pathname }: { index: number; pathname: string }) {
+  const [preview, setPreview] = useState<number | null>(null);
+  const shown = preview ?? index;
+  const [title, drawing] =
+    shown >= 0 ? [pages[shown][0], shown] : (extra[pathname] ?? ["Account", 0]);
+  const paint = useCallback(
+    (node: HTMLCanvasElement | null) => {
+      if (!node) return;
+      illustrate(node, drawing);
+    },
+    [drawing],
+  );
 
-  const turnTarget = useRef<number | null>(null);
-  function turn(direction: number) {
-    const box = viewport.current!;
-    const stride = box.getBoundingClientRect().width + 40;
-    const last = Math.round((box.scrollWidth - box.clientWidth) / stride);
-    const from = turnTarget.current ?? Math.round(box.scrollLeft / stride);
-    const next = Math.min(last, Math.max(0, from + direction));
-    if (from === next) return;
-    playPaperSound("turn", 420);
-    turnTarget.current = next;
-    box.scrollTo({
-      left: next * stride,
-      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
-    });
+  function adjacent(step: number) {
+    const [name, , url] = pages[(index + step + pages.length) % pages.length];
+    const Icon = step < 0 ? ArrowLeft : ArrowRight;
+    return (
+      <Link
+        href={url}
+        aria-label={name}
+        title={name}
+        onClick={() => playPaperSound("turn", 360)}
+      >
+        <Icon size={19} aria-hidden />
+      </Link>
+    );
   }
 
-  // Each printed column is one viewport wide. Keep links, focus and fragment
-  // navigation on their corresponding sheet when the reader changes size.
-  useEffect(() => {
-    const box = viewport.current!;
-    let frame = 0;
-    let stride: number;
-    let page = -1;
-    const sync = () => {
-      const left = box.scrollLeft;
-      if (turnTarget.current !== null && Math.abs(left - turnTarget.current * stride) < 1)
-        turnTarget.current = null;
-      const next = Math.round(left / stride);
-      if (next !== page) {
-        page = next;
-        setCurrent(next);
-      }
-    };
-    function show(target: Element) {
-      const left = (target.getClientRects()[0] ?? target.getBoundingClientRect()).left - box.getBoundingClientRect().left + box.scrollLeft;
-      turnTarget.current = null;
-      box.scrollLeft = Math.floor((left + 2) / stride) * stride;
-      sync();
-    }
-    function jump() {
-      const target = document.getElementById(location.hash.slice(1));
-      if (target && box.contains(target)) show(target);
-    }
-    function focus(e: FocusEvent) {
-      if (e.target instanceof Element && box.contains(e.target)) show(e.target);
-    }
-    function measure() {
-      stride = box.getBoundingClientRect().width + 40;
-      setCount(Math.max(1, Math.round((box.scrollWidth + 40) / stride)));
-      turnTarget.current = null;
-      box.scrollLeft = Math.round(box.scrollLeft / stride) * stride;
-      sync();
-    }
-    function update() {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(measure);
-    }
-    function key(e: KeyboardEvent) {
-      if (e.altKey || e.metaKey || e.ctrlKey || document.querySelector("dialog[open], #menu:not([hidden])") ||
-          (e.target instanceof Element && e.target.closest("input,textarea,select"))) return;
-      if (["ArrowRight","ArrowLeft","PageUp","PageDown"].includes(e.key)) {
-        e.preventDefault();
-        turn(["ArrowLeft","PageUp"].includes(e.key) ? -1 : 1);
-      }
-    }
-    const observer = new ResizeObserver(update);
-    const artwork = new ResizeObserver(([entry]) => {
-      const node = plate.current;
-      if (node && entry.contentRect.width * window.devicePixelRatio > node.width + 5 && node.width < 900)
-        paint(node);
-    });
-    if (plate.current) artwork.observe(plate.current);
-    const changes = new MutationObserver(update);
-    observer.observe(box);
-    changes.observe(box, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["open","hidden"] });
-    box.addEventListener("focusin", focus);
-    box.addEventListener("scroll", sync);
-    window.addEventListener("hashchange", jump);
-    window.addEventListener("keydown", key);
-    measure();
-    jump();
-    return () => {
-      observer.disconnect();
-      artwork.disconnect();
-      changes.disconnect();
-      cancelAnimationFrame(frame);
-      box.removeEventListener("focusin", focus);
-      box.removeEventListener("scroll", sync);
-      window.removeEventListener("hashchange", jump);
-      window.removeEventListener("keydown", key);
-    };
-  }, [pathname, paint]);
+  return (
+    <nav className="plate" aria-label="Sections">
+      <div className="dial" onMouseLeave={() => setPreview(null)}>
+        <canvas ref={paint} width="900" height="540" aria-hidden="true" />
+        {index >= 0 && (
+          <>
+            <svg className="scale" viewBox="0 0 400 400" aria-hidden="true">
+              <circle cx="200" cy="200" r="175" />
+              {Array.from({ length: 96 }, (_, i) => (
+                <path
+                  key={i}
+                  transform={`rotate(${i * 3.75} 200 200)`}
+                  d={
+                    i % 12 === 0
+                      ? "M200 25v20"
+                      : i % 3 === 0
+                        ? "M200 25v10"
+                        : "M200 25v4"
+                  }
+                />
+              ))}
+              <path
+                className="needle"
+                style={{ transform: `rotate(${shown * 45}deg)` }}
+                d="M194 41L200 58L206 41Z"
+              />
+            </svg>
+            <div className="stations">
+              {pages.map(([name, , url], i) => (
+                <Link
+                  key={url}
+                  prefetch={false}
+                  href={url}
+                  aria-label={name}
+                  title={name}
+                  aria-current={index === i ? "page" : undefined}
+                  style={{
+                    transform: `rotate(${i * 45}deg) translateY(var(--radius)) rotate(${-i * 45}deg)`,
+                  }}
+                  onMouseEnter={() => setPreview(i)}
+                  onMouseLeave={() => setPreview(null)}
+                  onFocus={() => setPreview(i)}
+                  onBlur={() => setPreview(null)}
+                  onClick={() => playPaperSound("turn", 360)}
+                >
+                  <span>0{i + 1}</span>
+                  <span>{name}</span>
+                </Link>
+              ))}
+            </div>
+          </>
+        )}
+      </div>
+      <div className="chapter">
+        {index >= 0 && adjacent(-1)}
+        <span>{title}</span>
+        {index >= 0 && adjacent(1)}
+      </div>
+      <a className="all-sections" href={index >= 4 ? "/#2" : "/"}>
+        <LayoutGrid size={14} aria-hidden /> All sections
+      </a>
+    </nav>
+  );
+}
 
-
+export default function Layout({ children }: { children: ReactNode }) {
+  const { pathname } = useRouter();
+  const index = pages.findIndex((entry) => entry[2] === pathname);
   return (
     <div className="reader">
-      <div className="paper-home bar"><PaperHeader /></div>
-      <aside className="plate">
-        <canvas ref={paint} width="900" height="540" aria-hidden="true" />
-        <div>{title}</div>
-        <a href="/">All sections</a>
-      </aside>
-      <svg className="seam" viewBox="0 0 100 800" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M33 -1 C190 148 -48 229 50 400 C132 548 -90 672 62 801" />
-      </svg>
-      <a className="seal" href="/" aria-label="Return home"><StarMark /></a>
+      <div className="paper-home bar">
+        <PaperHeader />
+      </div>
+      <SectionDial key={pathname} index={index} pathname={pathname} />
       <main id="main-content" tabIndex={-1}>
-        <div ref={viewport} className="leaves">{children}</div>
-        {count > 1 && <nav className="turn" aria-label="Page controls">
-          <button disabled={!current} onClick={() => turn(-1)} aria-label="Previous page">Prev</button>
-          <span aria-live="polite">{current + 1} / {count}</span>
-          <button disabled={current >= count - 1} onClick={() => turn(1)} aria-label="Next page">Next</button>
-        </nav>}
+        <div className="leaves">{children}</div>
       </main>
     </div>
   );
