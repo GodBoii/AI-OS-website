@@ -87,6 +87,6 @@ export default function ForYouSection() {
       </figure>
     </section>
     <PluginCatalog />
-    <Link className="primary-cta" href="/download">Get Aetheria &nearr;</Link>
+    <Link className="primary-cta" href="/download">Get Aetheria ↗</Link>
   </>;
 }
