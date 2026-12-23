@@ -10,10 +10,20 @@ export default function Home() {
   const entering = useRef(false);
 
   async function openDetail(event: React.MouseEvent<HTMLAnchorElement>) {
-    if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    if (
+      event.button ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    )
+      return;
     event.preventDefault();
     if (entering.current) return;
     entering.current = true;
+    const canvas = Array.from(
+      event.currentTarget.querySelectorAll("canvas"),
+    ).find((node) => node.offsetWidth);
     const path = event.currentTarget.pathname;
     const navigate = async () => {
       if (await router.push(path)) {
@@ -21,8 +31,11 @@ export default function Home() {
       }
     };
     try {
-      if (typeof document.startViewTransition === "function" &&
-          !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      if (
+        typeof document.startViewTransition === "function" &&
+        !matchMedia("(prefers-reduced-motion: reduce)").matches
+      ) {
+        if (canvas) canvas.style.viewTransitionName = "ink-drawing";
         await document.startViewTransition(navigate).finished;
       } else {
         await navigate();
@@ -30,6 +43,7 @@ export default function Home() {
     } catch (error) {
       if (!(error as { cancelled?: boolean }).cancelled) location.assign(path);
     } finally {
+      if (canvas) canvas.style.viewTransitionName = "";
       entering.current = false;
     }
   }
@@ -50,8 +64,17 @@ export default function Home() {
             <g id="lines" />
           </svg>
           <div id="items">
-            {pages.slice(0, 4).map(([title, subtitle, , , url]) => (
-              <a key={title} className="tile" href={url}>
+            {pages.slice(0, 4).map(([title, subtitle, url]) => (
+              <a
+                key={title}
+                className="tile"
+                href={url}
+                onClick={openDetail}
+                onMouseEnter={(e) =>
+                  void router.prefetch(e.currentTarget.pathname)
+                }
+                onFocus={(e) => void router.prefetch(e.currentTarget.pathname)}
+              >
                 <canvas width="900" height="540" aria-hidden="true" />
                 <strong>
                   <span>{title}</span>
@@ -66,20 +89,15 @@ export default function Home() {
               <path d="M0 -64 C5 -18 12 -6 64 0 C13 5 5 17 0 64 C-5 18 -13 5 -64 0 C-13 -5 -5 -18 0 -64Z" />
             </svg>
           </button>
-          <section hidden>
-            <button id="back">All sections</button>
-            <canvas width="900" height="540" aria-hidden="true" />
-            <h1 />
-            <p />
-            <a onClick={openDetail}
-              onMouseEnter={e => void router.prefetch(e.currentTarget.pathname)}
-              onFocus={e => void router.prefetch(e.currentTarget.pathname)} />
-          </section>
         </main>
         <footer>
-          <button aria-label="Page 1" aria-pressed="true">01</button>
+          <button aria-label="Page 1" aria-pressed="true">
+            01
+          </button>
           <em aria-hidden="true">/</em>
-          <button aria-label="Page 2" aria-pressed="false">02</button>
+          <button aria-label="Page 2" aria-pressed="false">
+            02
+          </button>
         </footer>
       </div>
     </>
