@@ -13,7 +13,8 @@
 .support summary { font-size:16px; margin-bottom:10px }
 .support details[open] svg { transform:rotate(180deg) }
 .platforms,.legalNav ul { list-style:none; padding:0 }
-.platforms li { display:grid; grid-template-columns:32px 1fr auto; align-items:center; gap:6px 14px; break-inside:avoid }
+.platforms li { display:grid; padding-block:15px; grid-template-columns:32px 1fr auto; align-items:center; gap:6px 14px; break-inside:avoid }
+.platforms li:hover .platformIcon,.contactMethods a:hover svg:last-child { color:var(--accent) }
 .platformIcon svg { width:30px; height:30px }
 .platforms p,.version,.releaseMeta,.contactMethods small,.contactFounder span { font-size:14px; color:var(--muted); margin:0 }
 .version { grid-column:2 }
@@ -47,8 +48,11 @@
 .releaseNotes { white-space:pre-wrap }
 .releaseMeta { display:flex; gap:16px }
 .legalNav { margin-bottom:24px }
-.legalNav li { margin-bottom:6px }
-.legalNav a { font-size:.94em }
+.legalNav ul { counter-reset:clause; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr)); gap:0 20px }
+.legalNav li { display:flex; align-items:baseline; border-top:1px solid var(--rule); padding:10px 0; gap:10px }
+.legalNav li:before { counter-increment:clause; content:counter(clause,decimal-leading-zero); color:var(--accent); font:italic 15px Georgia,serif }
+.legalNav a { font-size:.94em; text-decoration:none }
+.legalNav a:hover { text-decoration:underline }
 .legalContact { display:grid; gap:4px; font-style:normal }
 .legalCallout { border-left:2px solid; padding-left:16px; font-style:italic }
 .cookies,.cookieDialog,.signOutDialog { padding:22px; background:var(--paper); color:var(--ink); border:1px solid; border-radius:19px; width:min(430px,92vw); box-shadow:0 12px 38px #201f1b1c; font:14px/1.45 Arial,sans-serif }
