@@ -1,23 +1,12 @@
 import type { GetServerSideProps } from 'next';
-import { SITE_ORIGIN } from '../lib/site';
+import { publicRoutes, SITE_ORIGIN } from '../lib/site';
 
 const Sitemap = () => {
   return null;
 };
 
 export const getServerSideProps: GetServerSideProps = async ({ res }) => {
-  const pages = [
-    '/',
-    '/changelog',
-    '/contact',
-    '/download',
-    '/for-you',
-    '/pricing',
-    '/privacy-policy',
-    '/terms',
-    '/why-aetheria',
-    '/workspaces',
-  ];
+  const pages = Object.keys(publicRoutes);
 
   const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
