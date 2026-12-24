@@ -150,7 +150,9 @@ export default function PaperHeader() {
             </button>
           </nav>
         </header>
-      <SignOutDialog dialogRef={dialog} />
+      <div data-nosnippet="" style={{ display: "contents" }}>
+        <SignOutDialog dialogRef={dialog} />
+      </div>
     </>
   );
 }
