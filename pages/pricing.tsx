@@ -89,7 +89,10 @@ export default function Pricing() {
 
   return (
     <Layout>
-      <SEO title="Pricing | Aetheria AI" description="Compare Core, Pro, Elite and Max token allowances, monthly prices and annual billing." />
+      <SEO
+        title="Aetheria AI Pricing | Free and Paid Plans"
+        description="Compare Aetheria AI’s free Core plan with Pro, Elite and Max. Check daily and monthly token allowances, prices and billing periods."
+      />
       <div>
         <header className={styles.intro}>
           <h1>Choose <em>your plan.</em></h1>
