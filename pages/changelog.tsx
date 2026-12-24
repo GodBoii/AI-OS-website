@@ -120,7 +120,7 @@ export default function Changelog({ initialReleases }: ChangelogProps) {
     <Layout>
       <SEO
         title="Aetheria AI Changelog | Release Notes and Updates"
-        description="Release notes, improvements, and updates from Aetheria AI."
+        description="Read Aetheria AI release notes by version. See which features changed, what was fixed and when each update shipped."
       />
       <div>
         <header className={styles.intro}>
