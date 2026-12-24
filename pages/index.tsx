@@ -59,6 +59,7 @@ export default function Home() {
           <Volume2 size={16} aria-hidden="true" /> Hear sketch
         </button>
         <main id="main-content" tabIndex={-1}>
+          <h1 className="sr-only">Aetheria AI workspace for chat, coding and computer use</h1>
           <svg id="sheet" aria-hidden="true">
             <g id="areas" />
             <g id="lines" />
