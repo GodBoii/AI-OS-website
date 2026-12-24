@@ -90,7 +90,7 @@ export default function CookiePreferences() {
         }}
       />}
       {choice === null && (
-        <section className={styles.cookies} aria-labelledby="cookie-notice-heading">
+        <section data-nosnippet="" className={styles.cookies} aria-labelledby="cookie-notice-heading">
           <div className={styles.cookieHeading}><StarMark /><h2 id="cookie-notice-heading">Cookies on Aetheria</h2></div>
           <p>Essential storage keeps sign-in working. With your permission, we use Google Analytics cookies to count visits and Vercel to measure page speed.</p>
           <div className={styles.cookieActions}>
@@ -103,28 +103,30 @@ export default function CookiePreferences() {
           </div>
         </section>
       )}
-      <dialog ref={dialog} className={styles.cookieDialog} aria-labelledby="cookie-settings-heading" onClose={restoreFocus}>
-        <div className={styles.cookieHeading}>
-          <StarMark />
-          <h2 ref={heading} tabIndex={-1} id="cookie-settings-heading">Cookie settings</h2>
-          <button type="button" className={styles.iconButton} onClick={() => dialog.current?.close()} aria-label="Close cookie settings"><X size={20} aria-hidden="true" /></button>
-        </div>
-        <p>Choose whether Aetheria can measure website performance.</p>
-        <div className={styles.cookieOptions}>
-          <div>
-            <p><strong>Essential storage</strong><span>Supports sign-in and remembers your choice.</span></p>
-            <span>Always active</span>
+      <div data-nosnippet="" style={{ display: "contents" }}>
+        <dialog ref={dialog} className={styles.cookieDialog} aria-labelledby="cookie-settings-heading" onClose={restoreFocus}>
+          <div className={styles.cookieHeading}>
+            <StarMark />
+            <h2 ref={heading} tabIndex={-1} id="cookie-settings-heading">Cookie settings</h2>
+            <button type="button" className={styles.iconButton} onClick={() => dialog.current?.close()} aria-label="Close cookie settings"><X size={20} aria-hidden="true" /></button>
           </div>
-          <label>
-            <span><strong>Performance measurement</strong><span>Counts public page views with Google Analytics cookies and measures speed with Vercel.</span></span>
-            <input type="checkbox" checked={performance} onChange={(event) => setPerformance(event.target.checked)} aria-label="Performance measurement" />
-          </label>
-        </div>
-        <div className={styles.cookieActions}>
-          <button type="button" className={styles.action} onClick={() => save(performance ? "performance" : "essential")}>Save preferences</button>
-          <Link href="/privacy-policy" className={styles.textLink} onClick={() => dialog.current?.close()}>Privacy policy</Link>
-        </div>
-      </dialog>
+          <p>Choose whether Aetheria can measure website performance.</p>
+          <div className={styles.cookieOptions}>
+            <div>
+              <p><strong>Essential storage</strong><span>Supports sign-in and remembers your choice.</span></p>
+              <span>Always active</span>
+            </div>
+            <label>
+              <span><strong>Performance measurement</strong><span>Counts public page views with Google Analytics cookies and measures speed with Vercel.</span></span>
+              <input type="checkbox" checked={performance} onChange={(event) => setPerformance(event.target.checked)} aria-label="Performance measurement" />
+            </label>
+          </div>
+          <div className={styles.cookieActions}>
+            <button type="button" className={styles.action} onClick={() => save(performance ? "performance" : "essential")}>Save preferences</button>
+            <Link href="/privacy-policy" className={styles.textLink} onClick={() => dialog.current?.close()}>Privacy policy</Link>
+          </div>
+        </dialog>
+      </div>
     </>
   );
 }
