@@ -6,8 +6,8 @@ export default function ForYouPage() {
   return (
     <Layout>
       <SEO
-        title="Plugins | Aetheria AI"
-        description="Explore Aetheria’s built-in plugins and third-party connections, including PowerPoint, Browser, DuckDuckGo, GitHub, and Slack."
+        title="AI Plugins and Integrations | Aetheria AI"
+        description="Explore Aetheria AI plugins for GitHub, Gmail, Google Drive, Slack and more. Try sample tasks like reviewing code and working with spreadsheets."
       />
       <ForYouSection />
     </Layout>
