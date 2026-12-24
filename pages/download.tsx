@@ -11,7 +11,10 @@ const icons = { Windows: FaWindows, Linux: FaLinux, Android: FaAndroid };
 export default function DownloadPage() {
   return (
     <Layout>
-      <SEO title="Download Aetheria AI" description="Download Aetheria AI for Windows, Linux, or Android. The macOS app for Apple silicon is coming soon." />
+      <SEO
+        title="Download Aetheria AI for Windows, Linux and Android"
+        description="Get the Aetheria AI installer for Windows, the Linux AppImage preview or the Android APK. Check system requirements and macOS availability."
+      />
       <div>
         <header className={styles.intro}>
           <h1>Aetheria, <em>on your device.</em></h1>
